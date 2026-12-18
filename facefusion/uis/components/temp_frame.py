@@ -7,6 +7,7 @@ from facefusion import state_manager, translator
 from facefusion.filesystem import is_video
 from facefusion.types import TempFrameFormat
 from facefusion.uis.core import get_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 TEMP_FRAME_FORMAT_DROPDOWN : Optional[gradio.Dropdown] = None
 
@@ -14,7 +15,7 @@ TEMP_FRAME_FORMAT_DROPDOWN : Optional[gradio.Dropdown] = None
 def render() -> None:
 	global TEMP_FRAME_FORMAT_DROPDOWN
 
-	TEMP_FRAME_FORMAT_DROPDOWN = gradio.Dropdown(
+	TEMP_FRAME_FORMAT_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.temp_frame_format_dropdown'),
 		info = translator.get('uis.temp_frame_format_info'),
 		choices = facefusion.choices.temp_frame_formats,
@@ -34,8 +35,8 @@ def listen() -> None:
 
 def remote_update() -> gradio.Dropdown:
 	if is_video(state_manager.get_item('target_path')):
-		return gradio.Dropdown(visible = True)
-	return gradio.Dropdown(visible = False)
+		return fixed_dropdown(visible = True)
+	return fixed_dropdown(visible = False)
 
 
 def update_temp_frame_format(temp_frame_format : TempFrameFormat) -> None:

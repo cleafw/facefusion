@@ -5,6 +5,7 @@ import gradio
 import facefusion.choices
 from facefusion import state_manager, translator
 from facefusion.types import VideoMemoryStrategy
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 VIDEO_MEMORY_STRATEGY_DROPDOWN : Optional[gradio.Dropdown] = None
 
@@ -12,10 +13,10 @@ VIDEO_MEMORY_STRATEGY_DROPDOWN : Optional[gradio.Dropdown] = None
 def render() -> None:
 	global VIDEO_MEMORY_STRATEGY_DROPDOWN
 
-	VIDEO_MEMORY_STRATEGY_DROPDOWN = gradio.Dropdown(
+	VIDEO_MEMORY_STRATEGY_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.video_memory_strategy_dropdown'),
 		info = translator.get('uis.video_memory_strategy_info'),
-		choices = facefusion.choices.video_memory_strategies,
+		choices = labeled_choices(facefusion.choices.video_memory_strategies, 'uis.video_memory_strategy_labels'),
 		value = state_manager.get_item('video_memory_strategy')
 	)
 

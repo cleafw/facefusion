@@ -7,6 +7,7 @@ from facefusion import state_manager, translator, voice_extractor
 from facefusion.filesystem import is_video
 from facefusion.types import VoiceExtractorModel
 from facefusion.uis.core import get_ui_component, get_ui_components, register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 VOICE_EXTRACTOR_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 
@@ -15,7 +16,7 @@ def render() -> None:
 	global VOICE_EXTRACTOR_MODEL_DROPDOWN
 
 	has_lip_syncer = 'lip_syncer' in state_manager.get_item('processors')
-	VOICE_EXTRACTOR_MODEL_DROPDOWN = gradio.Dropdown(
+	VOICE_EXTRACTOR_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.voice_extractor_model_dropdown'),
 		info = translator.get('uis.voice_extractor_model_info'),
 		choices = facefusion.choices.voice_extractor_models,
@@ -26,11 +27,11 @@ def render() -> None:
 
 
 def listen() -> None:
-	VOICE_EXTRACTOR_MODEL_DROPDOWN.change(update_voice_extractor_model, inputs = VOICE_EXTRACTOR_MODEL_DROPDOWN, outputs = VOICE_EXTRACTOR_MODEL_DROPDOWN)
+	VOICE_EXTRACTOR_MODEL_DROPDOWN.change(update_voice_extractor_model, inputs = VOICE_EXTRACTOR_MODEL_DROPDOWN, outputs = VOICE_EXTRACTOR_MODEL_DROPDOWN, show_progress = 'hidden')
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = VOICE_EXTRACTOR_MODEL_DROPDOWN)
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = VOICE_EXTRACTOR_MODEL_DROPDOWN, show_progress = 'hidden')
 
 		for ui_component in get_ui_components(
 		[
@@ -44,8 +45,8 @@ def listen() -> None:
 def remote_update(processors : List[str]) -> gradio.Dropdown:
 	has_lip_syncer = 'lip_syncer' in processors
 	if is_video(state_manager.get_item('target_path')) and has_lip_syncer:
-		return gradio.Dropdown(visible = True)
-	return gradio.Dropdown(visible = False)
+		return fixed_dropdown(visible = True)
+	return fixed_dropdown(visible = False)
 
 
 def update_voice_extractor_model(voice_extractor_model : VoiceExtractorModel) -> gradio.Dropdown:
@@ -53,5 +54,5 @@ def update_voice_extractor_model(voice_extractor_model : VoiceExtractorModel) ->
 	state_manager.set_item('voice_extractor_model', voice_extractor_model)
 
 	if voice_extractor.pre_check():
-		gradio.Dropdown(value = state_manager.get_item('voice_extractor_model'))
-	return gradio.Dropdown()
+		fixed_dropdown(value = state_manager.get_item('voice_extractor_model'))
+	return fixed_dropdown()

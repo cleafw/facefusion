@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.age_modifier import choices as age_modifier_choices
 from facefusion.processors.modules.age_modifier.types import AgeModifierModel
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 AGE_MODIFIER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 AGE_MODIFIER_DIRECTION_SLIDER : Optional[gradio.Slider] = None
@@ -18,7 +19,7 @@ def render() -> None:
 	global AGE_MODIFIER_DIRECTION_SLIDER
 
 	has_age_modifier = 'age_modifier' in state_manager.get_item('processors')
-	AGE_MODIFIER_MODEL_DROPDOWN = gradio.Dropdown(
+	AGE_MODIFIER_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.model_dropdown', 'facefusion.processors.modules.age_modifier'),
 		info = translator.get('uis.model_dropdown_info', 'facefusion.processors.modules.age_modifier'),
 		choices = age_modifier_choices.age_modifier_models,
@@ -39,17 +40,17 @@ def render() -> None:
 
 
 def listen() -> None:
-	AGE_MODIFIER_MODEL_DROPDOWN.change(update_age_modifier_model, inputs = AGE_MODIFIER_MODEL_DROPDOWN, outputs = AGE_MODIFIER_MODEL_DROPDOWN)
+	AGE_MODIFIER_MODEL_DROPDOWN.change(update_age_modifier_model, inputs = AGE_MODIFIER_MODEL_DROPDOWN, outputs = AGE_MODIFIER_MODEL_DROPDOWN, show_progress = 'hidden')
 	AGE_MODIFIER_DIRECTION_SLIDER.release(update_age_modifier_direction, inputs = AGE_MODIFIER_DIRECTION_SLIDER)
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ AGE_MODIFIER_MODEL_DROPDOWN, AGE_MODIFIER_DIRECTION_SLIDER ])
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ AGE_MODIFIER_MODEL_DROPDOWN, AGE_MODIFIER_DIRECTION_SLIDER ], show_progress = 'hidden')
 
 
 def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Slider]:
 	has_age_modifier = 'age_modifier' in processors
-	return gradio.Dropdown(visible = has_age_modifier), gradio.Slider(visible = has_age_modifier)
+	return fixed_dropdown(visible = has_age_modifier), gradio.Slider(visible = has_age_modifier)
 
 
 def update_age_modifier_model(age_modifier_model : AgeModifierModel) -> gradio.Dropdown:
@@ -58,8 +59,8 @@ def update_age_modifier_model(age_modifier_model : AgeModifierModel) -> gradio.D
 	state_manager.set_item('age_modifier_model', age_modifier_model)
 
 	if age_modifier_module.pre_check():
-		return gradio.Dropdown(value = state_manager.get_item('age_modifier_model'))
-	return gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('age_modifier_model'))
+	return fixed_dropdown()
 
 
 def update_age_modifier_direction(age_modifier_direction : float) -> None:

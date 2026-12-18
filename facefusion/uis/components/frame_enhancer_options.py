@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.frame_enhancer import choices as frame_enhancer_choices
 from facefusion.processors.modules.frame_enhancer.types import FrameEnhancerModel
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 FRAME_ENHANCER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 FRAME_ENHANCER_BLEND_SLIDER : Optional[gradio.Slider] = None
@@ -18,7 +19,7 @@ def render() -> None:
 	global FRAME_ENHANCER_BLEND_SLIDER
 
 	has_frame_enhancer = 'frame_enhancer' in state_manager.get_item('processors')
-	FRAME_ENHANCER_MODEL_DROPDOWN = gradio.Dropdown(
+	FRAME_ENHANCER_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.model_dropdown', 'facefusion.processors.modules.frame_enhancer'),
 		info = translator.get('uis.model_dropdown_info', 'facefusion.processors.modules.frame_enhancer'),
 		choices = frame_enhancer_choices.frame_enhancer_models,
@@ -39,17 +40,17 @@ def render() -> None:
 
 
 def listen() -> None:
-	FRAME_ENHANCER_MODEL_DROPDOWN.change(update_frame_enhancer_model, inputs = FRAME_ENHANCER_MODEL_DROPDOWN, outputs = FRAME_ENHANCER_MODEL_DROPDOWN)
+	FRAME_ENHANCER_MODEL_DROPDOWN.change(update_frame_enhancer_model, inputs = FRAME_ENHANCER_MODEL_DROPDOWN, outputs = FRAME_ENHANCER_MODEL_DROPDOWN, show_progress = 'hidden')
 	FRAME_ENHANCER_BLEND_SLIDER.release(update_frame_enhancer_blend, inputs = FRAME_ENHANCER_BLEND_SLIDER)
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FRAME_ENHANCER_MODEL_DROPDOWN, FRAME_ENHANCER_BLEND_SLIDER ])
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FRAME_ENHANCER_MODEL_DROPDOWN, FRAME_ENHANCER_BLEND_SLIDER ], show_progress = 'hidden')
 
 
 def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Slider]:
 	has_frame_enhancer = 'frame_enhancer' in processors
-	return gradio.Dropdown(visible = has_frame_enhancer), gradio.Slider(visible = has_frame_enhancer)
+	return fixed_dropdown(visible = has_frame_enhancer), gradio.Slider(visible = has_frame_enhancer)
 
 
 def update_frame_enhancer_model(frame_enhancer_model : FrameEnhancerModel) -> gradio.Dropdown:
@@ -58,8 +59,8 @@ def update_frame_enhancer_model(frame_enhancer_model : FrameEnhancerModel) -> gr
 	state_manager.set_item('frame_enhancer_model', frame_enhancer_model)
 
 	if frame_enhancer_module.pre_check():
-		return gradio.Dropdown(value = state_manager.get_item('frame_enhancer_model'))
-	return gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('frame_enhancer_model'))
+	return fixed_dropdown()
 
 
 def update_frame_enhancer_blend(frame_enhancer_blend : float) -> None:

@@ -5,9 +5,11 @@ from typing import Optional
 
 import gradio
 
-import facefusion.choices
 from facefusion import state_manager, translator
 from facefusion.types import Language
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
+
+LANGUAGE_VALUES = [ 'zh', 'en' ]
 
 LANGUAGE_DROPDOWN : Optional[gradio.Dropdown] = None
 
@@ -15,11 +17,14 @@ LANGUAGE_DROPDOWN : Optional[gradio.Dropdown] = None
 def render() -> None:
 	global LANGUAGE_DROPDOWN
 
-	LANGUAGE_DROPDOWN = gradio.Dropdown(
+	LANGUAGE_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.language_dropdown'),
-		choices = facefusion.choices.languages,
+		choices = labeled_choices(LANGUAGE_VALUES, 'uis.language_labels'),
 		value = state_manager.get_item('language') or translator.get_language(),
-		elem_classes = [ 'shell-control' ]
+		show_label = False,
+		scale = 0,
+		min_width = 0,
+		elem_classes = [ 'shell-control', 'chrome-select' ]
 	)
 
 

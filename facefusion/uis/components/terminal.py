@@ -11,6 +11,7 @@ import facefusion.choices
 from facefusion import logger, state_manager, translator
 from facefusion.download_status import observe_tqdm
 from facefusion.types import LogLevel
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 LOG_LEVEL_DROPDOWN : Optional[gradio.Dropdown] = None
 TERMINAL_TEXTBOX : Optional[gradio.Textbox] = None
@@ -23,9 +24,9 @@ def render() -> None:
 	global LOG_LEVEL_DROPDOWN
 	global TERMINAL_TEXTBOX
 
-	LOG_LEVEL_DROPDOWN = gradio.Dropdown(
+	LOG_LEVEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.log_level_dropdown'),
-		choices = facefusion.choices.log_levels,
+		choices = labeled_choices(facefusion.choices.log_levels, 'uis.log_level_labels'),
 		value = state_manager.get_item('log_level')
 	)
 	TERMINAL_TEXTBOX = gradio.Textbox(

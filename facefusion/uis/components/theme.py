@@ -5,6 +5,7 @@ from typing import Optional
 import gradio
 
 from facefusion import state_manager, translator
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 THEME_DROPDOWN : Optional[gradio.Dropdown] = None
 UI_THEMES = [ 'dark', 'light' ]
@@ -64,12 +65,14 @@ def theme_boot_script() -> str:
 def render() -> None:
 	global THEME_DROPDOWN
 
-	THEME_DROPDOWN = gradio.Dropdown(
+	THEME_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.ui_theme_dropdown'),
-		info = translator.get('uis.ui_theme_info'),
-		choices = [ (translator.get('uis.ui_theme_labels.' + theme) or theme, theme) for theme in UI_THEMES ],
+		choices = labeled_choices(UI_THEMES, 'uis.ui_theme_labels'),
 		value = read_ui_theme(),
-		elem_classes = [ 'shell-control' ]
+		show_label = False,
+		scale = 0,
+		min_width = 0,
+		elem_classes = [ 'shell-control', 'chrome-select' ]
 	)
 
 
@@ -82,7 +85,7 @@ def persist_ui_theme(ui_theme : str) -> gradio.Dropdown:
 		ui_theme = read_ui_theme()
 
 	write_ui_theme(ui_theme)
-	return gradio.Dropdown(value = ui_theme)
+	return fixed_dropdown(value = ui_theme)
 
 
 def write_ui_theme(ui_theme : str) -> None:

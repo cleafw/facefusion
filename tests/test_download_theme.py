@@ -41,6 +41,41 @@ def test_download_progress_markup_includes_file_and_percent() -> None:
 	reset()
 
 
+def test_download_progress_markup_includes_speed_and_eta() -> None:
+	import time
+
+	from facefusion import download_status
+	from facefusion.download_status import observe_tqdm
+
+	reset()
+	progress = FakeProgress()
+	progress.n = 1048576
+	progress.total = 10 * 1048576
+	bind_file_name(progress, 'modnet.onnx')
+	download_status._RATE['file_name'] = 'modnet.onnx'
+	download_status._RATE['n'] = 0
+	download_status._RATE['t'] = time.time() - 1
+	download_status._RATE['rate'] = 0
+	observe_tqdm(progress)
+	markup = render_progress_markup()
+
+	assert 'modnet.onnx' in markup
+	assert '10%' in markup
+	assert 'MB/s' in markup
+	assert '00:09' in markup
+	reset()
+
+	from facefusion.download_status import start_file
+	start_file('modnet.onnx')
+	progress = FakeProgress()
+	progress.n = 0
+	progress.total = 10 * 1048576
+	bind_file_name(progress, 'modnet.onnx')
+	observe_tqdm(progress)
+	assert download_status._RATE['t'] > 0
+	reset()
+
+
 def test_workflow_labels_in_chinese() -> None:
 	translator.set_language('zh')
 	choices = labeled_choices([ 'instant_runner', 'job_runner', 'job_manager' ], 'uis.ui_workflow_labels')
@@ -153,6 +188,7 @@ def test_download_panel_and_workflow_render() -> None:
 if __name__ == '__main__':
 	test_models_directory_is_assets_models()
 	test_download_progress_markup_includes_file_and_percent()
+	test_download_progress_markup_includes_speed_and_eta()
 	test_workflow_labels_in_chinese()
 	test_theme_round_trip()
 	test_about_renders_contact_without_membership_cta()

@@ -8,6 +8,7 @@ from facefusion.common_helper import calculate_float_step, calculate_int_step
 from facefusion.sanitizer import sanitize_int_range
 from facefusion.types import FaceMaskArea, FaceMaskRegion, FaceMaskType, FaceOccluderModel, FaceParserModel
 from facefusion.uis.core import register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 FACE_OCCLUDER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 FACE_PARSER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -39,12 +40,12 @@ def render() -> None:
 	has_region_mask = 'region' in state_manager.get_item('face_mask_types')
 	has_area_mask = 'area' in state_manager.get_item('face_mask_types')
 	with gradio.Row():
-		FACE_OCCLUDER_MODEL_DROPDOWN = gradio.Dropdown(
+		FACE_OCCLUDER_MODEL_DROPDOWN = fixed_dropdown(
 			label = translator.get('uis.face_occluder_model_dropdown'),
 			choices = facefusion.choices.face_occluder_models,
 			value = state_manager.get_item('face_occluder_model')
 		)
-		FACE_PARSER_MODEL_DROPDOWN = gradio.Dropdown(
+		FACE_PARSER_MODEL_DROPDOWN = fixed_dropdown(
 			label = translator.get('uis.face_parser_model_dropdown'),
 			choices = facefusion.choices.face_parser_models,
 			value = state_manager.get_item('face_parser_model')
@@ -119,8 +120,8 @@ def render() -> None:
 
 
 def listen() -> None:
-	FACE_OCCLUDER_MODEL_DROPDOWN.change(update_face_occluder_model, inputs = FACE_OCCLUDER_MODEL_DROPDOWN)
-	FACE_PARSER_MODEL_DROPDOWN.change(update_face_parser_model, inputs = FACE_PARSER_MODEL_DROPDOWN)
+	FACE_OCCLUDER_MODEL_DROPDOWN.change(update_face_occluder_model, inputs = FACE_OCCLUDER_MODEL_DROPDOWN, show_progress = 'hidden')
+	FACE_PARSER_MODEL_DROPDOWN.change(update_face_parser_model, inputs = FACE_PARSER_MODEL_DROPDOWN, show_progress = 'hidden')
 	FACE_MASK_TYPES_CHECKBOX_GROUP.change(update_face_mask_types, inputs = FACE_MASK_TYPES_CHECKBOX_GROUP, outputs = [ FACE_MASK_TYPES_CHECKBOX_GROUP, FACE_MASK_AREAS_CHECKBOX_GROUP, FACE_MASK_REGIONS_CHECKBOX_GROUP, FACE_MASK_BLUR_SLIDER, FACE_MASK_BOX_WRAPPER ])
 	FACE_MASK_AREAS_CHECKBOX_GROUP.change(update_face_mask_areas, inputs = FACE_MASK_AREAS_CHECKBOX_GROUP, outputs = FACE_MASK_AREAS_CHECKBOX_GROUP)
 	FACE_MASK_REGIONS_CHECKBOX_GROUP.change(update_face_mask_regions, inputs = FACE_MASK_REGIONS_CHECKBOX_GROUP, outputs = FACE_MASK_REGIONS_CHECKBOX_GROUP)
@@ -136,8 +137,8 @@ def update_face_occluder_model(face_occluder_model : FaceOccluderModel) -> gradi
 	state_manager.set_item('face_occluder_model', face_occluder_model)
 
 	if face_masker.pre_check():
-		return gradio.Dropdown(value = state_manager.get_item('face_occluder_model'))
-	return gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('face_occluder_model'))
+	return fixed_dropdown()
 
 
 def update_face_parser_model(face_parser_model : FaceParserModel) -> gradio.Dropdown:
@@ -145,8 +146,8 @@ def update_face_parser_model(face_parser_model : FaceParserModel) -> gradio.Drop
 	state_manager.set_item('face_parser_model', face_parser_model)
 
 	if face_masker.pre_check():
-		return gradio.Dropdown(value = state_manager.get_item('face_parser_model'))
-	return gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('face_parser_model'))
+	return fixed_dropdown()
 
 
 def update_face_mask_types(face_mask_types : List[FaceMaskType]) -> Tuple[gradio.CheckboxGroup, gradio.CheckboxGroup, gradio.CheckboxGroup, gradio.Slider, gradio.Group]:

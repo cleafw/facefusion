@@ -6,6 +6,7 @@ import facefusion.choices
 from facefusion import state_manager, translator
 from facefusion.common_helper import calculate_int_step
 from facefusion.types import BenchmarkMode, BenchmarkResolution
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 BENCHMARK_MODE_DROPDOWN : Optional[gradio.Dropdown] = None
 BENCHMARK_RESOLUTIONS_CHECKBOX_GROUP : Optional[gradio.CheckboxGroup] = None
@@ -17,9 +18,9 @@ def render() -> None:
 	global BENCHMARK_RESOLUTIONS_CHECKBOX_GROUP
 	global BENCHMARK_CYCLE_COUNT_SLIDER
 
-	BENCHMARK_MODE_DROPDOWN = gradio.Dropdown(
+	BENCHMARK_MODE_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.benchmark_mode_dropdown'),
-		choices = facefusion.choices.benchmark_modes,
+		choices = labeled_choices(facefusion.choices.benchmark_modes, 'uis.benchmark_mode_labels'),
 		value = state_manager.get_item('benchmark_mode')
 	)
 	BENCHMARK_RESOLUTIONS_CHECKBOX_GROUP = gradio.CheckboxGroup(

@@ -271,6 +271,76 @@ LOCALES : Locales =\
 			'webcam_mode_radio': 'WEBCAM MODE',
 			'webcam_resolution_dropdown': 'WEBCAM RESOLUTION',
 			'language_dropdown': 'LANGUAGE',
+			'language_labels':
+			{
+				'zh': 'Chinese',
+				'en': 'English'
+			},
+			'log_level_labels':
+			{
+				'error': 'Error',
+				'warn': 'Warn',
+				'info': 'Info',
+				'debug': 'Debug'
+			},
+			'video_memory_strategy_labels':
+			{
+				'strict': 'Strict',
+				'moderate': 'Moderate',
+				'tolerant': 'Tolerant'
+			},
+			'face_selector_mode_labels':
+			{
+				'many': 'Many',
+				'one': 'One',
+				'reference': 'Reference'
+			},
+			'face_selector_order_labels':
+			{
+				'left-right': 'Left to right',
+				'right-left': 'Right to left',
+				'top-bottom': 'Top to bottom',
+				'bottom-top': 'Bottom to top',
+				'small-large': 'Small to large',
+				'large-small': 'Large to small',
+				'best-worst': 'Best to worst',
+				'worst-best': 'Worst to best'
+			},
+			'face_selector_gender_labels':
+			{
+				'none': 'Any',
+				'auto': 'Auto',
+				'female': 'Female',
+				'male': 'Male'
+			},
+			'face_selector_race_labels':
+			{
+				'none': 'Any',
+				'auto': 'Auto',
+				'white': 'White',
+				'black': 'Black',
+				'latino': 'Latino',
+				'asian': 'Asian',
+				'indian': 'Indian',
+				'arabic': 'Arabic'
+			},
+			'preview_mode_labels':
+			{
+				'default': 'Default',
+				'frame-by-frame': 'Frame by frame',
+				'face-by-face': 'Face by face'
+			},
+			'webcam_mode_labels':
+			{
+				'inline': 'In page',
+				'udp': 'UDP',
+				'v4l2': 'V4L2'
+			},
+			'benchmark_mode_labels':
+			{
+				'warm': 'Warm',
+				'cold': 'Cold'
+			},
 			'processors_checkbox_group_info': 'Choose one or more steps. Swap alone is enough for a first result.',
 			'source_file_info': 'Upload one clear front-facing face. If the target has several people, add one source face for each person. Extra files do not make the same face more accurate.',
 			'target_file_info': 'The photo or video that will be changed.',
@@ -279,7 +349,7 @@ LOCALES : Locales =\
 			'preview_mode_info': 'Default shows the processed result. Other modes step through frames or faces.',
 			'preview_resolution_info': 'Preview size only. It does not change the exported file.',
 			'preview_frame_info': 'Which video frame the preview uses.',
-			'face_selector_mode_info': 'many processes detected faces, one keeps a single face, reference lets you pick who.',
+			'face_selector_mode_info': 'Many processes every detected face. One keeps a single face. Reference lets you pick who.',
 			'face_selector_order_info': 'Order used when several faces are detected, such as left to right.',
 			'reference_face_distance_info': 'How similar a face must be to the reference. Used only in reference mode.',
 			'advanced_settings_accordion': 'ADVANCED SETTINGS',
@@ -372,6 +442,7 @@ LOCALES : Locales =\
 			'download_selected_started': 'Downloading models for the current processors',
 			'download_scope_started': 'Downloading the {scope}',
 			'download_finished': 'Download finished. Matching local files are ready to use.',
+			'download_eta': 'ETA',
 			'download_failed': 'Download failed. Check the provider, network, and terminal log.',
 			'download_no_processors': 'Select at least one processor before downloading the current models.',
 			'model_inventory_intro': 'Local model files. A matching .hash makes FaceFusion skip the download.',
@@ -387,10 +458,10 @@ LOCALES : Locales =\
 				'advanced': 'Advanced',
 				'about': 'About'
 			},
-			'shell_workspace_hint': 'Put the source face and the target here, then use the run panel on the right. Instant runner starts immediately. Job runner and job manager use the numbered list.',
-			'shell_process_hint': 'Choose the steps, then adjust the model for the steps that are turned on. A first swap only needs Swap.',
+			'shell_workspace_hint': 'Put the source face and the target here, then use the run panel on the right. Instant runner starts immediately. Job runner and job manager use the numbered list. Sections fold. Preview dock pins a panel under the picture.',
+			'shell_process_hint': 'Choose the steps, then adjust the model for the steps that are turned on. A first swap only needs Swap. Each block folds. If a model is missing, the bar at the top shows the file name, percent, and speed.',
 			'shell_models_hint': 'Model files stay in .assets/models. This screen shows that folder, downloads, and local files.',
-			'shell_advanced_hint': 'Detection, masks, memory, and the execution backend. A normal swap can leave these alone.',
+			'shell_advanced_hint': 'Detection, masks, memory, and the execution backend. A normal swap can leave these alone. Each block folds, and Preview dock can pin one under the picture.',
 			'shell_pane_media': 'Source and target',
 			'shell_pane_preview': 'Preview',
 			'shell_pane_steps': 'Steps',
@@ -399,9 +470,56 @@ LOCALES : Locales =\
 			'shell_pane_face': 'Detect and mask',
 			'shell_pane_jobs': 'Run',
 			'shell_terminal_accordion': 'Log',
+			'dock_title': 'Preview dock',
+			'dock_checkbox': 'Pin under the preview',
+			'dock_info': 'Pinned panels sit directly under the preview image, so you can tune them while looking at the result. Use Up and Down to set the order. Gradio cannot drag a block from one column into another, so this list is the control.',
+			'dock_order': 'Order under the preview',
+			'dock_up': 'Up',
+			'dock_down': 'Down',
+			'dock_placeholder': 'Pinned under the preview',
+			'dock_empty': 'Nothing is pinned yet.',
+			'dock_empty_choice': 'Nothing pinned',
+			'panel_labels':
+			{
+				'source': 'Source',
+				'target': 'Target',
+				'output': 'Output',
+				'preview_options': 'Preview options',
+				'face_selector': 'Face selector (order, age)',
+				'ui_workflow': 'Run mode',
+				'instant_runner': 'Instant run',
+				'job_runner': 'Job runner',
+				'job_manager': 'Job manager',
+				'processors': 'Processors',
+				'age_modifier': 'Age',
+				'background_remover': 'Background',
+				'deep_swapper': 'Deep swap',
+				'expression_restorer': 'Expression',
+				'face_debugger': 'Face debug',
+				'face_editor': 'Face editor',
+				'face_enhancer': 'Enhance face',
+				'face_swapper': 'Swap',
+				'frame_colorizer': 'Colorize',
+				'frame_enhancer': 'Enhance frame',
+				'lip_syncer': 'Lip sync',
+				'voice_extractor': 'Voice extractor',
+				'workflow': 'Workflow',
+				'execution': 'Execution',
+				'execution_thread_count': 'Threads',
+				'memory': 'Memory',
+				'temp_frame': 'Temp frames',
+				'output_options': 'Output options',
+				'trim_frame': 'Trim',
+				'face_tracker': 'Tracker',
+				'face_masker': 'Mask',
+				'face_detector': 'Detector',
+				'face_landmarker': 'Landmarks',
+				'download_tools': 'Download and local models',
+				'about_page': 'About this fork'
+			},
 			'quit_button': 'Quit',
 			'quit_confirm': 'Quit FaceFusion? The app will close and the port will be released. Choose Cancel to keep it open.',
-			'about_markdown': '**{name} {version}**\n\nThis screen shows the local fork. The name and version in the header are the product identity.\n\n- **Workbench** — source, target, preview, and Start.\n- **Media and processors** — which steps to run, and the model for those steps.\n- **Models and downloads** — the fixed `.assets/models` folder, batch download, and local files.\n- **Advanced** — detection, masks, memory, and the execution backend.\n\nTheme, language, and the open menu are saved in `facefusion.ini`.\n\nLicense: OpenRAIL-AS. Upstream author: Henry Ruhs.\n\nUse Contact me in the header to reach the maintainer on Bilibili. Quit in the header asks for confirmation and then closes the app; closing the black command window, or pressing Ctrl+C there, also stops it.',
+			'about_markdown': '**{name} {version}**\n\nThis screen shows the local fork. The name and version in the header are the product identity.\n\n- **Workbench** — source, target, preview, and Start.\n- **Media and processors** — which steps to run, and the model for those steps.\n- **Models and downloads** — the fixed `.assets/models` folder, batch download, and local files.\n- **Advanced** — detection, masks, memory, and the execution backend.\n- Sections fold. Preview dock pins a panel under the picture. A missing model shows file name, percent, and speed in the top bar.\n\nTheme, language, the open menu, folded sections, and pinned panels are saved in `facefusion.ini`.\n\nLicense: OpenRAIL-AS. Upstream author: Henry Ruhs.\n\nUse Contact me in the header to reach the maintainer on Bilibili. Quit in the header asks for confirmation and then closes the app; closing the black command window, or pressing Ctrl+C there, also stops it.',
 			'processor_labels':
 			{
 				'age_modifier': 'Age — make the face younger or older',
@@ -652,6 +770,76 @@ LOCALES : Locales =\
 			'job_runner_job_action_dropdown': '任务操作',
 			'job_runner_job_id_dropdown': '任务 ID',
 			'language_dropdown': '语言',
+			'language_labels':
+			{
+				'zh': '中文',
+				'en': '英文'
+			},
+			'log_level_labels':
+			{
+				'error': '错误',
+				'warn': '警告',
+				'info': '信息',
+				'debug': '调试'
+			},
+			'video_memory_strategy_labels':
+			{
+				'strict': '严格',
+				'moderate': '适中',
+				'tolerant': '宽松'
+			},
+			'face_selector_mode_labels':
+			{
+				'many': '多张',
+				'one': '单张',
+				'reference': '参考'
+			},
+			'face_selector_order_labels':
+			{
+				'left-right': '从左到右',
+				'right-left': '从右到左',
+				'top-bottom': '从上到下',
+				'bottom-top': '从下到上',
+				'small-large': '从小到大',
+				'large-small': '从大到小',
+				'best-worst': '从好到差',
+				'worst-best': '从差到好'
+			},
+			'face_selector_gender_labels':
+			{
+				'none': '不限',
+				'auto': '自动',
+				'female': '女',
+				'male': '男'
+			},
+			'face_selector_race_labels':
+			{
+				'none': '不限',
+				'auto': '自动',
+				'white': '白人',
+				'black': '黑人',
+				'latino': '拉丁裔',
+				'asian': '亚洲',
+				'indian': '印度',
+				'arabic': '阿拉伯'
+			},
+			'preview_mode_labels':
+			{
+				'default': '默认',
+				'frame-by-frame': '逐帧',
+				'face-by-face': '逐脸'
+			},
+			'webcam_mode_labels':
+			{
+				'inline': '页面内',
+				'udp': 'UDP',
+				'v4l2': 'V4L2'
+			},
+			'benchmark_mode_labels':
+			{
+				'warm': '热启动',
+				'cold': '冷启动'
+			},
 			'log_level_dropdown': '日志级别',
 			'output_audio_encoder_dropdown': '输出音频编码器',
 			'output_audio_quality_slider': '输出音频质量',
@@ -695,7 +883,7 @@ LOCALES : Locales =\
 			'preview_mode_info': '默认看处理结果。其他模式可按帧或按脸查看。',
 			'preview_resolution_info': '只影响预览大小，不改变导出文件。',
 			'preview_frame_info': '预览使用的视频帧。',
-			'face_selector_mode_info': 'many 处理检测到的脸，one 只处理一张，reference 用来指定是谁。',
+			'face_selector_mode_info': '多张会处理检测到的每一张脸，单张只保留一张，参考用来指定是谁。',
 			'face_selector_order_info': '有多张脸时的处理顺序，例如从左到右。',
 			'reference_face_distance_info': '和参考脸要有多像才算同一个人。只在 reference 模式使用。',
 			'advanced_settings_accordion': '高级设置',
@@ -788,6 +976,7 @@ LOCALES : Locales =\
 			'download_selected_started': '正在下载当前处理器要用的模型',
 			'download_scope_started': '正在下载{scope}',
 			'download_finished': '下载结束。校验通过的本地文件可以直接使用。',
+			'download_eta': '剩余',
 			'download_failed': '下载失败。请检查提供商、网络和终端日志。',
 			'download_no_processors': '请先选择至少一个处理器，再下载当前所用模型。',
 			'model_inventory_intro': '本地模型文件。有同名 .hash 且校验通过时，不会重新下载。',
@@ -803,10 +992,10 @@ LOCALES : Locales =\
 				'advanced': '高级设置',
 				'about': '关于'
 			},
-			'shell_workspace_hint': '在这里放源脸和目标，看预览。右侧是运行面板：即时运行直接开始，任务运行和任务管理用编号列表操作。',
-			'shell_process_hint': '先选要做的步骤，再改已经打开的步骤的模型。第一次只保留「换脸」即可。',
+			'shell_workspace_hint': '在这里放源脸和目标，看预览。右侧是运行面板：即时运行直接开始，任务运行和任务管理用编号列表操作。各区块可以折叠。预览图下的「调试坞」可以把选脸等面板固定到图片下面。',
+			'shell_process_hint': '先选要做的步骤，再改已经打开的步骤的模型。第一次只保留「换脸」即可。每组都可以折叠。缺模型时，页顶进度条会显示文件名、百分比和速度。',
 			'shell_models_hint': '模型固定在 .assets/models。这一屏用来看目录、下载和本地文件。',
-			'shell_advanced_hint': '检测、蒙版、显存和执行后端。日常换脸可以不改。',
+			'shell_advanced_hint': '检测、蒙版、显存和执行后端。日常换脸可以不改。每组都可以折叠，也可以从工作台的调试坞固定到预览图下面。',
 			'shell_pane_media': '源与目标',
 			'shell_pane_preview': '预览',
 			'shell_pane_steps': '步骤',
@@ -815,9 +1004,56 @@ LOCALES : Locales =\
 			'shell_pane_face': '检测与蒙版',
 			'shell_pane_jobs': '运行',
 			'shell_terminal_accordion': '日志',
+			'dock_title': '调试坞',
+			'dock_checkbox': '固定到预览下方',
+			'dock_info': '勾选后面板会移到预览图正下方，方便边看结果边调。用上移、下移排顺序。Gradio 不能把组件从一栏自由拖到另一栏，所以这里用勾选和上下移动，而不是拖拽。',
+			'dock_order': '预览下方的顺序',
+			'dock_up': '上移',
+			'dock_down': '下移',
+			'dock_placeholder': '已固定到预览下方',
+			'dock_empty': '还没有固定的面板。',
+			'dock_empty_choice': '未固定',
+			'panel_labels':
+			{
+				'source': '源',
+				'target': '目标',
+				'output': '输出',
+				'preview_options': '预览选项',
+				'face_selector': '选脸（顺序、年龄）',
+				'ui_workflow': '运行方式',
+				'instant_runner': '即时运行',
+				'job_runner': '任务运行',
+				'job_manager': '任务管理',
+				'processors': '处理器',
+				'age_modifier': '年龄',
+				'background_remover': '去背景',
+				'deep_swapper': '深度换脸',
+				'expression_restorer': '表情恢复',
+				'face_debugger': '人脸调试',
+				'face_editor': '表情编辑',
+				'face_enhancer': '人脸增强',
+				'face_swapper': '换脸',
+				'frame_colorizer': '画面上色',
+				'frame_enhancer': '画面增强',
+				'lip_syncer': '唇形同步',
+				'voice_extractor': '人声分离',
+				'workflow': '工作流策略',
+				'execution': '执行后端',
+				'execution_thread_count': '线程数',
+				'memory': '显存',
+				'temp_frame': '临时帧',
+				'output_options': '输出选项',
+				'trim_frame': '裁剪帧',
+				'face_tracker': '跟踪',
+				'face_masker': '蒙版',
+				'face_detector': '检测',
+				'face_landmarker': '关键点',
+				'download_tools': '下载与本地模型',
+				'about_page': '关于这个分支'
+			},
 			'quit_button': '退出',
 			'quit_confirm': '确定退出 FaceFusion？程序会关闭，端口也会释放。点取消则继续使用。',
-			'about_markdown': '**{name} {version}**\n\n页眉上的名称和版本就是这个本地分支的标识，当前定为 V1.0。\n\n- **工作台**：放源脸、目标，看预览，然后开始。\n- **素材与处理**：选择换脸、增强等步骤，并调整当前步骤的模型。\n- **模型与下载**：模型目录固定在 `.assets/models`，可查看、打开和批量下载。\n- **高级设置**：检测、蒙版、显存和执行后端。日常使用可以不改。\n\n主题、语言和当前菜单会写入 `facefusion.ini`。\n\n许可证 OpenRAIL-AS。上游作者 Henry Ruhs。\n\n需要联系维护者时，点页眉的「联系我」（Bilibili）。页眉的「退出」会先确认再关闭程序；关掉黑色命令行窗口，或在那个窗口按 Ctrl+C，也可以退出。',
+			'about_markdown': '**{name} {version}**\n\n页眉上的名称和版本就是这个本地分支的标识，当前定为 V1.0。\n\n- **工作台**：放源脸、目标，看预览，然后开始。\n- **素材与处理**：选择换脸、增强等步骤，并调整当前步骤的模型。\n- **模型与下载**：模型目录固定在 `.assets/models`，可查看、打开和批量下载。\n- **高级设置**：检测、蒙版、显存和执行后端。日常使用可以不改。\n- 各区块可以折叠。预览图下的「调试坞」可以把选脸等面板固定到图片下面。缺模型时，页顶进度条会显示文件名、百分比和速度。\n\n主题、语言、当前菜单、折叠状态和固定面板会写入 `facefusion.ini`。\n\n许可证 OpenRAIL-AS。上游作者 Henry Ruhs。\n\n需要联系维护者时，点页眉的「联系我」（Bilibili）。页眉的「退出」会先确认再关闭程序；关掉黑色命令行窗口，或在那个窗口按 Ctrl+C，也可以退出。',
 			'processor_labels':
 			{
 				'age_modifier': '年龄 — 把脸变年轻或变老',

@@ -24,7 +24,7 @@ def render() -> None:
 
 
 def listen() -> None:
-	PROCESSORS_CHECKBOX_GROUP.change(update_processors, inputs = PROCESSORS_CHECKBOX_GROUP, outputs = PROCESSORS_CHECKBOX_GROUP)
+	PROCESSORS_CHECKBOX_GROUP.change(update_processors, inputs = PROCESSORS_CHECKBOX_GROUP, outputs = PROCESSORS_CHECKBOX_GROUP, show_progress = 'hidden')
 
 
 def update_processors(processors : List[str]) -> gradio.CheckboxGroup:

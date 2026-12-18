@@ -14,7 +14,7 @@ from facefusion.filesystem import filter_image_paths, is_image, is_video
 from facefusion.types import FaceSelectorGender, FaceSelectorMode, FaceSelectorOrder, FaceSelectorRace, VisionFrame
 from facefusion.uis.core import get_ui_component, get_ui_components, register_ui_component
 from facefusion.uis.types import ComponentOptions
-from facefusion.uis.ui_helper import convert_str_none
+from facefusion.uis.ui_helper import convert_str_none, fixed_dropdown, labeled_choices
 from facefusion.vision import fit_cover_frame, read_static_image, read_static_images, read_video_frame
 
 FACE_SELECTOR_MODE_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -51,31 +51,31 @@ def render() -> None:
 	if is_video(state_manager.get_item('target_path')):
 		target_vision_frame = read_video_frame(state_manager.get_item('target_path'), state_manager.get_item('reference_frame_number'))
 		reference_face_gallery_options['value'] = extract_gallery_frames(source_vision_frames, target_vision_frame)
-	FACE_SELECTOR_MODE_DROPDOWN = gradio.Dropdown(
+	FACE_SELECTOR_MODE_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.face_selector_mode_dropdown'),
 		info = translator.get('uis.face_selector_mode_info'),
-		choices = facefusion.choices.face_selector_modes,
+		choices = labeled_choices(facefusion.choices.face_selector_modes, 'uis.face_selector_mode_labels'),
 		value = state_manager.get_item('face_selector_mode')
 	)
 	REFERENCE_FACE_POSITION_GALLERY = gradio.Gallery(**reference_face_gallery_options)
 	with gradio.Group():
 		with gradio.Row():
-			FACE_SELECTOR_ORDER_DROPDOWN = gradio.Dropdown(
+			FACE_SELECTOR_ORDER_DROPDOWN = fixed_dropdown(
 				label = translator.get('uis.face_selector_order_dropdown'),
 				info = translator.get('uis.face_selector_order_info'),
-				choices = facefusion.choices.face_selector_orders,
+				choices = labeled_choices(facefusion.choices.face_selector_orders, 'uis.face_selector_order_labels'),
 				value = state_manager.get_item('face_selector_order')
 			)
-			FACE_SELECTOR_GENDER_DROPDOWN = gradio.Dropdown(
+			FACE_SELECTOR_GENDER_DROPDOWN = fixed_dropdown(
 				label = translator.get('uis.face_selector_gender_dropdown'),
 				info = translator.get('help.face_selector_gender'),
-				choices = [ 'none' ] + facefusion.choices.face_selector_genders, #type:ignore[operator]
+				choices = labeled_choices([ 'none', *facefusion.choices.face_selector_genders ], 'uis.face_selector_gender_labels'), #type:ignore[list-item]
 				value = state_manager.get_item('face_selector_gender') or 'none'
 			)
-			FACE_SELECTOR_RACE_DROPDOWN = gradio.Dropdown(
+			FACE_SELECTOR_RACE_DROPDOWN = fixed_dropdown(
 				label = translator.get('uis.face_selector_race_dropdown'),
 				info = translator.get('help.face_selector_race'),
-				choices = [ 'none' ] + facefusion.choices.face_selector_races, #type:ignore[operator]
+				choices = labeled_choices([ 'none', *facefusion.choices.face_selector_races ], 'uis.face_selector_race_labels'), #type:ignore[list-item]
 				value = state_manager.get_item('face_selector_race') or 'none'
 			)
 		with gradio.Row():

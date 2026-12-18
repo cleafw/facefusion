@@ -81,9 +81,26 @@ def init() -> None:
 	gradio.components.Number.raise_if_out_of_bounds = uis_overrides.mock #type:ignore[method-assign]
 
 
+def compose_boot_scripts(theme_js : str, panel_js : str) -> str:
+	def body(script : str) -> str:
+		text = script.strip()
+
+		if text.startswith('() =>'):
+			text = text[5:].strip()
+
+		if text.startswith('{') and text.endswith('}'):
+			text = text[1:-1].strip()
+
+		return text
+
+	return '() => {\n' + body(theme_js) + '\n' + body(panel_js) + '\n}'
+
+
 def launch() -> None:
+	from facefusion.uis.components.panel_layout import boot_script as panel_boot_script
+
 	ui_layouts_total = len(state_manager.get_item('ui_layouts'))
-	with gradio.Blocks(theme = get_theme(), css = get_css(), js = theme_boot_script(), title = metadata.get('name') + ' ' + metadata.get('version'), fill_width = True) as ui:
+	with gradio.Blocks(theme = get_theme(), css = get_css(), js = compose_boot_scripts(theme_boot_script(), panel_boot_script()), title = metadata.get('name') + ' ' + metadata.get('version'), fill_width = True) as ui:
 		for ui_layout in state_manager.get_item('ui_layouts'):
 			ui_layout_module = load_ui_layout_module(ui_layout)
 

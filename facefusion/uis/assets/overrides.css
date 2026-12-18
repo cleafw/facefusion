@@ -451,12 +451,42 @@
 	padding: 0;
 }
 
-:root:root:root:root .shell-chrome .shell-control
+:root:root:root:root .shell-chrome .shell-control,
+:root:root:root:root .shell-chrome .chrome-select
 {
 	flex: 0 0 auto !important;
-	width: 9.25rem !important;
-	min-width: 8rem !important;
-	max-width: 11rem !important;
+	width: max-content !important;
+	min-width: 0 !important;
+	max-width: 8.5rem !important;
+}
+
+:root:root:root:root .shell-chrome .chrome-select .wrap
+{
+	width: max-content;
+	min-height: 2.15rem;
+	max-width: 8.5rem;
+}
+
+:root:root:root:root .shell-chrome .chrome-select .wrap-inner
+{
+	padding-right: 1.35rem;
+}
+
+:root:root:root:root .shell-chrome .chrome-select .secondary-wrap
+{
+	flex: 0 0 auto;
+	width: auto;
+	min-width: 0;
+}
+
+:root:root:root:root .shell-chrome .chrome-select input
+{
+	field-sizing: content;
+	width: auto !important;
+	min-width: 2.6rem;
+	max-width: 6.4rem;
+	cursor: pointer;
+	caret-color: transparent;
 }
 
 :root:root:root:root .shell-chrome .shell-control label,
@@ -726,4 +756,121 @@
 :root:root:root:root .shell-about p
 {
 	line-height: 1.6;
+}
+
+:root:root:root:root .shell-status
+{
+	min-height: 0 !important;
+	height: auto !important;
+	gap: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .shell-sticky .shell-status:has(.ff-task-idle)
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-sticky .ff-task-live,
+:root:root:root:root .shell-sticky .ff-task-done
+{
+	margin: 0.15rem 0 0.35rem;
+	border-color: var(--ff-accent);
+}
+
+:root:root:root:root .default-layout .progress-text,
+:root:root:root:root .default-layout .wrap.hidden
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-slot,
+:root:root:root:root .ff-preview-dock
+{
+	min-height: 0 !important;
+	height: auto !important;
+	flex-grow: 0 !important;
+	gap: 0.15rem !important;
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable))
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-preview-dock:has(.ff-dockable) .ff-dock-empty
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-dock-empty
+{
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+}
+
+:root:root:root:root .ff-dock-empty p
+{
+	margin: 0 0 0.35rem;
+	color: var(--ff-muted);
+	font-size: 0.82rem;
+}
+
+:root:root:root:root .ff-dock-placeholder
+{
+	display: none !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .ff-slot.is-docked .ff-dock-placeholder
+{
+	display: block !important;
+}
+
+:root:root:root:root .ff-dock-note
+{
+	color: var(--ff-muted);
+	font-size: 0.82rem;
+	line-height: 1.4;
+	padding: 0.15rem 0.1rem 0.45rem;
+}
+
+:root:root:root:root .ff-dock-state
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-panel
+{
+	margin: 0.12rem 0 0.28rem;
+}
+
+:root:root:root:root .ff-slot:not(.is-docked):has(.ff-panel.hidden)
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable:not(.hidden)))
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-dock-settings
+{
+	margin-top: 0.15rem;
 }

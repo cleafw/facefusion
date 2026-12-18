@@ -7,6 +7,7 @@ from facefusion import face_landmarker, state_manager, translator
 from facefusion.common_helper import calculate_float_step
 from facefusion.types import FaceLandmarkerModel, Score
 from facefusion.uis.core import register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 FACE_LANDMARKER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 FACE_LANDMARKER_SCORE_SLIDER : Optional[gradio.Slider] = None
@@ -16,7 +17,7 @@ def render() -> None:
 	global FACE_LANDMARKER_MODEL_DROPDOWN
 	global FACE_LANDMARKER_SCORE_SLIDER
 
-	FACE_LANDMARKER_MODEL_DROPDOWN = gradio.Dropdown(
+	FACE_LANDMARKER_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.face_landmarker_model_dropdown'),
 		info = translator.get('uis.face_landmarker_model_info'),
 		choices = facefusion.choices.face_landmarker_models,
@@ -34,7 +35,7 @@ def render() -> None:
 
 
 def listen() -> None:
-	FACE_LANDMARKER_MODEL_DROPDOWN.change(update_face_landmarker_model, inputs = FACE_LANDMARKER_MODEL_DROPDOWN, outputs = FACE_LANDMARKER_MODEL_DROPDOWN)
+	FACE_LANDMARKER_MODEL_DROPDOWN.change(update_face_landmarker_model, inputs = FACE_LANDMARKER_MODEL_DROPDOWN, outputs = FACE_LANDMARKER_MODEL_DROPDOWN, show_progress = 'hidden')
 	FACE_LANDMARKER_SCORE_SLIDER.release(update_face_landmarker_score, inputs = FACE_LANDMARKER_SCORE_SLIDER)
 
 
@@ -43,8 +44,8 @@ def update_face_landmarker_model(face_landmarker_model : FaceLandmarkerModel) ->
 	state_manager.set_item('face_landmarker_model', face_landmarker_model)
 
 	if face_landmarker.pre_check():
-		gradio.Dropdown(value = state_manager.get_item('face_landmarker_model'))
-	return gradio.Dropdown()
+		fixed_dropdown(value = state_manager.get_item('face_landmarker_model'))
+	return fixed_dropdown()
 
 
 def update_face_landmarker_score(face_landmarker_score : Score) -> None:

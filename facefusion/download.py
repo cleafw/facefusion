@@ -9,7 +9,7 @@ from tqdm import tqdm
 
 import facefusion.choices
 from facefusion import curl_builder, logger, process_manager, state_manager, translator
-from facefusion.download_status import bind_file_name, clear_file_name, observe_tqdm
+from facefusion.download_status import bind_file_name, cancel_pending, clear_file_name, observe_tqdm, start_file
 from facefusion.filesystem import get_file_name, get_file_size, is_file, remove_file
 from facefusion.hash_helper import validate_hash
 from facefusion.types import Command, DownloadProvider, DownloadSet
@@ -25,9 +25,12 @@ def conditional_download(download_directory_path : str, urls : List[str]) -> Non
 		download_file_name = os.path.basename(urlparse(url).path)
 		download_file_path = os.path.join(download_directory_path, download_file_name)
 		initial_size = get_file_size(download_file_path)
+		if initial_size == 0:
+			start_file(download_file_name)
 		download_size = get_static_download_size(url)
 
 		if initial_size < download_size:
+			start_file(download_file_name)
 			with tqdm(total = download_size, initial = initial_size, desc = translator.get('downloading'), unit = 'B', unit_scale = True, unit_divisor = 1024, ascii = ' =', disable = state_manager.get_item('log_level') in [ 'warn', 'error' ]) as progress:
 				bind_file_name(progress, download_file_name)
 				commands = curl_builder.chain(
@@ -40,20 +43,22 @@ def conditional_download(download_directory_path : str, urls : List[str]) -> Non
 				current_size = initial_size
 				progress.set_postfix(download_providers = state_manager.get_item('download_providers'), file_name = download_file_name)
 				observe_tqdm(progress)
-				next_observe = time.monotonic()
 
 				try:
 					while current_size < download_size:
 						if is_file(download_file_path):
 							current_size = get_file_size(download_file_path)
-							progress.update(current_size - progress.n)
-						now = time.monotonic()
-						if now >= next_observe:
-							observe_tqdm(progress)
-							next_observe = now + 0.25
+							if current_size > progress.n:
+								progress.update(current_size - progress.n)
+						observe_tqdm(progress)
+						if current_size >= download_size:
+							break
+						time.sleep(0.2)
 				finally:
 					observe_tqdm(progress)
 					clear_file_name(progress)
+		else:
+			cancel_pending(download_file_name)
 
 
 @lru_cache(maxsize = 64)

@@ -9,6 +9,7 @@ from facefusion.processors.modules.background_remover import choices as backgrou
 from facefusion.processors.modules.background_remover.types import BackgroundRemoverModel
 from facefusion.sanitizer import sanitize_int_range
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 BACKGROUND_REMOVER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 BACKGROUND_REMOVER_FILL_COLOR_WRAPPER : Optional[gradio.Group] = None
@@ -39,7 +40,7 @@ def render() -> None:
 	has_background_remover = 'background_remover' in state_manager.get_item('processors')
 	background_remover_fill_color = state_manager.get_item('background_remover_fill_color')
 	background_remover_despill_color = state_manager.get_item('background_remover_despill_color')
-	BACKGROUND_REMOVER_MODEL_DROPDOWN = gradio.Dropdown(
+	BACKGROUND_REMOVER_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.model_dropdown', 'facefusion.processors.modules.background_remover'),
 		info = translator.get('uis.model_dropdown_info', 'facefusion.processors.modules.background_remover'),
 		choices = background_remover_choices.background_remover_models,
@@ -120,7 +121,7 @@ def render() -> None:
 
 
 def listen() -> None:
-	BACKGROUND_REMOVER_MODEL_DROPDOWN.change(update_background_remover_model, inputs = BACKGROUND_REMOVER_MODEL_DROPDOWN, outputs = BACKGROUND_REMOVER_MODEL_DROPDOWN)
+	BACKGROUND_REMOVER_MODEL_DROPDOWN.change(update_background_remover_model, inputs = BACKGROUND_REMOVER_MODEL_DROPDOWN, outputs = BACKGROUND_REMOVER_MODEL_DROPDOWN, show_progress = 'hidden')
 	background_remover_fill_color_inputs = [ BACKGROUND_REMOVER_FILL_COLOR_RED_NUMBER, BACKGROUND_REMOVER_FILL_COLOR_GREEN_NUMBER, BACKGROUND_REMOVER_FILL_COLOR_BLUE_NUMBER, BACKGROUND_REMOVER_FILL_COLOR_ALPHA_NUMBER ]
 	background_remover_despill_color_inputs = [ BACKGROUND_REMOVER_DESPILL_COLOR_RED_NUMBER, BACKGROUND_REMOVER_DESPILL_COLOR_GREEN_NUMBER, BACKGROUND_REMOVER_DESPILL_COLOR_BLUE_NUMBER, BACKGROUND_REMOVER_DESPILL_COLOR_ALPHA_NUMBER ]
 
@@ -132,12 +133,12 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ BACKGROUND_REMOVER_MODEL_DROPDOWN, BACKGROUND_REMOVER_FILL_COLOR_WRAPPER, BACKGROUND_REMOVER_DESPILL_COLOR_WRAPPER ])
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ BACKGROUND_REMOVER_MODEL_DROPDOWN, BACKGROUND_REMOVER_FILL_COLOR_WRAPPER, BACKGROUND_REMOVER_DESPILL_COLOR_WRAPPER ], show_progress = 'hidden')
 
 
 def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Group, gradio.Group]:
 	has_background_remover = 'background_remover' in processors
-	return gradio.Dropdown(visible = has_background_remover), gradio.Group(visible = has_background_remover), gradio.Group(visible = has_background_remover)
+	return fixed_dropdown(visible = has_background_remover), gradio.Group(visible = has_background_remover), gradio.Group(visible = has_background_remover)
 
 
 def update_background_remover_model(background_remover_model : BackgroundRemoverModel) -> gradio.Dropdown:
@@ -146,8 +147,8 @@ def update_background_remover_model(background_remover_model : BackgroundRemover
 	state_manager.set_item('background_remover_model', background_remover_model)
 
 	if background_remover_module.pre_check():
-		return gradio.Dropdown(value = state_manager.get_item('background_remover_model'))
-	return gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('background_remover_model'))
+	return fixed_dropdown()
 
 
 def update_background_remover_fill_color(red : int, green : int, blue : int, alpha : int) -> None:

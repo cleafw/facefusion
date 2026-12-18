@@ -7,6 +7,7 @@ from facefusion.camera_manager import detect_local_camera_ids
 from facefusion.common_helper import get_first
 from facefusion.uis import choices as uis_choices
 from facefusion.uis.core import register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 WEBCAM_DEVICE_ID_DROPDOWN : Optional[gradio.Dropdown] = None
 WEBCAM_MODE_RADIO : Optional[gradio.Radio] = None
@@ -21,17 +22,17 @@ def render() -> None:
 	global WEBCAM_FPS_SLIDER
 
 	local_camera_ids = detect_local_camera_ids(0, 10) or [ 'none' ] #type:ignore[list-item]
-	WEBCAM_DEVICE_ID_DROPDOWN = gradio.Dropdown(
+	WEBCAM_DEVICE_ID_DROPDOWN = fixed_dropdown(
 		value = get_first(local_camera_ids),
 		label = translator.get('uis.webcam_device_id_dropdown'),
 		choices = local_camera_ids
 	)
 	WEBCAM_MODE_RADIO = gradio.Radio(
 		label = translator.get('uis.webcam_mode_radio'),
-		choices = uis_choices.webcam_modes,
+		choices = labeled_choices(uis_choices.webcam_modes, 'uis.webcam_mode_labels'),
 		value = uis_choices.webcam_modes[0]
 	)
-	WEBCAM_RESOLUTION_DROPDOWN = gradio.Dropdown(
+	WEBCAM_RESOLUTION_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.webcam_resolution_dropdown'),
 		choices = uis_choices.webcam_resolutions,
 		value = uis_choices.webcam_resolutions[0]

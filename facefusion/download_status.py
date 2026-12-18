@@ -5,6 +5,13 @@ from typing import Any, Dict
 from facefusion import translator
 
 _FILE_NAMES : Dict[int, str] = {}
+_RATE : Dict[str, Any] =\
+{
+	'n': 0.0,
+	't': 0.0,
+	'rate': 0.0,
+	'file_name': ''
+}
 _STATUS : Dict[str, Any] =\
 {
 	'active': False,
@@ -14,6 +21,7 @@ _STATUS : Dict[str, Any] =\
 	'current': 0,
 	'total': 0,
 	'unit': '',
+	'rate': 0.0,
 	'updated_at': 0.0
 }
 
@@ -26,16 +34,36 @@ def clear_file_name(progress : Any) -> None:
 	_FILE_NAMES.pop(id(progress), None)
 
 
+def start_file(file_name : str) -> None:
+	_reset_rate(file_name)
+	_STATUS['active'] = True
+	_STATUS['kind'] = 'download'
+	_STATUS['label'] = ''
+	_STATUS['file_name'] = file_name
+	_STATUS['current'] = 0
+	_STATUS['total'] = 0
+	_STATUS['unit'] = 'B'
+	_STATUS['rate'] = 0.0
+	_STATUS['updated_at'] = time.time()
+
+
+def cancel_pending(file_name : str) -> None:
+	if _STATUS.get('file_name') == file_name and not int(_STATUS.get('total') or 0):
+		reset()
+
+
 def observe_tqdm(progress : Any) -> None:
 	total = getattr(progress, 'total', None)
-	current = getattr(progress, 'n', 0) or 0
+	current = int(getattr(progress, 'n', 0) or 0)
+	file_name = _FILE_NAMES.get(id(progress), '')
 	_STATUS['active'] = True
-	_STATUS['kind'] = 'download' if _FILE_NAMES.get(id(progress)) else 'task'
+	_STATUS['kind'] = 'download' if file_name else 'task'
 	_STATUS['label'] = getattr(progress, 'desc', '') or ''
-	_STATUS['file_name'] = _FILE_NAMES.get(id(progress), '')
-	_STATUS['current'] = int(current)
+	_STATUS['file_name'] = file_name
+	_STATUS['current'] = current
 	_STATUS['total'] = int(total) if total else 0
 	_STATUS['unit'] = getattr(progress, 'unit', '') or ''
+	_STATUS['rate'] = _update_rate(file_name, current)
 	_STATUS['updated_at'] = time.time()
 
 
@@ -47,6 +75,7 @@ def set_label(label : str) -> None:
 	_STATUS['current'] = 0
 	_STATUS['total'] = 0
 	_STATUS['unit'] = ''
+	_STATUS['rate'] = 0.0
 	_STATUS['updated_at'] = time.time()
 
 
@@ -58,11 +87,13 @@ def finish(label : str) -> None:
 	_STATUS['current'] = 1
 	_STATUS['total'] = 1
 	_STATUS['unit'] = ''
+	_STATUS['rate'] = 0.0
 	_STATUS['updated_at'] = time.time()
 
 
 def reset() -> None:
 	_FILE_NAMES.clear()
+	_reset_rate()
 	_STATUS.update(
 	{
 		'active': False,
@@ -72,6 +103,7 @@ def reset() -> None:
 		'current': 0,
 		'total': 0,
 		'unit': '',
+		'rate': 0.0,
 		'updated_at': 0.0
 	})
 
@@ -122,14 +154,52 @@ def render_progress_markup() -> str:
 
 	if total > 0:
 		percent = max(0, min(100, int(current * 100 / total)))
-		detail = format_amount(current, total, unit)
-		text = title + ' · ' + str(percent) + '% · ' + detail
+		parts = [ title, str(percent) + '%', format_amount(current, total, unit) ]
+		speed = format_speed(float(data.get('rate') or 0), unit)
+		eta = format_eta(current, total, float(data.get('rate') or 0))
+		if speed:
+			parts.append(speed)
+		if eta:
+			parts.append(eta)
+		text = ' · '.join(part for part in parts if part)
 		bar = '<div class="ff-task-track"><div class="ff-task-bar" style="width:' + str(percent) + '%"></div></div>'
 	else:
 		text = title
 		bar = '<div class="ff-task-track"><div class="ff-task-bar ff-task-bar-busy"></div></div>'
 
-	return '<div class="ff-task"><div class="ff-task-label">' + escape(text) + '</div>' + bar + '</div>'
+	return '<div class="ff-task ff-task-live"><div class="ff-task-label">' + escape(text) + '</div>' + bar + '</div>'
+
+
+def format_speed(rate : float, unit : str) -> str:
+	if rate <= 0:
+		return ''
+
+	if unit == 'B':
+		if rate >= 1048576:
+			return '{value:.1f} MB/s'.format(value = rate / 1048576)
+		if rate >= 1024:
+			return '{value:.0f} KB/s'.format(value = rate / 1024)
+		return '{value:.0f} B/s'.format(value = rate)
+
+	suffix = (' ' + unit) if unit else ''
+	return '{value:.1f}{suffix}/s'.format(value = rate, suffix = suffix)
+
+
+def format_eta(current : int, total : int, rate : float) -> str:
+	if rate <= 0 or total <= current:
+		return ''
+
+	seconds = int((total - current) / rate)
+	hours, remainder = divmod(seconds, 3600)
+	minutes, secs = divmod(remainder, 60)
+	prefix = translator.get('uis.download_eta') or 'ETA'
+
+	if hours:
+		clock = '{hours:d}:{minutes:02d}:{secs:02d}'.format(hours = hours, minutes = minutes, secs = secs)
+	else:
+		clock = '{minutes:02d}:{secs:02d}'.format(minutes = minutes, secs = secs)
+
+	return prefix + ' ' + clock
 
 
 def format_amount(current : int, total : int, unit : str) -> str:
@@ -150,5 +220,36 @@ def _idle_state() -> Dict[str, Any]:
 		'current': 0,
 		'total': 0,
 		'unit': '',
+		'rate': 0.0,
 		'updated_at': 0.0
 	}
+
+
+def _reset_rate(file_name : str = '') -> None:
+	_RATE['n'] = 0.0
+	_RATE['t'] = 0.0
+	_RATE['rate'] = 0.0
+	_RATE['file_name'] = file_name
+
+
+def _update_rate(file_name : str, current : int) -> float:
+	now = time.time()
+
+	if _RATE.get('file_name') != file_name or not _RATE.get('t'):
+		_reset_rate(file_name)
+		_RATE['n'] = float(current)
+		_RATE['t'] = now
+		return 0.0
+
+	previous_n = float(_RATE.get('n') or 0)
+	previous_t = float(_RATE.get('t') or 0)
+	rate = float(_RATE.get('rate') or 0)
+
+	if previous_t and now - previous_t >= 0.15 and current >= previous_n:
+		sample = (current - previous_n) / (now - previous_t)
+		rate = sample if rate <= 0 else (rate * 0.65 + sample * 0.35)
+		_RATE['rate'] = rate
+		_RATE['n'] = float(current)
+		_RATE['t'] = now
+
+	return rate

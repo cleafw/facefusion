@@ -8,6 +8,7 @@ from facefusion.uis import choices as uis_choices
 from facefusion.uis.core import get_ui_components, register_ui_component
 from facefusion.uis.types import ComponentOptions
 from facefusion.vision import count_video_frame_total
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 PREVIEW_FRAME_SLIDER: Optional[gradio.Slider] = None
 PREVIEW_MODE_DROPDOWN: Optional[gradio.Dropdown] = None
@@ -33,14 +34,14 @@ def render() -> None:
 		preview_frame_slider_options['visible'] = True
 	PREVIEW_FRAME_SLIDER = gradio.Slider(**preview_frame_slider_options)
 	with gradio.Row():
-		PREVIEW_MODE_DROPDOWN = gradio.Dropdown(
+		PREVIEW_MODE_DROPDOWN = fixed_dropdown(
 			label = translator.get('uis.preview_mode_dropdown'),
 			info = translator.get('uis.preview_mode_info'),
 			value = uis_choices.preview_modes[0],
-			choices = uis_choices.preview_modes,
+			choices = labeled_choices(uis_choices.preview_modes, 'uis.preview_mode_labels'),
 			visible = True
 		)
-		PREVIEW_RESOLUTION_DROPDOWN = gradio.Dropdown(
+		PREVIEW_RESOLUTION_DROPDOWN = fixed_dropdown(
 			label = translator.get('uis.preview_resolution_dropdown'),
 			info = translator.get('uis.preview_resolution_info'),
 			value = uis_choices.preview_resolutions[-1],

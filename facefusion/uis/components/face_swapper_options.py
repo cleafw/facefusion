@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.face_swapper import choices as face_swapper_choices
 from facefusion.processors.modules.face_swapper.types import FaceSwapperModel, FaceSwapperWeight
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 FACE_SWAPPER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 FACE_SWAPPER_MODEL_MARKDOWN : Optional[gradio.Markdown] = None
@@ -24,7 +25,7 @@ def render() -> None:
 
 	has_face_swapper = 'face_swapper' in state_manager.get_item('processors')
 	face_swapper_model = state_manager.get_item('face_swapper_model')
-	FACE_SWAPPER_MODEL_DROPDOWN = gradio.Dropdown(
+	FACE_SWAPPER_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.model_dropdown', FACE_SWAPPER_MODULE),
 		info = translator.get('uis.model_dropdown_info', FACE_SWAPPER_MODULE),
 		choices = face_swapper_choices.face_swapper_models,
@@ -36,7 +37,7 @@ def render() -> None:
 		visible = has_face_swapper,
 		elem_classes = 'model-help'
 	)
-	FACE_SWAPPER_PIXEL_BOOST_DROPDOWN = gradio.Dropdown(
+	FACE_SWAPPER_PIXEL_BOOST_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.pixel_boost_dropdown', FACE_SWAPPER_MODULE),
 		info = translator.get('uis.pixel_boost_dropdown_info', FACE_SWAPPER_MODULE),
 		choices = face_swapper_choices.face_swapper_set.get(face_swapper_model),
@@ -58,18 +59,18 @@ def render() -> None:
 
 
 def listen() -> None:
-	FACE_SWAPPER_MODEL_DROPDOWN.change(update_face_swapper_model, inputs = FACE_SWAPPER_MODEL_DROPDOWN, outputs = [ FACE_SWAPPER_MODEL_DROPDOWN, FACE_SWAPPER_PIXEL_BOOST_DROPDOWN, FACE_SWAPPER_WEIGHT_SLIDER, FACE_SWAPPER_MODEL_MARKDOWN ])
+	FACE_SWAPPER_MODEL_DROPDOWN.change(update_face_swapper_model, inputs = FACE_SWAPPER_MODEL_DROPDOWN, outputs = [ FACE_SWAPPER_MODEL_DROPDOWN, FACE_SWAPPER_PIXEL_BOOST_DROPDOWN, FACE_SWAPPER_WEIGHT_SLIDER, FACE_SWAPPER_MODEL_MARKDOWN ], show_progress = 'hidden')
 	FACE_SWAPPER_PIXEL_BOOST_DROPDOWN.change(update_face_swapper_pixel_boost, inputs = FACE_SWAPPER_PIXEL_BOOST_DROPDOWN)
 	FACE_SWAPPER_WEIGHT_SLIDER.change(update_face_swapper_weight, inputs = FACE_SWAPPER_WEIGHT_SLIDER)
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FACE_SWAPPER_MODEL_DROPDOWN, FACE_SWAPPER_PIXEL_BOOST_DROPDOWN, FACE_SWAPPER_WEIGHT_SLIDER, FACE_SWAPPER_MODEL_MARKDOWN ])
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FACE_SWAPPER_MODEL_DROPDOWN, FACE_SWAPPER_PIXEL_BOOST_DROPDOWN, FACE_SWAPPER_WEIGHT_SLIDER, FACE_SWAPPER_MODEL_MARKDOWN ], show_progress = 'hidden')
 
 
 def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Dropdown, gradio.Slider, gradio.Markdown]:
 	has_face_swapper = 'face_swapper' in processors
-	return gradio.Dropdown(visible = has_face_swapper), gradio.Dropdown(visible = has_face_swapper), gradio.Slider(visible = has_face_swapper and has_face_swapper_weight()), gradio.Markdown(value = resolve_model_help(state_manager.get_item('face_swapper_model')), visible = has_face_swapper)
+	return fixed_dropdown(visible = has_face_swapper), fixed_dropdown(visible = has_face_swapper), gradio.Slider(visible = has_face_swapper and has_face_swapper_weight()), gradio.Markdown(value = resolve_model_help(state_manager.get_item('face_swapper_model')), visible = has_face_swapper)
 
 
 def update_face_swapper_model(face_swapper_model : FaceSwapperModel) -> Tuple[gradio.Dropdown, gradio.Dropdown, gradio.Slider, gradio.Markdown]:
@@ -81,8 +82,8 @@ def update_face_swapper_model(face_swapper_model : FaceSwapperModel) -> Tuple[gr
 	if face_swapper_module.pre_check():
 		face_swapper_pixel_boost_dropdown_choices = face_swapper_choices.face_swapper_set.get(state_manager.get_item('face_swapper_model'))
 		state_manager.set_item('face_swapper_pixel_boost', get_first(face_swapper_pixel_boost_dropdown_choices))
-		return gradio.Dropdown(value = state_manager.get_item('face_swapper_model')), gradio.Dropdown(value = state_manager.get_item('face_swapper_pixel_boost'), choices = face_swapper_pixel_boost_dropdown_choices), gradio.Slider(visible = has_face_swapper_weight()), model_help
-	return gradio.Dropdown(), gradio.Dropdown(), gradio.Slider(), model_help
+		return fixed_dropdown(value = state_manager.get_item('face_swapper_model')), fixed_dropdown(value = state_manager.get_item('face_swapper_pixel_boost'), choices = face_swapper_pixel_boost_dropdown_choices), gradio.Slider(visible = has_face_swapper_weight()), model_help
+	return fixed_dropdown(), fixed_dropdown(), gradio.Slider(), model_help
 
 
 def update_face_swapper_pixel_boost(face_swapper_pixel_boost : str) -> None:

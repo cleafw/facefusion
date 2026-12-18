@@ -9,6 +9,7 @@ from facefusion.sanitizer import sanitize_int_range
 from facefusion.types import Angle, FaceDetectorModel, Score
 from facefusion.uis.core import register_ui_component
 from facefusion.uis.types import ComponentOptions
+from facefusion.uis.ui_helper import fixed_dropdown
 
 FACE_DETECTOR_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 FACE_DETECTOR_SIZE_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -32,13 +33,13 @@ def render() -> None:
 	if state_manager.get_item('face_detector_size') in facefusion.choices.face_detector_set[state_manager.get_item('face_detector_model')]:
 		face_detector_size_dropdown_options['choices'] = facefusion.choices.face_detector_set[state_manager.get_item('face_detector_model')]
 	with gradio.Row():
-		FACE_DETECTOR_MODEL_DROPDOWN = gradio.Dropdown(
+		FACE_DETECTOR_MODEL_DROPDOWN = fixed_dropdown(
 			label = translator.get('uis.face_detector_model_dropdown'),
 			info = translator.get('uis.face_detector_model_info'),
 			choices = facefusion.choices.face_detector_models,
 			value = state_manager.get_item('face_detector_model')
 		)
-		FACE_DETECTOR_SIZE_DROPDOWN = gradio.Dropdown(**face_detector_size_dropdown_options)
+		FACE_DETECTOR_SIZE_DROPDOWN = fixed_dropdown(**face_detector_size_dropdown_options)
 	FACE_DETECTOR_MARGIN_SLIDER = gradio.Slider(
 		label = translator.get('uis.face_detector_margin_slider'),
 		value = state_manager.get_item('face_detector_margin')[0],
@@ -66,7 +67,7 @@ def render() -> None:
 
 
 def listen() -> None:
-	FACE_DETECTOR_MODEL_DROPDOWN.change(update_face_detector_model, inputs = FACE_DETECTOR_MODEL_DROPDOWN, outputs = [ FACE_DETECTOR_MODEL_DROPDOWN, FACE_DETECTOR_SIZE_DROPDOWN ])
+	FACE_DETECTOR_MODEL_DROPDOWN.change(update_face_detector_model, inputs = FACE_DETECTOR_MODEL_DROPDOWN, outputs = [ FACE_DETECTOR_MODEL_DROPDOWN, FACE_DETECTOR_SIZE_DROPDOWN ], show_progress = 'hidden')
 	FACE_DETECTOR_SIZE_DROPDOWN.change(update_face_detector_size, inputs = FACE_DETECTOR_SIZE_DROPDOWN)
 	FACE_DETECTOR_MARGIN_SLIDER.release(update_face_detector_margin, inputs=FACE_DETECTOR_MARGIN_SLIDER)
 	FACE_DETECTOR_ANGLES_CHECKBOX_GROUP.change(update_face_detector_angles, inputs = FACE_DETECTOR_ANGLES_CHECKBOX_GROUP, outputs = FACE_DETECTOR_ANGLES_CHECKBOX_GROUP)
@@ -80,8 +81,8 @@ def update_face_detector_model(face_detector_model : FaceDetectorModel) -> Tuple
 	if face_detector.pre_check():
 		face_detector_size_choices = facefusion.choices.face_detector_set.get(state_manager.get_item('face_detector_model'))
 		state_manager.set_item('face_detector_size', get_last(face_detector_size_choices))
-		return gradio.Dropdown(value = state_manager.get_item('face_detector_model')), gradio.Dropdown(value = state_manager.get_item('face_detector_size'), choices = face_detector_size_choices)
-	return gradio.Dropdown(), gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('face_detector_model')), fixed_dropdown(value = state_manager.get_item('face_detector_size'), choices = face_detector_size_choices)
+	return fixed_dropdown(), fixed_dropdown()
 
 
 def update_face_detector_size(face_detector_size : str) -> None:

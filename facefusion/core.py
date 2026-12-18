@@ -74,6 +74,13 @@ def route(args : Args) -> None:
 		error_code = route_job_manager(args)
 		hard_exit(error_code)
 
+	if state_manager.get_item('command') == 'mcp':
+		from facefusion.ai_control.transport import serve_from_cli
+
+		if not job_manager.init_jobs(state_manager.get_item('jobs_path')):
+			hard_exit(1)
+		hard_exit(serve_from_cli(args))
+
 	if state_manager.get_item('command') == 'run':
 		import facefusion.uis.core as ui
 
@@ -82,6 +89,10 @@ def route(args : Args) -> None:
 		for ui_layout in ui.get_ui_layouts_modules(state_manager.get_item('ui_layouts')):
 			if not ui_layout.pre_check():
 				hard_exit(2)
+		if args.get('ai_http'):
+			from facefusion.ai_control.transport import start_embedded_http
+
+			start_embedded_http(args)
 		ui.init()
 		ui.launch()
 

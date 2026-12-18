@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.expression_restorer import choices as expression_restorer_choices
 from facefusion.processors.modules.expression_restorer.types import ExpressionRestorerArea, ExpressionRestorerModel
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.ui_helper import fixed_dropdown
 
 EXPRESSION_RESTORER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 EXPRESSION_RESTORER_FACTOR_SLIDER : Optional[gradio.Slider] = None
@@ -20,7 +21,7 @@ def render() -> None:
 	global EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP
 
 	has_expression_restorer = 'expression_restorer' in state_manager.get_item('processors')
-	EXPRESSION_RESTORER_MODEL_DROPDOWN = gradio.Dropdown(
+	EXPRESSION_RESTORER_MODEL_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.model_dropdown', 'facefusion.processors.modules.expression_restorer'),
 		info = translator.get('uis.model_dropdown_info', 'facefusion.processors.modules.expression_restorer'),
 		choices = expression_restorer_choices.expression_restorer_models,
@@ -49,18 +50,18 @@ def render() -> None:
 
 
 def listen() -> None:
-	EXPRESSION_RESTORER_MODEL_DROPDOWN.change(update_expression_restorer_model, inputs = EXPRESSION_RESTORER_MODEL_DROPDOWN, outputs = EXPRESSION_RESTORER_MODEL_DROPDOWN)
+	EXPRESSION_RESTORER_MODEL_DROPDOWN.change(update_expression_restorer_model, inputs = EXPRESSION_RESTORER_MODEL_DROPDOWN, outputs = EXPRESSION_RESTORER_MODEL_DROPDOWN, show_progress = 'hidden')
 	EXPRESSION_RESTORER_FACTOR_SLIDER.release(update_expression_restorer_factor, inputs = EXPRESSION_RESTORER_FACTOR_SLIDER)
 	EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP.change(update_expression_restorer_areas, inputs = EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP, outputs = EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP)
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ EXPRESSION_RESTORER_MODEL_DROPDOWN, EXPRESSION_RESTORER_FACTOR_SLIDER, EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP ])
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ EXPRESSION_RESTORER_MODEL_DROPDOWN, EXPRESSION_RESTORER_FACTOR_SLIDER, EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP ], show_progress = 'hidden')
 
 
 def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Slider, gradio.CheckboxGroup]:
 	has_expression_restorer = 'expression_restorer' in processors
-	return gradio.Dropdown(visible = has_expression_restorer), gradio.Slider(visible = has_expression_restorer), gradio.CheckboxGroup(visible = has_expression_restorer)
+	return fixed_dropdown(visible = has_expression_restorer), gradio.Slider(visible = has_expression_restorer), gradio.CheckboxGroup(visible = has_expression_restorer)
 
 
 def update_expression_restorer_model(expression_restorer_model : ExpressionRestorerModel) -> gradio.Dropdown:
@@ -69,8 +70,8 @@ def update_expression_restorer_model(expression_restorer_model : ExpressionResto
 	state_manager.set_item('expression_restorer_model', expression_restorer_model)
 
 	if expression_restorer_module.pre_check():
-		return gradio.Dropdown(value = state_manager.get_item('expression_restorer_model'))
-	return gradio.Dropdown()
+		return fixed_dropdown(value = state_manager.get_item('expression_restorer_model'))
+	return fixed_dropdown()
 
 
 def update_expression_restorer_factor(expression_restorer_factor : float) -> None:

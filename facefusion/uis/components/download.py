@@ -9,7 +9,7 @@ from facefusion.filesystem import get_file_name, resolve_file_paths
 from facefusion.model_store import describe_local_models, download_scope_models, download_selected_models, get_models_directory, open_models_directory
 from facefusion.processors.core import get_processors_modules
 from facefusion.types import DownloadProvider, DownloadScope
-from facefusion.uis.ui_helper import labeled_choices
+from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
 
 DOWNLOAD_PROVIDERS_CHECKBOX_GROUP : Optional[gradio.CheckboxGroup] = None
 DOWNLOAD_SCOPE_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -55,7 +55,7 @@ def render(include_status : bool = True) -> None:
 		choices = facefusion.choices.download_providers,
 		value = state_manager.get_item('download_providers')
 	)
-	DOWNLOAD_SCOPE_DROPDOWN = gradio.Dropdown(
+	DOWNLOAD_SCOPE_DROPDOWN = fixed_dropdown(
 		label = translator.get('uis.download_scope_dropdown'),
 		info = translator.get('uis.download_scope_info'),
 		choices = labeled_choices(facefusion.choices.download_scopes, 'uis.download_scope_labels'),
