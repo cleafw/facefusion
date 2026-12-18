@@ -34,6 +34,7 @@ def render() -> None:
 	with gradio.Row():
 		FACE_DETECTOR_MODEL_DROPDOWN = gradio.Dropdown(
 			label = translator.get('uis.face_detector_model_dropdown'),
+			info = translator.get('uis.face_detector_model_info'),
 			choices = facefusion.choices.face_detector_models,
 			value = state_manager.get_item('face_detector_model')
 		)

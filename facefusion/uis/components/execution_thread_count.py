@@ -14,6 +14,7 @@ def render() -> None:
 
 	EXECUTION_THREAD_COUNT_SLIDER = gradio.Slider(
 		label = translator.get('uis.execution_thread_count_slider'),
+		info = translator.get('uis.execution_thread_count_info'),
 		value = state_manager.get_item('execution_thread_count'),
 		step = calculate_int_step(facefusion.choices.execution_thread_count_range),
 		minimum = facefusion.choices.execution_thread_count_range[0],

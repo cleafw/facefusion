@@ -11,7 +11,7 @@ from facefusion.types import UiWorkflow
 from facefusion.uis import choices as uis_choices
 from facefusion.uis.core import get_ui_component
 from facefusion.uis.types import JobManagerAction
-from facefusion.uis.ui_helper import convert_int_none, convert_str_none, suggest_output_path
+from facefusion.uis.ui_helper import convert_int_none, convert_str_none, labeled_choices, suggest_output_path
 
 JOB_MANAGER_WRAPPER : Optional[gradio.Column] = None
 JOB_MANAGER_JOB_ACTION_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -36,7 +36,8 @@ def render() -> None:
 		with gradio.Column(visible = is_job_manager) as JOB_MANAGER_WRAPPER:
 			JOB_MANAGER_JOB_ACTION_DROPDOWN = gradio.Dropdown(
 				label = translator.get('uis.job_manager_job_action_dropdown'),
-				choices = uis_choices.job_manager_actions,
+				info = translator.get('uis.job_manager_job_action_info'),
+				choices = labeled_choices(uis_choices.job_manager_actions, 'uis.job_manager_action_labels'),
 				value = get_first(uis_choices.job_manager_actions)
 			)
 			JOB_MANAGER_JOB_ID_TEXTBOX = gradio.Textbox(
@@ -77,7 +78,7 @@ def listen() -> None:
 
 def remote_update(ui_workflow : UiWorkflow) -> Tuple[gradio.Row, gradio.Dropdown, gradio.Textbox, gradio.Dropdown, gradio.Dropdown]:
 	is_job_manager = ui_workflow == 'job_manager'
-	return gradio.Row(visible = is_job_manager), gradio.Dropdown(value = get_first(uis_choices.job_manager_actions)), gradio.Textbox(value = None, visible = True), gradio.Dropdown(visible = False), gradio.Dropdown(visible = False)
+	return gradio.Row(visible = is_job_manager), gradio.Dropdown(value = get_first(uis_choices.job_manager_actions), choices = labeled_choices(uis_choices.job_manager_actions, 'uis.job_manager_action_labels')), gradio.Textbox(value = None, visible = True), gradio.Dropdown(visible = False), gradio.Dropdown(visible = False)
 
 
 def apply(job_action : JobManagerAction, created_job_id : str, selected_job_id : str, selected_step_index : int) -> Tuple[gradio.Dropdown, gradio.Textbox, gradio.Dropdown, gradio.Dropdown]:

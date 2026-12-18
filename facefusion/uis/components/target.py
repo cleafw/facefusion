@@ -20,6 +20,10 @@ def render() -> None:
 
 	is_target_image = is_image(state_manager.get_item('target_path'))
 	is_target_video = is_video(state_manager.get_item('target_path'))
+	gradio.Markdown(
+		value = translator.get('uis.target_file_info'),
+		elem_classes = 'upload-help'
+	)
 	TARGET_FILE = gradio.File(
 		label = translator.get('uis.target_file'),
 		value = state_manager.get_item('target_path') if is_target_image or is_target_video else None

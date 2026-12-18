@@ -18,6 +18,7 @@ def render() -> None:
 
 	FACE_LANDMARKER_MODEL_DROPDOWN = gradio.Dropdown(
 		label = translator.get('uis.face_landmarker_model_dropdown'),
+		info = translator.get('uis.face_landmarker_model_info'),
 		choices = facefusion.choices.face_landmarker_models,
 		value = state_manager.get_item('face_landmarker_model')
 	)

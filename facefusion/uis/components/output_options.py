@@ -41,6 +41,7 @@ def render() -> None:
 
 	OUTPUT_IMAGE_QUALITY_SLIDER = gradio.Slider(
 		label = translator.get('uis.output_image_quality_slider'),
+		info = translator.get('help.output_image_quality'),
 		value = state_manager.get_item('output_image_quality'),
 		step = calculate_int_step(facefusion.choices.output_image_quality_range),
 		minimum = facefusion.choices.output_image_quality_range[0],
@@ -91,6 +92,7 @@ def render() -> None:
 	)
 	OUTPUT_VIDEO_QUALITY_SLIDER = gradio.Slider(
 		label = translator.get('uis.output_video_quality_slider'),
+		info = translator.get('help.output_video_quality'),
 		value = state_manager.get_item('output_video_quality'),
 		step = calculate_int_step(facefusion.choices.output_video_quality_range),
 		minimum = facefusion.choices.output_video_quality_range[0],

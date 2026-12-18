@@ -53,6 +53,7 @@ def render() -> None:
 		reference_face_gallery_options['value'] = extract_gallery_frames(source_vision_frames, target_vision_frame)
 	FACE_SELECTOR_MODE_DROPDOWN = gradio.Dropdown(
 		label = translator.get('uis.face_selector_mode_dropdown'),
+		info = translator.get('uis.face_selector_mode_info'),
 		choices = facefusion.choices.face_selector_modes,
 		value = state_manager.get_item('face_selector_mode')
 	)
@@ -61,16 +62,19 @@ def render() -> None:
 		with gradio.Row():
 			FACE_SELECTOR_ORDER_DROPDOWN = gradio.Dropdown(
 				label = translator.get('uis.face_selector_order_dropdown'),
+				info = translator.get('uis.face_selector_order_info'),
 				choices = facefusion.choices.face_selector_orders,
 				value = state_manager.get_item('face_selector_order')
 			)
 			FACE_SELECTOR_GENDER_DROPDOWN = gradio.Dropdown(
 				label = translator.get('uis.face_selector_gender_dropdown'),
+				info = translator.get('help.face_selector_gender'),
 				choices = [ 'none' ] + facefusion.choices.face_selector_genders, #type:ignore[operator]
 				value = state_manager.get_item('face_selector_gender') or 'none'
 			)
 			FACE_SELECTOR_RACE_DROPDOWN = gradio.Dropdown(
 				label = translator.get('uis.face_selector_race_dropdown'),
+				info = translator.get('help.face_selector_race'),
 				choices = [ 'none' ] + facefusion.choices.face_selector_races, #type:ignore[operator]
 				value = state_manager.get_item('face_selector_race') or 'none'
 			)
@@ -86,6 +90,7 @@ def render() -> None:
 			)
 	REFERENCE_FACE_DISTANCE_SLIDER = gradio.Slider(
 		label = translator.get('uis.reference_face_distance_slider'),
+		info = translator.get('uis.reference_face_distance_info'),
 		value = state_manager.get_item('reference_face_distance'),
 		step = calculate_float_step(facefusion.choices.reference_face_distance_range),
 		minimum = facefusion.choices.reference_face_distance_range[0],

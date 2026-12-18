@@ -16,6 +16,7 @@ def render() -> None:
 
 	FACE_TRACKER_SCORE_SLIDER = gradio.Slider(
 		label = translator.get('uis.face_tracker_score_slider'),
+		info = translator.get('uis.face_tracker_score_info'),
 		value = state_manager.get_item('face_tracker_score'),
 		step = calculate_float_step(facefusion.choices.face_tracker_score_range),
 		minimum = facefusion.choices.face_tracker_score_range[0],

@@ -60,7 +60,7 @@ FaceSet = TypedDict('FaceSet',
 FaceStore : TypeAlias = Dict[str, FaceSet]
 FaceTrack : TypeAlias = Dict[int, Face]
 
-Language = Literal['en']
+Language = Literal['en', 'zh']
 Locales : TypeAlias = Dict[Language, Dict[str, Any]]
 LocalePoolSet : TypeAlias = Dict[str, Locales]
 
@@ -387,6 +387,7 @@ StateKey = Literal\
 	'execution_thread_count',
 	'video_memory_strategy',
 	'log_level',
+	'language',
 	'halt_on_error',
 	'job_id',
 	'job_status',
@@ -460,6 +461,7 @@ State = TypedDict('State',
 	'execution_thread_count' : int,
 	'video_memory_strategy' : VideoMemoryStrategy,
 	'log_level' : LogLevel,
+	'language' : Language,
 	'halt_on_error' : bool,
 	'job_id' : str,
 	'job_status' : JobStatus,

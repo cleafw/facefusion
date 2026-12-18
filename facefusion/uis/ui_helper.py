@@ -1,9 +1,19 @@
 import hashlib
 import os
-from typing import Optional
+from typing import List, Optional, Sequence, Tuple
 
-from facefusion import state_manager
+from facefusion import state_manager, translator
 from facefusion.filesystem import get_file_extension, is_image, is_video
+
+
+def labeled_choices(values : Sequence[str], notation_prefix : str) -> List[Tuple[str, str]]:
+	choices = []
+
+	for value in values:
+		label = translator.get(notation_prefix + '.' + value)
+		choices.append((label or value, value))
+
+	return choices
 
 
 def convert_int_none(value : int) -> Optional[int]:

@@ -3,8 +3,8 @@ from typing import Optional
 METADATA =\
 {
 	'name': 'FaceFusion',
-	'description': 'Industry leading face manipulation platform',
-	'version': '3.10.0',
+	'description': 'Local face swap workspace',
+	'version': 'V1.0',
 	'license': 'OpenRAIL-AS',
 	'author': 'Henry Ruhs',
 	'url': 'https://facefusion.io'

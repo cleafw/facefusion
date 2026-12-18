@@ -5,7 +5,8 @@ import signal
 import sys
 from time import time
 
-from facefusion import benchmarker, cli_helper, content_analyser, hash_helper, logger, state_manager, translator
+import facefusion.choices
+from facefusion import benchmarker, cli_helper, config, content_analyser, hash_helper, logger, state_manager, translator
 from facefusion.args import apply_args, collect_job_args, reduce_job_args, reduce_step_args
 from facefusion.download import conditional_download_hashes, conditional_download_sources
 from facefusion.exit_helper import hard_exit, signal_exit
@@ -15,11 +16,12 @@ from facefusion.jobs.job_list import compose_job_list
 from facefusion.processors.core import get_processors_modules
 from facefusion.program import create_program
 from facefusion.program_helper import validate_args
-from facefusion.types import Args, ErrorCode, WorkflowMode
+from facefusion.types import Args, DownloadScope, ErrorCode, WorkflowMode
 from facefusion.workflows import image_to_image, image_to_video
 
 
 def cli() -> None:
+	bootstrap_language()
 	if pre_check():
 		signal.signal(signal.SIGINT, signal_exit)
 		program = create_program()
@@ -27,6 +29,8 @@ def cli() -> None:
 		if validate_args(program):
 			args = vars(program.parse_args())
 			apply_args(args, state_manager.init_item)
+			if state_manager.get_item('language'):
+				translator.set_language(state_manager.get_item('language'))
 
 			if state_manager.get_item('command'):
 				logger.init(state_manager.get_item('log_level'))
@@ -37,6 +41,21 @@ def cli() -> None:
 			hard_exit(2)
 	else:
 		hard_exit(2)
+
+
+def bootstrap_language() -> None:
+	from argparse import ArgumentParser
+
+	program = ArgumentParser(add_help = False)
+	program.add_argument('--config-path', default = 'facefusion.ini')
+	program.add_argument('--language', default = None, choices = facefusion.choices.languages)
+	known_args, _ = program.parse_known_args()
+	state_manager.init_item('config_path', known_args.config_path)
+	language = known_args.language or config.get_str_value('misc', 'language', 'zh') or 'zh'
+	if language not in facefusion.choices.languages:
+		language = 'zh'
+	translator.set_language(language)
+	state_manager.init_item('language', language)
 
 
 def route(args : Args) -> None:
@@ -110,8 +129,7 @@ def processors_pre_check() -> bool:
 	return True
 
 
-def force_download() -> ErrorCode:
-	download_scope = state_manager.get_item('download_scope')
+def download_models(download_scope : DownloadScope) -> bool:
 	available_processors = [ get_file_name(file_path) for file_path in resolve_file_paths('facefusion/processors/modules') ]
 	processor_modules = get_processors_modules(available_processors)
 	common_modules = []
@@ -129,9 +147,15 @@ def force_download() -> ErrorCode:
 
 				if model_hash_set and model_source_set:
 					if not conditional_download_hashes(model_hash_set) or not conditional_download_sources(model_source_set):
-						return 1
+						return False
 
-	return 0
+	return True
+
+
+def force_download() -> ErrorCode:
+	if download_models(state_manager.get_item('download_scope')):
+		return 0
+	return 1
 
 
 def route_job_manager(args : Args) -> ErrorCode:

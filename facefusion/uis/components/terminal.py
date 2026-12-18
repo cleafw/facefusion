@@ -9,6 +9,7 @@ from tqdm import tqdm
 
 import facefusion.choices
 from facefusion import logger, state_manager, translator
+from facefusion.download_status import observe_tqdm
 from facefusion.types import LogLevel
 
 LOG_LEVEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -50,6 +51,7 @@ def update_log_level(log_level : LogLevel) -> None:
 
 def tqdm_update(self : tqdm, n : int = 1) -> None:
 	TQDM_UPDATE(self, n)
+	observe_tqdm(self)
 	output = create_tqdm_output(self)
 
 	if output:

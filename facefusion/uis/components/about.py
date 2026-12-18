@@ -1,41 +1,49 @@
-import random
 from typing import Optional
 
 import gradio
 
 from facefusion import metadata, translator
+from facefusion.uis.components import language as language_component
+from facefusion.uis.components import theme as theme_component
 
-METADATA_BUTTON : Optional[gradio.Button] = None
-ACTION_BUTTON : Optional[gradio.Button] = None
+CONTACT_BUTTON : Optional[gradio.Button] = None
 
 
 def render() -> None:
-	global METADATA_BUTTON
-	global ACTION_BUTTON
+	global CONTACT_BUTTON
 
-	action = random.choice(
-	[
-		{
-			'translator': translator.get('about.fund'),
-			'url': 'https://fund.facefusion.io'
-		},
-		{
-			'translator': translator.get('about.subscribe'),
-			'url': 'https://subscribe.facefusion.io'
-		},
-		{
-			'translator': translator.get('about.join'),
-			'url': 'https://join.facefusion.io'
-		}
-	])
+	with gradio.Row(elem_classes = [ 'shell-chrome' ]):
+		with gradio.Row(elem_classes = [ 'shell-brand-row' ]):
+			gradio.Markdown(
+				value = '**' + metadata.get('name') + '**',
+				elem_classes = [ 'shell-brand' ]
+			)
+			gradio.Markdown(
+				value = metadata.get('version'),
+				elem_classes = [ 'shell-version' ]
+			)
+		with gradio.Row(elem_classes = [ 'shell-chrome-actions' ]):
+			CONTACT_BUTTON = gradio.Button(
+				value = translator.get('about.contact'),
+				link = theme_component.BILIBILI_URL,
+				size = 'sm',
+				scale = 0,
+				min_width = 96
+			)
+			language_component.render()
+			theme_component.render()
 
-	METADATA_BUTTON = gradio.Button(
-		value = metadata.get('name') + ' ' + metadata.get('version'),
-		variant = 'primary',
-		link = metadata.get('url')
+
+def render_page() -> None:
+	gradio.Markdown(
+		value = translator.get('uis.about_markdown').format(
+			name = metadata.get('name'),
+			version = metadata.get('version')
+		),
+		elem_classes = [ 'shell-about', 'tutorial-copy' ]
 	)
-	ACTION_BUTTON = gradio.Button(
-		value = action.get('translator'),
-		link = action.get('url'),
-		size = 'sm'
-	)
+
+
+def listen() -> None:
+	language_component.listen()
+	theme_component.listen()

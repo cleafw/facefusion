@@ -10,10 +10,9 @@ def pre_check() -> bool:
 
 def render() -> gradio.Blocks:
 	with gradio.Blocks() as layout:
+		about.render()
 		with gradio.Row():
 			with gradio.Column(scale = 4):
-				with gradio.Blocks():
-					about.render()
 				with gradio.Blocks():
 					benchmark_options.render()
 				with gradio.Blocks():
@@ -55,6 +54,7 @@ def render() -> gradio.Blocks:
 
 
 def listen() -> None:
+	about.listen()
 	processors.listen()
 	age_modifier_options.listen()
 	background_remover_options.listen()

@@ -20,6 +20,7 @@ def render() -> None:
 	preview_frame_slider_options : ComponentOptions =\
 	{
 		'label': translator.get('uis.preview_frame_slider'),
+		'info': translator.get('uis.preview_frame_info'),
 		'step': 1,
 		'minimum': 0,
 		'maximum': 100,
@@ -34,12 +35,14 @@ def render() -> None:
 	with gradio.Row():
 		PREVIEW_MODE_DROPDOWN = gradio.Dropdown(
 			label = translator.get('uis.preview_mode_dropdown'),
+			info = translator.get('uis.preview_mode_info'),
 			value = uis_choices.preview_modes[0],
 			choices = uis_choices.preview_modes,
 			visible = True
 		)
 		PREVIEW_RESOLUTION_DROPDOWN = gradio.Dropdown(
 			label = translator.get('uis.preview_resolution_dropdown'),
+			info = translator.get('uis.preview_resolution_info'),
 			value = uis_choices.preview_resolutions[-1],
 			choices = uis_choices.preview_resolutions,
 			visible = True

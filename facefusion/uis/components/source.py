@@ -20,6 +20,10 @@ def render() -> None:
 
 	has_source_audio = has_audio(state_manager.get_item('source_paths'))
 	has_source_image = has_image(state_manager.get_item('source_paths'))
+	gradio.Markdown(
+		value = translator.get('uis.source_file_info'),
+		elem_classes = 'upload-help'
+	)
 	SOURCE_FILE = gradio.File(
 		label = translator.get('uis.source_file'),
 		file_count = 'multiple',

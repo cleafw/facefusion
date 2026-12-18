@@ -51,6 +51,7 @@ def render() -> None:
 		)
 	FACE_MASK_TYPES_CHECKBOX_GROUP = gradio.CheckboxGroup(
 		label = translator.get('uis.face_mask_types_checkbox_group'),
+		info = translator.get('uis.face_mask_types_info'),
 		choices = facefusion.choices.face_mask_types,
 		value = state_manager.get_item('face_mask_types')
 	)

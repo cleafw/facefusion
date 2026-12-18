@@ -33,12 +33,53 @@ LOCALES : Locales =\
 			'head_yaw_slider': 'FACE EDITOR HEAD YAW',
 			'lip_open_ratio_slider': 'FACE EDITOR LIP OPEN RATIO',
 			'model_dropdown': 'FACE EDITOR MODEL',
+			'model_dropdown_info': 'Changes expression and head pose. Move only the slider you need.',
 			'mouth_grim_slider': 'FACE EDITOR MOUTH GRIM',
 			'mouth_position_horizontal_slider': 'FACE EDITOR MOUTH POSITION HORIZONTAL',
 			'mouth_position_vertical_slider': 'FACE EDITOR MOUTH POSITION VERTICAL',
 			'mouth_pout_slider': 'FACE EDITOR MOUTH POUT',
 			'mouth_purse_slider': 'FACE EDITOR MOUTH PURSE',
 			'mouth_smile_slider': 'FACE EDITOR MOUTH SMILE'
+		}
+	},
+	'zh':
+	{
+		'help':
+		{
+			'model': '选择用于人脸编辑的模型',
+			'eyebrow_direction': '指定眉毛方向',
+			'eye_gaze_horizontal': '指定水平视线',
+			'eye_gaze_vertical': '指定垂直视线',
+			'eye_open_ratio': '指定眼睛张开比例',
+			'lip_open_ratio': '指定嘴唇张开比例',
+			'mouth_grim': '指定嘴部咧嘴程度',
+			'mouth_pout': '指定嘴部嘟嘴程度',
+			'mouth_purse': '指定嘴部抿嘴程度',
+			'mouth_smile': '指定嘴部微笑程度',
+			'mouth_position_horizontal': '指定嘴部水平位置',
+			'mouth_position_vertical': '指定嘴部垂直位置',
+			'head_pitch': '指定头部俯仰',
+			'head_yaw': '指定头部左右转',
+			'head_roll': '指定头部侧倾'
+		},
+		'uis':
+		{
+			'eyebrow_direction_slider': '人脸编辑眉毛方向',
+			'eye_gaze_horizontal_slider': '人脸编辑水平视线',
+			'eye_gaze_vertical_slider': '人脸编辑垂直视线',
+			'eye_open_ratio_slider': '人脸编辑眼睛张开',
+			'head_pitch_slider': '人脸编辑头部俯仰',
+			'head_roll_slider': '人脸编辑头部侧倾',
+			'head_yaw_slider': '人脸编辑头部左右转',
+			'lip_open_ratio_slider': '人脸编辑嘴唇张开',
+			'model_dropdown': '人脸编辑模型',
+			'model_dropdown_info': '改表情和头部角度。滑条很多，先只动想改的那一项。',
+			'mouth_grim_slider': '人脸编辑咧嘴',
+			'mouth_position_horizontal_slider': '人脸编辑嘴部水平位置',
+			'mouth_position_vertical_slider': '人脸编辑嘴部垂直位置',
+			'mouth_pout_slider': '人脸编辑嘟嘴',
+			'mouth_purse_slider': '人脸编辑抿嘴',
+			'mouth_smile_slider': '人脸编辑微笑'
 		}
 	}
 }

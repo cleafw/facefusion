@@ -10,10 +10,9 @@ def pre_check() -> bool:
 
 def render() -> gradio.Blocks:
 	with gradio.Blocks() as layout:
+		about.render()
 		with gradio.Row():
 			with gradio.Column(scale = 4):
-				with gradio.Blocks():
-					about.render()
 				with gradio.Blocks():
 					job_list_options.render()
 			with gradio.Column(scale = 11):
@@ -23,6 +22,7 @@ def render() -> gradio.Blocks:
 
 
 def listen() -> None:
+	about.listen()
 	job_list_options.listen()
 	job_list.listen()
 

@@ -26,6 +26,7 @@ def render() -> None:
 			state_manager.set_item('output_path', tempfile.gettempdir())
 	OUTPUT_PATH_TEXTBOX = gradio.Textbox(
 		label = translator.get('uis.output_path_textbox'),
+		info = translator.get('uis.output_path_info'),
 		value = state_manager.get_item('output_path'),
 		max_lines = 1
 	)

@@ -26,6 +26,10 @@ PREVIEW_IMAGE : Optional[gradio.Image] = None
 def render() -> None:
 	global PREVIEW_IMAGE
 
+	gradio.Markdown(
+		value = translator.get('uis.preview_image_info'),
+		elem_classes = 'upload-help'
+	)
 	preview_image_options : ComponentOptions =\
 	{
 		'label': translator.get('uis.preview_image')

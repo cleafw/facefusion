@@ -166,3 +166,435 @@
 	font-size: 0.75rem;
 	text-transform: uppercase;
 }
+
+:root:root:root:root .default-layout
+{
+	font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+	align-items: flex-start;
+}
+
+:root:root:root:root .default-layout .processor-choices label
+{
+	align-items: flex-start;
+	line-height: 1.4;
+	min-height: 2.6rem;
+	white-space: normal;
+}
+
+:root:root:root:root .default-layout .processor-choices .wrap
+{
+	display: grid;
+	gap: 0.35rem;
+	grid-template-columns: 1fr;
+}
+
+:root:root:root:root .default-layout .tutorial-copy,
+:root:root:root:root .default-layout .model-help
+{
+	font-size: 0.925rem;
+	line-height: 1.55;
+}
+
+:root:root:root:root
+{
+	--ff-bg: #dce7e7;
+	--ff-surface: #f8fbfa;
+	--ff-surface-raised: #ffffff;
+	--ff-text: #173841;
+	--ff-muted: #4d6b70;
+	--ff-border: #bddcda;
+	--ff-accent: #007d80;
+	--ff-accent-strong: #006b6e;
+	--ff-track: #d3e4e2;
+	--ff-radius: 12px;
+}
+
+:root:root:root:root body,
+:root:root:root:root .gradio-container
+{
+	background: var(--ff-bg) !important;
+}
+
+:root:root:root:root body.dark,
+:root:root:root:root .dark .gradio-container,
+:root:root:root:root .gradio-container.dark
+{
+	background: var(--ff-bg) !important;
+}
+
+:root:root:root:root .dark
+{
+	--ff-bg: #101b21;
+	--ff-surface: #17272c;
+	--ff-surface-raised: #1a3336;
+	--ff-text: #e7f5f2;
+	--ff-muted: #c1dcda;
+	--ff-border: #295d5a;
+	--ff-accent: #67ddd3;
+	--ff-accent-strong: #8be9dc;
+	--ff-track: #1a3336;
+}
+
+:root:root:root:root .default-layout .model-help
+{
+	background: var(--ff-surface-raised);
+	border: 1px solid var(--ff-border);
+	border-radius: var(--ff-radius);
+	color: var(--ff-text);
+	padding: 0.5rem 0.75rem;
+}
+
+:root:root:root:root .default-layout .info,
+:root:root:root:root .default-layout .upload-help
+{
+	color: var(--ff-muted);
+	font-size: 0.8rem;
+	line-height: 1.45;
+}
+
+:root:root:root:root .ff-task
+{
+	background: var(--ff-surface);
+	border: 1px solid var(--ff-border);
+	border-radius: var(--ff-radius);
+	color: var(--ff-text);
+	margin-bottom: 0.5rem;
+	padding: 0.65rem 0.75rem;
+}
+
+:root:root:root:root .ff-task-label
+{
+	font-size: 0.85rem;
+	line-height: 1.45;
+	margin-bottom: 0.4rem;
+}
+
+:root:root:root:root .ff-task-idle .ff-task-label
+{
+	color: var(--ff-muted);
+	margin-bottom: 0;
+}
+
+:root:root:root:root .ff-task-track
+{
+	background: var(--ff-track);
+	border-radius: 999px;
+	height: 8px;
+	overflow: hidden;
+}
+
+:root:root:root:root .ff-task-bar
+{
+	background: var(--ff-accent);
+	border-radius: 999px;
+	height: 100%;
+	width: 0;
+}
+
+:root:root:root:root .ff-task-bar-busy
+{
+	width: 35%;
+	animation: ff-task-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes ff-task-slide
+{
+	0%
+	{
+		transform: translateX(-120%);
+	}
+	100%
+	{
+		transform: translateX(320%);
+	}
+}
+
+:root:root:root:root .shell
+{
+	gap: 0;
+}
+
+:root:root:root:root .shell-sticky
+{
+	position: sticky;
+	top: 0;
+	z-index: 200;
+	gap: 0.45rem;
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.35rem;
+	background: var(--ff-bg);
+	border: none;
+	box-shadow: none;
+}
+
+:root:root:root:root .shell-chrome
+{
+	align-items: center;
+	flex-wrap: nowrap !important;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0.45rem 0.85rem;
+	border: none;
+	border-radius: 12px;
+	background: #08324b;
+}
+
+:root:root:root:root .dark .shell-chrome
+{
+	background: #06263a;
+}
+
+:root:root:root:root .shell-brand-row,
+:root:root:root:root .shell-chrome-actions
+{
+	align-items: center;
+	flex-wrap: nowrap !important;
+	gap: 0.55rem;
+	width: auto !important;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+}
+
+:root:root:root:root .shell-brand-row
+{
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+:root:root:root:root .shell-brand-row > .block
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	max-width: max-content !important;
+}
+
+:root:root:root:root .shell-brand-row::before
+{
+	content: "FF";
+	display: grid;
+	place-items: center;
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	color: #08324b;
+	background: linear-gradient(135deg, #5cddb3, #b7df4c);
+	font-size: 0.95rem;
+	font-weight: 800;
+}
+
+:root:root:root:root .shell-chrome .shell-brand,
+:root:root:root:root .shell-chrome .shell-version
+{
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+	min-width: 0;
+}
+
+:root:root:root:root .shell-chrome .shell-brand p,
+:root:root:root:root .shell-chrome .shell-version p
+{
+	margin: 0;
+	color: #f6fffe;
+}
+
+:root:root:root:root .shell-chrome .shell-brand p
+{
+	font-size: 1.05rem;
+}
+
+:root:root:root:root .shell-chrome .shell-version
+{
+	flex: 0 0 auto;
+	padding: 0.12rem 0.55rem;
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+:root:root:root:root .shell-chrome .shell-version p
+{
+	font-size: 0.78rem;
+	font-weight: 800;
+}
+
+:root:root:root:root .shell-chrome-actions
+{
+	flex: 0 0 auto;
+	margin-left: auto;
+	justify-content: flex-end;
+}
+
+:root:root:root:root .shell-chrome-actions .form
+{
+	display: flex !important;
+	flex: 0 0 auto !important;
+	flex-direction: row !important;
+	align-items: center;
+	gap: 0.45rem;
+	width: auto !important;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+}
+
+:root:root:root:root .shell-chrome .block
+{
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+}
+
+:root:root:root:root .shell-chrome .shell-control
+{
+	flex: 0 0 auto !important;
+	width: 9.25rem !important;
+	min-width: 8rem !important;
+	max-width: 11rem !important;
+}
+
+:root:root:root:root .shell-chrome .shell-control label,
+:root:root:root:root .shell-chrome .shell-control p,
+:root:root:root:root .shell-chrome .shell-control [data-testid="block-info"]
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-chrome a
+{
+	align-self: center;
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	border-radius: 8px;
+	color: #f6fffe;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+:root:root:root:root .shell-view.is-inactive
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-nav
+{
+	gap: 0.3rem;
+	margin: 0;
+	padding: 0.3rem;
+	border: 1px solid var(--ff-border);
+	border-radius: 12px;
+	background: var(--ff-surface);
+	flex-wrap: wrap;
+}
+
+:root:root:root:root .shell-nav button
+{
+	min-height: 2.4rem;
+	border-radius: 8px;
+	font-weight: 700;
+	box-shadow: none;
+}
+
+:root:root:root:root .shell-nav button.secondary
+{
+	border-color: transparent;
+	color: var(--ff-text);
+	background: transparent;
+}
+
+:root:root:root:root .shell-nav button.primary,
+:root:root:root:root .shell-nav button.is-selected
+{
+	border-color: transparent;
+	color: #f6fffe;
+	background: var(--ff-accent);
+}
+
+:root:root:root:root .dark .shell-nav button.primary,
+:root:root:root:root .dark .shell-nav button.is-selected
+{
+	color: #071f2e;
+}
+
+:root:root:root:root .shell-hint,
+:root:root:root:root .shell-pane-title
+{
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0 0 0.35rem;
+}
+
+:root:root:root:root .shell-hint p,
+:root:root:root:root .shell-pane-title p
+{
+	margin: 0;
+}
+
+:root:root:root:root .shell-hint p
+{
+	color: var(--ff-muted);
+	font-size: 0.9rem;
+}
+
+:root:root:root:root .shell-pane-title p
+{
+	color: var(--ff-accent);
+	font-size: 0.95rem;
+}
+
+:root:root:root:root .shell-workspace-grid,
+:root:root:root:root .shell-split
+{
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+:root:root:root:root .shell-pane
+{
+	border: 1px solid var(--ff-border);
+	border-radius: 12px;
+	background: var(--ff-surface);
+	padding: 0.85rem 0.9rem 0.35rem;
+}
+
+:root:root:root:root .shell-pane-narrow
+{
+	max-width: 920px;
+}
+
+:root:root:root:root .shell-runbar
+{
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0 0 0.75rem;
+	padding: 0.45rem 0.75rem;
+	border: 1px solid var(--ff-border);
+	border-radius: 12px;
+	background: var(--ff-surface);
+}
+
+:root:root:root:root .shell-runbar .block,
+:root:root:root:root .shell-run
+{
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+}
+
+:root:root:root:root .shell-runbar .info,
+:root:root:root:root .shell-runbar p
+{
+	display: none;
+}
+
+:root:root:root:root .shell-about p
+{
+	line-height: 1.6;
+}

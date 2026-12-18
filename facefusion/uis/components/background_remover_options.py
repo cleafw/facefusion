@@ -41,6 +41,7 @@ def render() -> None:
 	background_remover_despill_color = state_manager.get_item('background_remover_despill_color')
 	BACKGROUND_REMOVER_MODEL_DROPDOWN = gradio.Dropdown(
 		label = translator.get('uis.model_dropdown', 'facefusion.processors.modules.background_remover'),
+		info = translator.get('uis.model_dropdown_info', 'facefusion.processors.modules.background_remover'),
 		choices = background_remover_choices.background_remover_models,
 		value = state_manager.get_item('background_remover_model'),
 		visible = has_background_remover

@@ -1,0 +1,160 @@
+import tempfile
+from pathlib import Path
+
+import gradio
+
+from facefusion import state_manager, translator
+from facefusion.download_status import bind_file_name, render_progress_markup, reset
+from facefusion.model_store import get_models_directory
+from facefusion.uis.components import shell_nav, theme
+from facefusion.uis.core import get_theme
+from facefusion.uis.ui_helper import labeled_choices
+
+
+class FakeProgress:
+	def __init__(self) -> None:
+		self.desc = 'downloading'
+		self.n = 40
+		self.total = 100
+		self.unit = 'B'
+
+
+def test_models_directory_is_assets_models() -> None:
+	directory = Path(get_models_directory())
+
+	assert directory.name == 'models'
+	assert directory.parent.name == '.assets'
+
+
+def test_download_progress_markup_includes_file_and_percent() -> None:
+	reset()
+	progress = FakeProgress()
+	bind_file_name(progress, 'alphaface_256.onnx')
+
+	from facefusion.download_status import observe_tqdm
+	observe_tqdm(progress)
+	markup = render_progress_markup()
+
+	assert 'alphaface_256.onnx' in markup
+	assert '40%' in markup
+	assert 'ff-task-bar' in markup
+	reset()
+
+
+def test_workflow_labels_in_chinese() -> None:
+	translator.set_language('zh')
+	choices = labeled_choices([ 'instant_runner', 'job_runner', 'job_manager' ], 'uis.ui_workflow_labels')
+
+	assert choices[0] == ('即时运行', 'instant_runner')
+	assert choices[1] == ('任务运行', 'job_runner')
+	assert choices[2] == ('任务管理', 'job_manager')
+	assert translator.get('about.contact') == '联系我'
+	assert translator.get('uis.workflow_strategy_labels.disk') == '磁盘'
+
+
+def test_theme_round_trip() -> None:
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		_test_theme_round_trip(Path(temporary_directory))
+
+
+def _test_theme_round_trip(tmp_path : Path) -> None:
+	config_path = tmp_path / 'facefusion.ini'
+	config_path.write_text('[uis]\nui_theme = dark\n', encoding = 'utf-8')
+	state_manager.init_item('config_path', str(config_path))
+
+	assert theme.read_ui_theme() == 'dark'
+	theme.write_ui_theme('light')
+	assert theme.read_ui_theme() == 'light'
+	assert 'const dark = false' in theme.theme_boot_script()
+	get_theme()
+
+
+def test_about_renders_contact_without_membership_cta() -> None:
+	translator.set_language('zh')
+	state_manager.init_item('language', 'zh')
+	state_manager.init_item('config_path', 'facefusion.ini')
+
+	with gradio.Blocks() as demo:
+		from facefusion.uis.components import about
+		about.render()
+
+	button_values = []
+	links = []
+	markdowns = []
+
+	for block in demo.blocks.values():
+		if isinstance(block, gradio.Button):
+			button_values.append(block.value)
+			links.append(getattr(block, 'link', None))
+		if isinstance(block, gradio.Markdown):
+			markdowns.append(block.value or '')
+
+	joined = '\n'.join(button_values + markdowns)
+
+	assert '联系我' in button_values
+	assert '成为会员' not in button_values
+	assert '资助 AI 工作站' not in button_values
+	assert '加入社区' not in button_values
+	assert '极简' not in joined
+	assert any('V1.0' in value for value in markdowns)
+	assert any('FaceFusion' in value for value in markdowns)
+	assert all(not link or 'facefusion.io' not in str(link) for link in links)
+
+
+def test_shell_view_persists_without_dropping_theme() -> None:
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		config_path = Path(temporary_directory) / 'facefusion.ini'
+		config_path.write_text('[uis]\nui_theme = dark\n', encoding = 'utf-8')
+		state_manager.init_item('config_path', str(config_path))
+
+		assert shell_nav.read_ui_view() == 'workspace'
+		shell_nav.write_ui_view('models')
+		assert shell_nav.read_ui_view() == 'models'
+		saved = config_path.read_text(encoding = 'utf-8')
+		assert 'ui_view = models' in saved
+		assert 'ui_theme = dark' in saved
+		shell_nav.write_ui_view('not-a-view')
+		assert shell_nav.read_ui_view() == 'models'
+
+
+def test_download_panel_and_workflow_render() -> None:
+	translator.set_language('zh')
+	state_manager.init_item('download_providers', [ 'huggingface' ])
+	state_manager.init_item('download_scope', 'lite')
+	state_manager.init_item('ui_workflow', 'instant_runner')
+	state_manager.init_item('workflow_strategy', 'memory')
+	state_manager.init_item('config_path', 'facefusion.ini')
+	state_manager.init_item('language', 'zh')
+
+	from facefusion.uis.components import download, ui_workflow, workflow
+
+	download.STATUS_HTMLS.clear()
+
+	with gradio.Blocks() as demo:
+		download.render_status()
+		download.render(include_status = False)
+		ui_workflow.render()
+		workflow.render()
+		download.listen()
+
+	labels = []
+	for block in demo.blocks.values():
+		label = getattr(block, 'label', None)
+		if label:
+			labels.append(label)
+
+	assert '模型目录' in labels
+	assert '界面工作流' in labels
+	assert '工作流策略' in labels
+	assert any(getattr(block, 'value', None) == '下载当前所用' for block in demo.blocks.values())
+
+
+if __name__ == '__main__':
+	test_models_directory_is_assets_models()
+	test_download_progress_markup_includes_file_and_percent()
+	test_workflow_labels_in_chinese()
+	test_theme_round_trip()
+	test_about_renders_contact_without_membership_cta()
+	test_shell_view_persists_without_dropping_theme()
+	test_download_panel_and_workflow_render()
+	print('download-theme checks passed')

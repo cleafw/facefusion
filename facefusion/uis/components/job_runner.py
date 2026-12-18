@@ -11,7 +11,7 @@ from facefusion.types import UiWorkflow
 from facefusion.uis import choices as uis_choices
 from facefusion.uis.core import get_ui_component
 from facefusion.uis.types import JobRunnerAction
-from facefusion.uis.ui_helper import convert_str_none
+from facefusion.uis.ui_helper import convert_str_none, labeled_choices
 
 JOB_RUNNER_WRAPPER : Optional[gradio.Column] = None
 JOB_RUNNER_JOB_ACTION_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -34,7 +34,8 @@ def render() -> None:
 		with gradio.Column(visible = is_job_runner) as JOB_RUNNER_WRAPPER:
 			JOB_RUNNER_JOB_ACTION_DROPDOWN = gradio.Dropdown(
 				label = translator.get('uis.job_runner_job_action_dropdown'),
-				choices = uis_choices.job_runner_actions,
+				info = translator.get('uis.job_runner_job_action_info'),
+				choices = labeled_choices(uis_choices.job_runner_actions, 'uis.job_runner_action_labels'),
 				value = get_first(uis_choices.job_runner_actions)
 			)
 			JOB_RUNNER_JOB_ID_DROPDOWN = gradio.Dropdown(
@@ -71,7 +72,7 @@ def remote_update(ui_workflow : UiWorkflow) -> Tuple[gradio.Row, gradio.Dropdown
 	is_job_runner = ui_workflow == 'job_runner'
 	queued_job_ids = job_manager.find_job_ids('queued') or [ 'none' ]
 
-	return gradio.Row(visible = is_job_runner), gradio.Dropdown(value = get_first(uis_choices.job_runner_actions), choices = uis_choices.job_runner_actions), gradio.Dropdown(value = get_last(queued_job_ids), choices = queued_job_ids)
+	return gradio.Row(visible = is_job_runner), gradio.Dropdown(value = get_first(uis_choices.job_runner_actions), choices = labeled_choices(uis_choices.job_runner_actions, 'uis.job_runner_action_labels')), gradio.Dropdown(value = get_last(queued_job_ids), choices = queued_job_ids)
 
 
 def start() -> Tuple[gradio.Button, gradio.Button]:
