@@ -1,7 +1,7 @@
 import os
 import signal
 import sys
-from time import sleep
+from time import monotonic, sleep
 from types import FrameType
 
 from facefusion import process_manager, state_manager
@@ -32,3 +32,23 @@ def graceful_exit(error_code : ErrorCode) -> None:
 		clear_temp_directory(state_manager.get_item('target_path'))
 
 	hard_exit(error_code)
+
+
+def shutdown_process(error_code : ErrorCode = 0) -> None:
+	process_manager.stop()
+	deadline = monotonic() + 3
+
+	while process_manager.is_processing() and monotonic() < deadline:
+		sleep(0.2)
+
+	target_path = state_manager.get_item('target_path')
+
+	if target_path:
+		try:
+			clear_temp_directory(target_path)
+		except OSError:
+			pass
+
+	# Gradio handles the quit click on a worker thread. sys.exit only ends that
+	# thread, so the UI port stays taken. os._exit ends the process.
+	fatal_exit(error_code)

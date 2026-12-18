@@ -331,6 +331,23 @@ LOCALES : Locales =\
 				'job-insert-step': 'Insert step',
 				'job-remove-step': 'Remove step'
 			},
+			'instant_runner_hint': 'Process the current source, target, and processors now.',
+			'job_runner_hint': 'Select one job. Run a queued job, or retry a failed job.',
+			'job_manager_hint': 'Create a draft, add steps, then submit. Step actions use the current workbench settings.',
+			'job_list_label': 'JOBS',
+			'job_list_item': '{index}. {job_id} · {status} · {steps} steps',
+			'job_list_empty_runner': 'No queued or failed jobs. Create and submit one in Job manager.',
+			'job_list_empty_manager': 'No jobs yet. Enter a job ID, then press Create job.',
+			'job_step_list_label': 'STEPS',
+			'job_step_item': 'Step {index}',
+			'job_create_id': 'NEW JOB ID',
+			'job_status_labels':
+			{
+				'drafted': 'draft',
+				'queued': 'queued',
+				'completed': 'done',
+				'failed': 'failed'
+			},
 			'ui_theme_dropdown': 'THEME',
 			'ui_theme_info': 'Light and dark follow the evidlane palette. The choice is saved in facefusion.ini.',
 			'ui_theme_labels':
@@ -370,7 +387,7 @@ LOCALES : Locales =\
 				'advanced': 'Advanced',
 				'about': 'About'
 			},
-			'shell_workspace_hint': 'Put the source face and the target here, check the preview, then press Start. Processors and model downloads are in the menu above.',
+			'shell_workspace_hint': 'Put the source face and the target here, then use the run panel on the right. Instant runner starts immediately. Job runner and job manager use the numbered list.',
 			'shell_process_hint': 'Choose the steps, then adjust the model for the steps that are turned on. A first swap only needs Swap.',
 			'shell_models_hint': 'Model files stay in .assets/models. This screen shows that folder, downloads, and local files.',
 			'shell_advanced_hint': 'Detection, masks, memory, and the execution backend. A normal swap can leave these alone.',
@@ -380,8 +397,11 @@ LOCALES : Locales =\
 			'shell_pane_options': 'Options for the selected steps',
 			'shell_pane_runtime': 'Execution and resources',
 			'shell_pane_face': 'Detect and mask',
+			'shell_pane_jobs': 'Run',
 			'shell_terminal_accordion': 'Log',
-			'about_markdown': '**{name} {version}**\n\nThis screen shows the local fork. The name and version in the header are the product identity.\n\n- **Workbench** — source, target, preview, and Start.\n- **Media and processors** — which steps to run, and the model for those steps.\n- **Models and downloads** — the fixed `.assets/models` folder, batch download, and local files.\n- **Advanced** — detection, masks, memory, and the execution backend.\n\nTheme, language, and the open menu are saved in `facefusion.ini`.\n\nLicense: OpenRAIL-AS. Upstream author: Henry Ruhs.\n\nUse Contact me in the header to reach the maintainer on Bilibili.',
+			'quit_button': 'Quit',
+			'quit_confirm': 'Quit FaceFusion? The app will close and the port will be released. Choose Cancel to keep it open.',
+			'about_markdown': '**{name} {version}**\n\nThis screen shows the local fork. The name and version in the header are the product identity.\n\n- **Workbench** — source, target, preview, and Start.\n- **Media and processors** — which steps to run, and the model for those steps.\n- **Models and downloads** — the fixed `.assets/models` folder, batch download, and local files.\n- **Advanced** — detection, masks, memory, and the execution backend.\n\nTheme, language, and the open menu are saved in `facefusion.ini`.\n\nLicense: OpenRAIL-AS. Upstream author: Henry Ruhs.\n\nUse Contact me in the header to reach the maintainer on Bilibili. Quit in the header asks for confirmation and then closes the app; closing the black command window, or pressing Ctrl+C there, also stops it.',
 			'processor_labels':
 			{
 				'age_modifier': 'Age — make the face younger or older',
@@ -727,6 +747,23 @@ LOCALES : Locales =\
 				'job-insert-step': '插入步骤',
 				'job-remove-step': '移除步骤'
 			},
+			'instant_runner_hint': '用当前的源脸、目标和处理器马上处理。',
+			'job_runner_hint': '先选中一条任务。排队的点「运行任务」，失败的点「重试任务」。',
+			'job_manager_hint': '先创建草稿并添加步骤，再提交。步骤操作使用工作台当前的素材和处理器。',
+			'job_list_label': '任务',
+			'job_list_item': '{index}. {job_id} · {status} · {steps} 步',
+			'job_list_empty_runner': '当前没有排队或失败的任务。请先在「任务管理」里创建并提交。',
+			'job_list_empty_manager': '还没有任务。填写任务 ID，然后点「创建任务」。',
+			'job_step_list_label': '步骤',
+			'job_step_item': '步骤 {index}',
+			'job_create_id': '新任务 ID',
+			'job_status_labels':
+			{
+				'drafted': '草稿',
+				'queued': '排队',
+				'completed': '完成',
+				'failed': '失败'
+			},
 			'ui_theme_dropdown': '主题',
 			'ui_theme_info': '浅色和深色都使用 evidlane 配色，选择会写入 facefusion.ini。',
 			'ui_theme_labels':
@@ -766,7 +803,7 @@ LOCALES : Locales =\
 				'advanced': '高级设置',
 				'about': '关于'
 			},
-			'shell_workspace_hint': '在这里放源脸和目标，看预览，然后开始。处理器和模型下载在上面的菜单里。',
+			'shell_workspace_hint': '在这里放源脸和目标，看预览。右侧是运行面板：即时运行直接开始，任务运行和任务管理用编号列表操作。',
 			'shell_process_hint': '先选要做的步骤，再改已经打开的步骤的模型。第一次只保留「换脸」即可。',
 			'shell_models_hint': '模型固定在 .assets/models。这一屏用来看目录、下载和本地文件。',
 			'shell_advanced_hint': '检测、蒙版、显存和执行后端。日常换脸可以不改。',
@@ -776,8 +813,11 @@ LOCALES : Locales =\
 			'shell_pane_options': '当前步骤的选项',
 			'shell_pane_runtime': '运行与资源',
 			'shell_pane_face': '检测与蒙版',
+			'shell_pane_jobs': '运行',
 			'shell_terminal_accordion': '日志',
-			'about_markdown': '**{name} {version}**\n\n页眉上的名称和版本就是这个本地分支的标识，当前定为 V1.0。\n\n- **工作台**：放源脸、目标，看预览，然后开始。\n- **素材与处理**：选择换脸、增强等步骤，并调整当前步骤的模型。\n- **模型与下载**：模型目录固定在 `.assets/models`，可查看、打开和批量下载。\n- **高级设置**：检测、蒙版、显存和执行后端。日常使用可以不改。\n\n主题、语言和当前菜单会写入 `facefusion.ini`。\n\n许可证 OpenRAIL-AS。上游作者 Henry Ruhs。\n\n需要联系维护者时，点页眉的「联系我」（Bilibili）。',
+			'quit_button': '退出',
+			'quit_confirm': '确定退出 FaceFusion？程序会关闭，端口也会释放。点取消则继续使用。',
+			'about_markdown': '**{name} {version}**\n\n页眉上的名称和版本就是这个本地分支的标识，当前定为 V1.0。\n\n- **工作台**：放源脸、目标，看预览，然后开始。\n- **素材与处理**：选择换脸、增强等步骤，并调整当前步骤的模型。\n- **模型与下载**：模型目录固定在 `.assets/models`，可查看、打开和批量下载。\n- **高级设置**：检测、蒙版、显存和执行后端。日常使用可以不改。\n\n主题、语言和当前菜单会写入 `facefusion.ini`。\n\n许可证 OpenRAIL-AS。上游作者 Henry Ruhs。\n\n需要联系维护者时，点页眉的「联系我」（Bilibili）。页眉的「退出」会先确认再关闭程序；关掉黑色命令行窗口，或在那个窗口按 Ctrl+C，也可以退出。',
 			'processor_labels':
 			{
 				'age_modifier': '年龄 — 把脸变年轻或变老',

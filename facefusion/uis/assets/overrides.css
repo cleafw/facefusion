@@ -475,6 +475,32 @@
 	background: rgba(255, 255, 255, 0.1);
 }
 
+:root:root:root:root .shell-chrome .shell-quit
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: 4.5rem !important;
+	max-width: 6.5rem !important;
+	align-self: center;
+}
+
+:root:root:root:root .shell-chrome .shell-quit button
+{
+	min-height: 2.15rem;
+	border: 1px solid rgba(255, 196, 184, 0.75);
+	border-radius: 8px;
+	color: #fff8f6;
+	background: #9d3a3a;
+	font-weight: 700;
+	box-shadow: none;
+}
+
+:root:root:root:root .shell-chrome .shell-quit button:hover
+{
+	color: #fff8f6;
+	background: #b42334;
+}
+
 :root:root:root:root .shell-view.is-inactive
 {
 	display: none !important;
@@ -567,31 +593,134 @@
 	max-width: 920px;
 }
 
-:root:root:root:root .shell-runbar
+:root:root:root:root .shell-job-panel
 {
-	align-items: center;
-	gap: 0.75rem;
-	margin: 0 0 0.75rem;
-	padding: 0.45rem 0.75rem;
-	border: 1px solid var(--ff-border);
-	border-radius: 12px;
-	background: var(--ff-surface);
+	align-self: flex-start !important;
+	flex: 0 0 320px !important;
+	width: 320px !important;
+	max-width: 340px !important;
+	min-width: 280px !important;
+	height: auto !important;
 }
 
-:root:root:root:root .shell-runbar .block,
-:root:root:root:root .shell-run
+:root:root:root:root .shell-job-panel .shell-job-mode,
+:root:root:root:root .shell-job-panel .shell-job-actions,
+:root:root:root:root .shell-job-panel .shell-job-status
+{
+	align-self: stretch !important;
+	height: auto !important;
+	flex-grow: 0 !important;
+	width: 100%;
+	gap: 0.4rem;
+}
+
+:root:root:root:root .shell-job-mode.is-inactive,
+:root:root:root:root .shell-job-list.is-inactive,
+:root:root:root:root .shell-step-list.is-inactive
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-job-panel button
+{
+	flex: 0 0 auto !important;
+	width: 100%;
+	height: 2.4rem !important;
+	min-height: 2.4rem !important;
+	max-height: 2.4rem !important;
+}
+
+:root:root:root:root .shell-job-actions button
+{
+	width: auto !important;
+	flex: 1 1 0 !important;
+}
+
+:root:root:root:root .shell-job-hint,
+:root:root:root:root .shell-job-empty,
+:root:root:root:root .shell-job-status
 {
 	border: none;
-	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
 	padding: 0;
 }
 
-:root:root:root:root .shell-runbar .info,
-:root:root:root:root .shell-runbar p
+:root:root:root:root .shell-job-hint p,
+:root:root:root:root .shell-job-empty p
 {
-	display: none;
+	margin: 0 0 0.35rem;
+	color: var(--ff-muted);
+	font-size: 0.85rem;
+	line-height: 1.45;
+}
+
+:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap,
+:root:root:root:root .shell-job-panel .shell-job-list .wrap
+{
+	display: flex !important;
+	gap: 0.35rem !important;
+}
+
+:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap
+{
+	flex-direction: column !important;
+}
+
+:root:root:root:root .shell-job-panel .shell-job-list .wrap
+{
+	flex-direction: column !important;
+	max-height: 18rem;
+	overflow: auto;
+}
+
+:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap > label,
+:root:root:root:root .shell-job-panel .shell-job-list .wrap > label
+{
+	width: auto;
+	white-space: normal !important;
+	word-break: break-word;
+}
+
+:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap > label
+{
+	flex: 0 0 auto;
+	width: 100%;
+	justify-content: flex-start;
+	min-height: 2.2rem;
+	white-space: nowrap !important;
+}
+
+:root:root:root:root .shell-job-panel .shell-job-list .wrap > label
+{
+	width: 100%;
+}
+
+:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap input,
+:root:root:root:root .shell-job-panel .shell-job-list .wrap input
+{
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+:root:root:root:root .shell-job-panel .ff-task-label
+{
+	white-space: normal;
+	font-size: 0.82rem;
+	line-height: 1.45;
+}
+
+@media (max-width: 1100px)
+{
+	:root:root:root:root .shell-job-panel
+	{
+		width: 100% !important;
+		max-width: none !important;
+		flex: 1 1 100% !important;
+	}
 }
 
 :root:root:root:root .shell-about p

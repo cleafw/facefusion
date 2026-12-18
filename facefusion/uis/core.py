@@ -95,6 +95,10 @@ def launch() -> None:
 				ui_layout_module.render()
 				ui_layout_module.listen()
 
+	from facefusion.uis.components.quit import bind_blocks
+
+	bind_blocks(ui)
+
 	for ui_layout in state_manager.get_item('ui_layouts'):
 		ui_layout_module = load_ui_layout_module(ui_layout)
 		ui_layout_module.run(ui)

@@ -4,6 +4,7 @@ import gradio
 
 from facefusion import metadata, translator
 from facefusion.uis.components import language as language_component
+from facefusion.uis.components import quit as quit_component
 from facefusion.uis.components import theme as theme_component
 
 CONTACT_BUTTON : Optional[gradio.Button] = None
@@ -32,6 +33,7 @@ def render() -> None:
 			)
 			language_component.render()
 			theme_component.render()
+			quit_component.render()
 
 
 def render_page() -> None:
@@ -47,3 +49,4 @@ def render_page() -> None:
 def listen() -> None:
 	language_component.listen()
 	theme_component.listen()
+	quit_component.listen()

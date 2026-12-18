@@ -92,6 +92,7 @@ def test_about_renders_contact_without_membership_cta() -> None:
 	joined = '\n'.join(button_values + markdowns)
 
 	assert '联系我' in button_values
+	assert '退出' in button_values
 	assert '成为会员' not in button_values
 	assert '资助 AI 工作站' not in button_values
 	assert '加入社区' not in button_values

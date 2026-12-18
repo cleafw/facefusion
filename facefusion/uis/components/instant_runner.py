@@ -10,10 +10,11 @@ from facefusion.filesystem import is_directory, is_image, is_video
 from facefusion.jobs import job_helper, job_manager, job_runner, job_store
 from facefusion.temp_helper import clear_temp_directory
 from facefusion.types import Args, UiWorkflow
+from facefusion.uis.components.ui_workflow import mode_classes
 from facefusion.uis.core import get_ui_component
 from facefusion.uis.ui_helper import suggest_output_path
 
-INSTANT_RUNNER_WRAPPER : Optional[gradio.Row] = None
+INSTANT_RUNNER_WRAPPER : Optional[gradio.Column] = None
 INSTANT_RUNNER_START_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_STOP_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_CLEAR_BUTTON : Optional[gradio.Button] = None
@@ -28,7 +29,11 @@ def render() -> None:
 	if job_manager.init_jobs(state_manager.get_item('jobs_path')):
 		is_instant_runner = state_manager.get_item('ui_workflow') == 'instant_runner'
 
-		with gradio.Row(visible = is_instant_runner) as INSTANT_RUNNER_WRAPPER:
+		with gradio.Column(elem_classes = mode_classes('instant_runner', is_instant_runner)) as INSTANT_RUNNER_WRAPPER:
+			gradio.Markdown(
+				value = translator.get('uis.instant_runner_hint'),
+				elem_classes = [ 'shell-job-hint' ]
+			)
 			INSTANT_RUNNER_START_BUTTON = gradio.Button(
 				value = translator.get('uis.start_button'),
 				variant = 'primary',
@@ -36,7 +41,7 @@ def render() -> None:
 			)
 			INSTANT_RUNNER_STOP_BUTTON = gradio.Button(
 				value = translator.get('uis.stop_button'),
-				variant = 'primary',
+				variant = 'stop',
 				size = 'sm',
 				visible = False
 			)
@@ -47,6 +52,9 @@ def render() -> None:
 
 
 def listen() -> None:
+	if INSTANT_RUNNER_START_BUTTON is None:
+		return
+
 	output_image = get_ui_component('output_image')
 	output_video = get_ui_component('output_video')
 	ui_workflow_dropdown = get_ui_component('ui_workflow_dropdown')
@@ -57,13 +65,11 @@ def listen() -> None:
 		INSTANT_RUNNER_STOP_BUTTON.click(stop, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON, output_image, output_video ])
 		INSTANT_RUNNER_CLEAR_BUTTON.click(clear, outputs = [ output_image, output_video ])
 	if ui_workflow_dropdown:
-		ui_workflow_dropdown.change(remote_update, inputs = ui_workflow_dropdown, outputs = INSTANT_RUNNER_WRAPPER)
+		ui_workflow_dropdown.change(remote_update, inputs = ui_workflow_dropdown, outputs = INSTANT_RUNNER_WRAPPER, queue = False, show_progress = 'hidden')
 
 
-def remote_update(ui_workflow : UiWorkflow) -> gradio.Row:
-	is_instant_runner = ui_workflow == 'instant_runner'
-
-	return gradio.Row(visible = is_instant_runner)
+def remote_update(ui_workflow : UiWorkflow) -> dict:
+	return gradio.update(elem_classes = mode_classes('instant_runner', ui_workflow == 'instant_runner'))
 
 
 def start() -> Tuple[gradio.Button, gradio.Button]:

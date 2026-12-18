@@ -49,17 +49,8 @@ def render_workspace() -> None:
 		value = translator.get('uis.shell_workspace_hint'),
 		elem_classes = [ 'shell-hint' ]
 	)
-	with gradio.Row(elem_classes = [ 'shell-runbar' ], equal_height = False):
-		with gradio.Column(scale = 3):
-			ui_workflow.render()
-		with gradio.Column(scale = 3, elem_classes = [ 'shell-run' ]):
-			instant_runner.render()
-			job_runner.render()
-			job_manager.render()
-		with gradio.Column(scale = 4):
-			download.render_status()
 	with gradio.Row(elem_classes = [ 'shell-workspace-grid' ], equal_height = False):
-		with gradio.Column(scale = 5, elem_classes = [ 'shell-pane' ]):
+		with gradio.Column(scale = 5, min_width = 240, elem_classes = [ 'shell-pane' ]):
 			gradio.Markdown(
 				value = '**' + translator.get('uis.shell_pane_media') + '**',
 				elem_classes = [ 'shell-pane-title' ]
@@ -70,7 +61,7 @@ def render_workspace() -> None:
 			output.render()
 			with gradio.Accordion(label = translator.get('uis.shell_terminal_accordion'), open = False):
 				terminal.render()
-		with gradio.Column(scale = 7, elem_classes = [ 'shell-pane' ]):
+		with gradio.Column(scale = 6, min_width = 280, elem_classes = [ 'shell-pane' ]):
 			gradio.Markdown(
 				value = '**' + translator.get('uis.shell_pane_preview') + '**',
 				elem_classes = [ 'shell-pane-title' ]
@@ -78,6 +69,17 @@ def render_workspace() -> None:
 			preview.render()
 			preview_options.render()
 			face_selector.render()
+		with gradio.Column(scale = 0, min_width = 280, elem_id = 'shell-job-panel', elem_classes = [ 'shell-pane', 'shell-job-panel' ]):
+			gradio.Markdown(
+				value = '**' + translator.get('uis.shell_pane_jobs') + '**',
+				elem_classes = [ 'shell-pane-title' ]
+			)
+			ui_workflow.render()
+			instant_runner.render()
+			job_runner.render()
+			job_manager.render()
+			with gradio.Column(elem_classes = [ 'shell-job-status' ]):
+				download.render_status()
 
 
 def render_process() -> None:
