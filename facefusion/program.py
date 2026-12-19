@@ -321,6 +321,7 @@ def create_ai_control_program() -> ArgumentParser:
 	program = ArgumentParser(add_help = False)
 	group_ai = program.add_argument_group('ai control')
 	group_ai.add_argument('--ai-http', help = 'start the localhost AI HTTP API', action = 'store_true')
+	group_ai.add_argument('--no-ai-http', help = 'disable the localhost AI HTTP API on run', action = 'store_true')
 	group_ai.add_argument('--ai-stdio', help = 'serve MCP on standard input', action = 'store_true')
 	group_ai.add_argument('--ai-host', help = 'AI API bind host', default = '127.0.0.1')
 	group_ai.add_argument('--ai-port', help = 'AI API bind port', type = int, default = 7861)

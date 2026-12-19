@@ -26,11 +26,11 @@ if errorlevel 1 (
 )
 
 echo Starting FaceFusion with CUDA GPU acceleration...
-echo Language: zh  ^|  UI: http://127.0.0.1:7860
+echo Language: zh  ^|  UI: http://127.0.0.1:7860  ^|  AI API: http://127.0.0.1:7861/api/status
 echo Loading CUDA, models and Gradio UI. First start is slower; wait for "Running on local URL".
 echo.
 
-"%PYTHON%" -u facefusion.py run --open-browser --execution-providers cuda --download-providers huggingface --language zh
+"%PYTHON%" -u facefusion.py run --open-browser --ai-http --execution-providers cuda --download-providers huggingface --language zh
 
 if errorlevel 1 (
     echo.

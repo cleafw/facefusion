@@ -15,7 +15,8 @@ _RATE : Dict[str, Any] =\
 	'n': 0.0,
 	't': 0.0,
 	'rate': 0.0,
-	'file_name': ''
+	'file_name': '',
+	'unit': ''
 }
 _STATUS : Dict[str, Any] =\
 {
@@ -103,8 +104,9 @@ def observe_tqdm(progress : Any, generation : Optional[int] = None) -> None:
 		_STATUS['file_name'] = file_name
 		_STATUS['current'] = current
 		_STATUS['total'] = int(total) if total else 0
-		_STATUS['unit'] = getattr(progress, 'unit', '') or ''
-		_STATUS['rate'] = _update_rate(file_name, current)
+		unit = getattr(progress, 'unit', '') or ''
+		_STATUS['unit'] = unit
+		_STATUS['rate'] = _update_rate(file_name, current, unit)
 		_STATUS['updated_at'] = time.time()
 
 
@@ -243,8 +245,12 @@ def render_progress_markup() -> str:
 	if total > 0:
 		percent = max(0, min(100, int(current * 100 / total)))
 		parts = [ title, str(percent) + '%', format_amount(current, total, unit) ]
-		speed = format_speed(float(data.get('rate') or 0), unit)
-		eta = format_eta(current, total, float(data.get('rate') or 0))
+		updated_at = float(data.get('updated_at') or 0)
+		stale_task = kind == 'task' and current < total and updated_at > 0 and (time.time() - updated_at) > 15
+		too_few_frames = unit == 'frame' and current < 2
+		effective_rate = 0.0 if (stale_task or too_few_frames) else float(data.get('rate') or 0)
+		speed = format_speed(effective_rate, unit)
+		eta = format_eta(current, total, effective_rate)
 		if speed:
 			parts.append(speed)
 		if eta:
@@ -317,27 +323,35 @@ def _idle_state() -> Dict[str, Any]:
 	}
 
 
-def _reset_rate(file_name : str = '') -> None:
+def _reset_rate(file_name : str = '', unit : str = '') -> None:
 	_RATE['n'] = 0.0
 	_RATE['t'] = 0.0
 	_RATE['rate'] = 0.0
 	_RATE['file_name'] = file_name
+	_RATE['unit'] = unit
 
 
-def _update_rate(file_name : str, current : int) -> float:
+def _update_rate(file_name : str, current : int, unit : str = '') -> float:
 	now = time.time()
+	previous_n = float(_RATE.get('n') or 0)
+	previous_t = float(_RATE.get('t') or 0)
 
-	if _RATE.get('file_name') != file_name or not _RATE.get('t'):
-		_reset_rate(file_name)
+	if _RATE.get('file_name') != file_name or (_RATE.get('unit') and _RATE.get('unit') != unit) or not previous_t or current < previous_n:
+		_reset_rate(file_name, unit)
 		_RATE['n'] = float(current)
 		_RATE['t'] = now
 		return 0.0
 
-	previous_n = float(_RATE.get('n') or 0)
-	previous_t = float(_RATE.get('t') or 0)
-	rate = float(_RATE.get('rate') or 0)
+	if not _RATE.get('unit') and unit:
+		_RATE['unit'] = unit
 
-	if previous_t and now - previous_t >= 0.15 and current >= previous_n:
+	if unit == 'frame' and current < 2:
+		return 0.0
+
+	rate = float(_RATE.get('rate') or 0)
+	min_window = 0.5 if unit == 'frame' else 0.15
+
+	if previous_t and now - previous_t >= min_window and current > previous_n:
 		sample = (current - previous_n) / (now - previous_t)
 		rate = sample if rate <= 0 else (rate * 0.65 + sample * 0.35)
 		_RATE['rate'] = rate

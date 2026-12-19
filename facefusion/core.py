@@ -90,10 +90,13 @@ def route(args : Args) -> None:
 		for ui_layout in ui.get_ui_layouts_modules(state_manager.get_item('ui_layouts')):
 			if not ui_layout.pre_check():
 				hard_exit(2)
-		if args.get('ai_http'):
+		if args.get('ai_http') or not args.get('no_ai_http'):
 			from facefusion.ai_control.transport import start_embedded_http
 
-			start_embedded_http(args)
+			try:
+				start_embedded_http(args)
+			except OSError as error:
+				logger.warn('AI HTTP API not started: ' + str(error), __name__)
 		ui.init()
 		ui.launch()
 

@@ -217,6 +217,36 @@ def test_download_panel_and_workflow_render() -> None:
 	translator.set_language('en')
 
 
+def test_frame_progress_hides_fake_first_frame_and_stale_eta() -> None:
+	import time
+	from types import SimpleNamespace
+
+	from facefusion import download_status
+
+	translator.set_language('zh')
+	download_status.reset()
+	progress = SimpleNamespace(n = 0, total = 293, desc = '处理中', unit = 'frame')
+	download_status.observe_tqdm(progress)
+	progress.n = 1
+	download_status.observe_tqdm(progress)
+	first_frame_markup = download_status.render_progress_markup()
+
+	assert '1/293 frame' in first_frame_markup
+	assert 'frame/s' not in first_frame_markup
+	assert '剩余' not in first_frame_markup
+
+	download_status._STATUS['current'] = 10
+	download_status._STATUS['rate'] = 12.5
+	download_status._STATUS['updated_at'] = time.time() - 20
+	stale_markup = download_status.render_progress_markup()
+
+	assert '10/293 frame' in stale_markup
+	assert 'frame/s' not in stale_markup
+	assert '剩余' not in stale_markup
+	download_status.reset()
+	translator.set_language('en')
+
+
 if __name__ == '__main__':
 	test_models_directory_is_assets_models()
 	test_download_progress_markup_includes_file_and_percent()
