@@ -5,7 +5,7 @@ import gradio
 import facefusion.choices
 from facefusion import state_manager, translator
 from facefusion.common_helper import calculate_float_step, calculate_int_step
-from facefusion.ffmpeg import get_available_encoder_set
+from facefusion.ffmpeg import ensure_usable_video_encoder, get_available_encoder_set
 from facefusion.filesystem import is_image, is_video
 from facefusion.processors.modules.frame_enhancer.core import create_static_model_set
 from facefusion.processors.modules.frame_enhancer.types import FrameEnhancerModel
@@ -136,7 +136,7 @@ def listen() -> None:
 	OUTPUT_AUDIO_ENCODER_DROPDOWN.change(update_output_audio_encoder, inputs = OUTPUT_AUDIO_ENCODER_DROPDOWN)
 	OUTPUT_AUDIO_QUALITY_SLIDER.release(update_output_audio_quality, inputs = OUTPUT_AUDIO_QUALITY_SLIDER)
 	OUTPUT_AUDIO_VOLUME_SLIDER.release(update_output_audio_volume, inputs = OUTPUT_AUDIO_VOLUME_SLIDER)
-	OUTPUT_VIDEO_ENCODER_DROPDOWN.change(update_output_video_encoder, inputs = OUTPUT_VIDEO_ENCODER_DROPDOWN)
+	OUTPUT_VIDEO_ENCODER_DROPDOWN.change(update_output_video_encoder, inputs = OUTPUT_VIDEO_ENCODER_DROPDOWN, outputs = OUTPUT_VIDEO_ENCODER_DROPDOWN)
 	OUTPUT_VIDEO_PRESET_DROPDOWN.change(update_output_video_preset, inputs = OUTPUT_VIDEO_PRESET_DROPDOWN)
 	OUTPUT_VIDEO_QUALITY_SLIDER.release(update_output_video_quality, inputs = OUTPUT_VIDEO_QUALITY_SLIDER)
 	OUTPUT_VIDEO_SCALE_SLIDER.release(update_output_video_scale, inputs = OUTPUT_VIDEO_SCALE_SLIDER)
@@ -209,8 +209,14 @@ def update_output_audio_volume(output_audio_volume: float) -> None:
 	state_manager.set_item('output_audio_volume', int(output_audio_volume))
 
 
-def update_output_video_encoder(output_video_encoder : VideoEncoder) -> None:
-	state_manager.set_item('output_video_encoder', output_video_encoder)
+def update_output_video_encoder(output_video_encoder : VideoEncoder) -> dict:
+	usable_encoder, switched = ensure_usable_video_encoder(output_video_encoder)
+	state_manager.set_item('output_video_encoder', usable_encoder)
+	if switched:
+		message = (translator.get('uis.video_encoder_incompatible') or '').format(requested = output_video_encoder, fallback = usable_encoder)
+		if message:
+			gradio.Warning(message)
+	return gradio.update(value = usable_encoder)
 
 
 def update_output_video_preset(output_video_preset : VideoPreset) -> None:

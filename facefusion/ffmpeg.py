@@ -1,8 +1,9 @@
 import os
+import shutil
 import subprocess
 import tempfile
 from functools import partial
-from typing import List, Optional, cast
+from typing import Dict, List, Optional, Tuple, cast
 
 from tqdm import tqdm
 
@@ -94,7 +95,7 @@ def create_video_writer(target_path : str, temp_video_fps : Fps, temp_video_reso
 	output_video_preset = state_manager.get_item('output_video_preset')
 	temp_video_path = get_temp_file_path(target_path)
 	temp_video_format = cast(VideoFormat, get_file_format(temp_video_path))
-	output_video_encoder = fix_video_encoder(temp_video_format, output_video_encoder)
+	output_video_encoder, _ = ensure_usable_video_encoder(output_video_encoder, temp_video_format)
 
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.set_output_format('rawvideo'),
@@ -129,11 +130,8 @@ def log_debug(process : subprocess.Popen[bytes]) -> None:
 
 
 def get_available_encoder_set() -> EncoderSet:
-	available_encoder_set : EncoderSet =\
-	{
-		'audio': [],
-		'video': []
-	}
+	audio_found = set()
+	video_found = set()
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.get_encoders()
 	)
@@ -144,16 +142,18 @@ def get_available_encoder_set() -> EncoderSet:
 			audio_encoder = line.split()[1]
 
 			if audio_encoder in facefusion.choices.output_audio_encoders:
-				index = facefusion.choices.output_audio_encoders.index(cast(AudioEncoder, audio_encoder))
-				available_encoder_set['audio'].insert(index, cast(AudioEncoder, audio_encoder))
+				audio_found.add(cast(AudioEncoder, audio_encoder))
 		if line.startswith(' v'):
 			video_encoder = line.split()[1]
 
 			if video_encoder in facefusion.choices.output_video_encoders:
-				index = facefusion.choices.output_video_encoders.index(cast(VideoEncoder, video_encoder))
-				available_encoder_set['video'].insert(index, cast(VideoEncoder, video_encoder))
+				video_found.add(cast(VideoEncoder, video_encoder))
 
-	return available_encoder_set
+	return\
+	{
+		'audio': [ encoder for encoder in facefusion.choices.output_audio_encoders if encoder in audio_found ],
+		'video': [ encoder for encoder in facefusion.choices.output_video_encoders if encoder in video_found ]
+	}
 
 
 def extract_frames(target_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, trim_frame_start : int, trim_frame_end : int) -> bool:
@@ -286,7 +286,7 @@ def merge_video(target_path : str, temp_video_fps : Fps, output_video_resolution
 	temp_video_path = get_temp_file_path(target_path)
 	temp_video_format = cast(VideoFormat, get_file_format(temp_video_path))
 	temp_frame_pattern = get_temp_frame_pattern(target_path, '%08d')
-	output_video_encoder = fix_video_encoder(temp_video_format, output_video_encoder)
+	output_video_encoder, _ = ensure_usable_video_encoder(output_video_encoder, temp_video_format)
 
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.set_input_fps(temp_video_fps),
@@ -351,6 +351,96 @@ def fix_audio_encoder(video_format : VideoFormat, audio_encoder : AudioEncoder) 
 	if video_format == 'webm':
 		return 'libopus'
 	return audio_encoder
+
+
+HARDWARE_VIDEO_ENCODERS =\
+{
+	'h264_nvenc',
+	'hevc_nvenc',
+	'h264_amf',
+	'hevc_amf',
+	'h264_qsv',
+	'hevc_qsv',
+	'h264_videotoolbox',
+	'hevc_videotoolbox',
+	'h264_vaapi',
+	'hevc_vaapi'
+}
+_ENCODER_USABLE_CACHE : Dict[str, bool] = {}
+
+
+def is_video_encoder_usable(video_encoder : VideoEncoder) -> bool:
+	if not video_encoder:
+		return False
+	if video_encoder not in HARDWARE_VIDEO_ENCODERS:
+		return True
+	if video_encoder in _ENCODER_USABLE_CACHE:
+		return _ENCODER_USABLE_CACHE[video_encoder]
+
+	ffmpeg_bin = shutil.which('ffmpeg')
+	if not ffmpeg_bin:
+		return False
+
+	commands = [
+		ffmpeg_bin,
+		'-loglevel', 'error',
+		'-f', 'lavfi',
+		'-i', 'color=c=black:s=256x256:d=0.04',
+		'-frames:v', '1',
+		'-c:v', video_encoder,
+		'-f', 'null',
+		'-'
+	]
+	try:
+		completed = subprocess.run(commands, stdout = subprocess.DEVNULL, stderr = subprocess.PIPE, timeout = 6, check = False)
+		usable = completed.returncode == 0
+	except (OSError, subprocess.SubprocessError):
+		usable = False
+
+	_ENCODER_USABLE_CACHE[video_encoder] = usable
+	return usable
+
+
+def pick_fallback_video_encoder(video_format : VideoFormat = 'mp4') -> VideoEncoder:
+	available = get_available_encoder_set().get('video') or []
+	if video_format == 'webm' and 'libvpx-vp9' in available:
+		return 'libvpx-vp9'
+
+	preferred : List[VideoEncoder] = [ 'h264_nvenc', 'libx264', 'hevc_nvenc', 'h264_qsv', 'h264_amf', 'libx265', 'libvpx-vp9', 'rawvideo' ]
+	for encoder in preferred:
+		if encoder in available and is_video_encoder_usable(encoder):
+			return encoder
+
+	for encoder in available:
+		if is_video_encoder_usable(encoder):
+			return encoder
+
+	return 'libx264'
+
+
+def pick_default_video_encoder(available_video_encoders : Optional[List[VideoEncoder]] = None) -> Optional[VideoEncoder]:
+	available = available_video_encoders if available_video_encoders is not None else (get_available_encoder_set().get('video') or [])
+	if not available:
+		return None
+
+	preferred : List[VideoEncoder] = [ 'libx264', 'h264_nvenc', 'h264_qsv', 'h264_amf', 'libx265', 'libvpx-vp9' ]
+	for encoder in preferred:
+		if encoder in available and is_video_encoder_usable(encoder):
+			return encoder
+
+	return available[0]
+
+
+def ensure_usable_video_encoder(video_encoder : Optional[VideoEncoder], video_format : VideoFormat = 'mp4') -> Tuple[VideoEncoder, bool]:
+	requested = video_encoder or 'libx264'
+	fixed = fix_video_encoder(video_format, requested)
+	if is_video_encoder_usable(fixed):
+		return fixed, False
+
+	fallback = pick_fallback_video_encoder(video_format)
+	state_manager.set_item('output_video_encoder', fallback)
+	logger.warn('Video encoder {requested} is not usable on this GPU; falling back to {fallback}'.format(requested = fixed, fallback = fallback), __name__)
+	return fallback, True
 
 
 def fix_video_encoder(video_format : VideoFormat, video_encoder : VideoEncoder) -> VideoEncoder:

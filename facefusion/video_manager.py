@@ -1,11 +1,12 @@
 import hashlib
+import threading
 import uuid
 from io import BufferedReader
-from typing import Optional, cast
+from typing import Dict, Optional, cast
 
 import numpy
 
-from facefusion import ffmpeg, ffprobe, frame_store, vision
+from facefusion import ffmpeg, ffprobe, frame_store, logger, process_manager, vision
 from facefusion.common_helper import get_first, get_last
 from facefusion.types import Fps, Resolution, VideoPoolSet, VideoReader, VideoWriter, VisionFrame, VisionFrameSet
 
@@ -14,6 +15,17 @@ VIDEO_POOL_SET : VideoPoolSet =\
 	'reader': {},
 	'writer': {}
 }
+_READER_LOCKS : Dict[str, threading.RLock] = {}
+_POOL_LOCK = threading.Lock()
+
+
+def _reader_lock(reader_id : str) -> threading.RLock:
+	with _POOL_LOCK:
+		lock = _READER_LOCKS.get(reader_id)
+		if lock is None:
+			lock = threading.RLock()
+			_READER_LOCKS[reader_id] = lock
+		return lock
 
 
 def get_reader(video_path : str, context : str) -> VideoReader:
@@ -80,19 +92,20 @@ def read_video_frame(video_reader : VideoReader) -> Optional[VisionFrame]:
 
 def read_video_frames(video_reader : VideoReader, frame_start : int, frame_end : int) -> VisionFrameSet:
 	reader_id = video_reader.get('id')
-	frame_set = frame_store.get_frame_store(reader_id)
-	keep_margin = 4
-	frame_gaps = []
+	with _reader_lock(reader_id):
+		frame_set = frame_store.get_frame_store(reader_id)
+		keep_margin = 4
+		frame_gaps = []
 
-	for frame_number in range(frame_start, frame_end + 1):
-		if frame_number not in frame_set:
-			frame_gaps.append(frame_number)
+		for frame_number in range(frame_start, frame_end + 1):
+			if frame_number not in frame_set:
+				frame_gaps.append(frame_number)
 
-	if frame_gaps:
-		collect_video_frames(video_reader, get_first(frame_gaps), get_last(frame_gaps))
+		if frame_gaps:
+			collect_video_frames(video_reader, get_first(frame_gaps), get_last(frame_gaps))
 
-	frame_store.reduce_frames(reader_id, frame_start - keep_margin, frame_end + keep_margin)
-	return frame_store.select_frame_set(reader_id, frame_start, frame_end)
+		frame_store.reduce_frames(reader_id, frame_start - keep_margin, frame_end + keep_margin)
+		return frame_store.select_frame_set(reader_id, frame_start, frame_end)
 
 
 def collect_video_frames(video_reader : VideoReader, frame_start : int, frame_end : int) -> None:
@@ -133,7 +146,11 @@ def get_writer(video_path : str, temp_video_fps : Fps, temp_video_resolution : R
 
 
 def write_video_frame(video_writer : VideoWriter, vision_frame : VisionFrame) -> None:
-	video_writer.get('process').stdin.write(vision_frame.data)
+	try:
+		video_writer.get('process').stdin.write(vision_frame.data)
+	except (BrokenPipeError, OSError) as error:
+		logger.error('Video writer pipe failed: ' + str(error), __name__)
+		process_manager.stop()
 
 
 def close_video_writer(video_writer : VideoWriter) -> bool:

@@ -7,7 +7,8 @@ from facefusion import logger, process_manager, state_manager, translator
 from facefusion.args import collect_step_args
 from facefusion.core import process_step
 from facefusion.download_status import finish, set_label
-from facefusion.filesystem import is_directory, is_image, is_video
+from facefusion.ffmpeg import ensure_usable_video_encoder
+from facefusion.filesystem import get_file_format, is_directory, is_image, is_video
 from facefusion.jobs import job_helper, job_manager, job_runner, job_store
 from facefusion.temp_helper import clear_temp_directory
 from facefusion.types import Args, UiWorkflow
@@ -163,10 +164,27 @@ def run_with_tag(output_tag : Optional[str] = None) -> Tuple[gradio.Button, grad
 	return run(naming_mode = 'tagged', output_tag = output_tag)
 
 
+def _ensure_video_encoder_for_targets(step_args : Args, targets : List[str]) -> None:
+	video_targets = [ target for target in targets if is_video(target) ]
+	if not video_targets:
+		return
+
+	requested = step_args.get('output_video_encoder') or state_manager.get_item('output_video_encoder')
+	video_format = get_file_format(video_targets[0]) or 'mp4'
+	usable, switched = ensure_usable_video_encoder(requested, video_format) #type:ignore[arg-type]
+	step_args['output_video_encoder'] = usable
+	if switched:
+		message = (translator.get('uis.video_encoder_incompatible') or '').format(requested = requested, fallback = usable)
+		if message:
+			gradio.Warning(message)
+			set_label(message)
+
+
 def run(naming_mode : str = 'original', output_tag : Optional[str] = None) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 	step_args = collect_step_args()
 	remembered_output = step_args.get('output_path')
 	targets = active_targets()
+	_ensure_video_encoder_for_targets(step_args, targets)
 
 	if len(targets) > 1:
 		return run_batch(step_args, targets, remembered_output, naming_mode = naming_mode, output_tag = output_tag)
