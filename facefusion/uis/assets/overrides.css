@@ -372,9 +372,9 @@
 :root:root:root:root .ff-preview-stage .image-container,
 :root:root:root:root .ff-preview-stage .fixed-height
 {
-	height: clamp(320px, 48vh, 480px) !important;
-	max-height: 480px !important;
-	min-height: 300px !important;
+	height: clamp(340px, 53vh, 540px) !important;
+	max-height: 540px !important;
+	min-height: 320px !important;
 	background: var(--ff-stage-bg) !important;
 }
 
@@ -444,27 +444,47 @@
 
 :root:root:root:root .ff-preview-tools
 {
-	gap: 0.35rem !important;
-	margin: 0.45rem 0 0.2rem;
+	gap: 0.4rem !important;
+	margin: 0.5rem 0 0;
+	padding-top: 0.45rem;
+	border-top: 1px solid var(--ff-border);
+}
+
+:root:root:root:root .ff-preview-bar
+{
+	align-items: flex-end !important;
+	gap: 0.6rem !important;
+	flex-wrap: wrap !important;
+}
+
+:root:root:root:root .ff-preview-tools .ff-preview-modes,
+:root:root:root:root .ff-preview-tools .ff-preview-resolution
+{
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	padding: 0 !important;
 }
 
 :root:root:root:root .ff-preview-modes .wrap
 {
 	display: flex !important;
 	flex-wrap: wrap !important;
-	gap: 0.35rem !important;
+	gap: 0.3rem !important;
 }
 
 :root:root:root:root .ff-preview-modes .wrap > label
 {
-	flex: 1 1 8.5rem;
+	flex: 1 1 6.5rem;
 	justify-content: center;
 	min-height: 2.15rem;
 	border-radius: 8px;
 	background: var(--ff-surface-raised) !important;
 	border: 1px solid var(--ff-border) !important;
 	color: var(--ff-text) !important;
+	font-size: 0.82rem;
 	font-weight: 500;
+	white-space: nowrap !important;
 	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
@@ -1212,7 +1232,7 @@
 :root:root:root:root .shell-split
 {
 	align-items: flex-start;
-	gap: 0.7rem;
+	gap: 0.75rem;
 }
 
 :root:root:root:root .shell-pane
@@ -1220,7 +1240,7 @@
 	border: 1px solid var(--ff-border);
 	border-radius: var(--ff-radius-lg);
 	background: var(--ff-pane);
-	padding: 0.75rem 0.8rem 0.5rem;
+	padding: 0.75rem 0.8rem 0.65rem;
 	box-shadow: var(--ff-shadow-card);
 }
 
@@ -1229,66 +1249,294 @@
 	max-width: 920px;
 }
 
-/* Right Job / Run Panel */
-:root:root:root:root .shell-job-panel
+/* 2-Pane Studio Workspace: Left Tabbed Inspector + Right Pure Preview Stage */
+:root:root:root:root .shell-pane-inspector
 {
-	align-self: flex-start !important;
-	flex: 0 0 296px !important;
-	width: 296px !important;
-	max-width: 316px !important;
-	min-width: 268px !important;
-	height: auto !important;
+	flex: 0 0 clamp(380px, 32vw, 450px) !important;
+	width: clamp(380px, 32vw, 450px) !important;
+	min-width: 360px !important;
+	max-width: 460px !important;
+	flex-wrap: nowrap !important;
+	padding-top: 0.6rem !important;
+	gap: 0.45rem !important;
 }
 
-:root:root:root:root .shell-job-panel .shell-job-mode,
-:root:root:root:root .shell-job-panel .shell-job-actions,
-:root:root:root:root .shell-job-panel .shell-job-status
+:root:root:root:root .shell-pane-preview
+{
+	flex: 1 1 0 !important;
+	min-width: 0 !important;
+	flex-wrap: nowrap !important;
+	gap: 0.45rem !important;
+}
+
+/* Left Inspector Fixed Tab Bar + Dedicated Scrollable Body */
+:root:root:root:root .ff-workspace-tabs
+{
+	flex: 0 0 auto !important;
+	gap: 0.25rem !important;
+	margin: 0 0 0.15rem !important;
+	padding: 0.24rem !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 10px !important;
+	background: var(--ff-surface) !important;
+	flex-wrap: nowrap !important;
+	box-shadow: var(--ff-shadow-sm);
+}
+
+:root:root:root:root .ff-inspector-body
+{
+	flex: 1 1 auto !important;
+	flex-wrap: nowrap !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	gap: 0.35rem !important;
+	padding: 0 0.1rem 0 0 !important;
+}
+
+:root:root:root:root .ff-workspace-tabs button,
+:root:root:root:root .default-layout .ff-workspace-tabs button
+{
+	flex: 1 1 0 !important;
+	min-width: 0 !important;
+	min-height: 2.05rem !important;
+	height: 2.05rem !important;
+	padding: 0.28rem 0.5rem !important;
+	border-radius: 7px !important;
+	font-size: 0.83rem !important;
+	font-weight: 600 !important;
+	white-space: nowrap !important;
+	box-shadow: none !important;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+:root:root:root:root .ff-workspace-tabs button.secondary
+{
+	border-color: transparent !important;
+	color: var(--ff-muted) !important;
+	background: transparent !important;
+}
+
+:root:root:root:root .ff-workspace-tabs button.secondary:hover
+{
+	color: var(--ff-text) !important;
+	background: var(--ff-header) !important;
+}
+
+:root:root:root:root .ff-workspace-tabs button.primary,
+:root:root:root:root .ff-workspace-tabs button.is-selected
+{
+	border-color: transparent !important;
+	color: var(--ff-accent-ink) !important;
+	background: var(--ff-accent) !important;
+}
+
+:root:root:root:root .ff-ws-tab-panel
+{
+	flex: 0 0 auto !important;
+	flex-wrap: nowrap !important;
+	gap: 0.35rem !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	padding: 0 !important;
+}
+
+:root:root:root:root .ff-ws-tab-panel.is-inactive
+{
+	display: none !important;
+}
+
+/* Top Run Bar inside Preview Stage */
+:root:root:root:root .ff-preview-runbar
+{
+	background: var(--ff-surface) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 11px !important;
+	padding: 0.42rem 0.55rem !important;
+	gap: 0.45rem !important;
+	margin: 0 0 0.15rem !important;
+}
+
+:root:root:root:root .ff-runbar-top
+{
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	gap: 0.5rem !important;
+	flex-wrap: wrap !important;
+}
+
+:root:root:root:root .ff-runbar-top > .block,
+:root:root:root:root .ff-runbar-top > .form
+{
+	flex: 0 1 auto !important;
+	width: auto !important;
+	min-width: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .ff-runbar-top .shell-workflow-radio
+{
+	padding: 0 !important;
+	background: transparent !important;
+	border: none !important;
+}
+
+:root:root:root:root .ff-runbar-top .shell-workflow-radio [data-testid="block-info"],
+:root:root:root:root .ff-runbar-top .shell-workflow-radio .info
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-runbar-top .shell-workflow-radio .wrap
+{
+	display: inline-flex !important;
+	flex-direction: row !important;
+	flex-wrap: nowrap !important;
+	gap: 0.22rem !important;
+	padding: 0.18rem !important;
+	border-radius: 8px !important;
+	border: 1px solid var(--ff-border) !important;
+	background: var(--ff-pane) !important;
+}
+
+:root:root:root:root .ff-runbar-top .shell-workflow-radio .wrap > label
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-height: 1.9rem !important;
+	padding: 0.24rem 0.72rem !important;
+	border-radius: 6px !important;
+	border: 1px solid transparent !important;
+	background: transparent !important;
+	color: var(--ff-muted) !important;
+	font-size: 0.82rem !important;
+	font-weight: 600 !important;
+	white-space: nowrap !important;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+:root:root:root:root .ff-runbar-top .shell-workflow-radio .wrap > label:hover
+{
+	color: var(--ff-text) !important;
+	background: var(--ff-header) !important;
+	border-color: transparent !important;
+}
+
+:root:root:root:root .ff-runbar-top .shell-workflow-radio .wrap > label.selected
+{
+	background: var(--ff-accent) !important;
+	border-color: var(--ff-accent) !important;
+	color: var(--ff-accent-ink) !important;
+	font-weight: 600 !important;
+}
+
+:root:root:root:root .shell-workflow-radio .wrap input,
+:root:root:root:root .shell-job-list .wrap input
+{
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+:root:root:root:root .ff-instant-actions
+{
+	display: flex !important;
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: max-content !important;
+	flex-direction: row !important;
+	flex-wrap: nowrap !important;
+	align-items: center !important;
+	gap: 0.45rem !important;
+	margin-left: auto !important;
+}
+
+:root:root:root:root .ff-instant-actions button
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-height: 2.2rem !important;
+	height: 2.2rem !important;
+	padding: 0 0.9rem !important;
+	font-size: 0.84rem !important;
+	white-space: nowrap !important;
+}
+
+:root:root:root:root .ff-instant-actions button.ff-primary-cta,
+:root:root:root:root .ff-instant-actions .ff-primary-cta button
+{
+	min-width: 6rem !important;
+	padding: 0 1.25rem !important;
+	font-size: 0.88rem !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.03em;
+}
+
+/* Inline Job Drawer (Collapsed completely in Instant Runner mode) */
+:root:root:root:root .ff-runbar-drawer
+{
+	border-top: 1px solid var(--ff-border);
+	padding-top: 0.45rem !important;
+	gap: 0.4rem !important;
+}
+
+:root:root:root:root .ff-runbar-drawer .block
+{
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+}
+
+:root:root:root:root .ff-runbar-drawer:not(:has(.shell-job-mode:not(.is-inactive)))
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-job-mode,
+:root:root:root:root .shell-job-actions,
+:root:root:root:root .shell-job-create-row
 {
 	align-self: stretch !important;
 	height: auto !important;
 	flex-grow: 0 !important;
 	width: 100%;
-	gap: 0.4rem;
+	gap: 0.4rem !important;
+}
+
+:root:root:root:root .shell-job-create-row
+{
+	align-items: flex-end !important;
 }
 
 :root:root:root:root .shell-job-mode.is-inactive,
 :root:root:root:root .shell-job-list.is-inactive,
-:root:root:root:root .shell-step-list.is-inactive,
-:root:root:root:root .ff-slot:has(.shell-job-mode.is-inactive)
+:root:root:root:root .shell-step-list.is-inactive
 {
 	display: none !important;
-}
-
-:root:root:root:root .shell-job-panel button
-{
-	flex: 0 0 auto !important;
-	width: 100%;
-	height: 2.3rem !important;
-	min-height: 2.3rem !important;
-	max-height: 2.3rem !important;
-	padding: 0.4rem 0.75rem !important;
-}
-
-:root:root:root:root .shell-job-panel button.ff-primary-cta,
-:root:root:root:root .shell-job-panel .ff-primary-cta button
-{
-	height: 2.75rem !important;
-	min-height: 2.75rem !important;
-	max-height: 2.75rem !important;
-	font-size: 0.96rem !important;
-	font-weight: 700 !important;
-	letter-spacing: 0.03em;
 }
 
 :root:root:root:root .shell-job-actions button
 {
 	width: auto !important;
 	flex: 1 1 0 !important;
+	min-height: 2.1rem !important;
+	height: 2.1rem !important;
+	padding: 0.3rem 0.65rem !important;
+	font-size: 0.82rem !important;
+	white-space: nowrap !important;
 }
 
 :root:root:root:root .shell-job-hint,
-:root:root:root:root .shell-job-empty,
-:root:root:root:root .shell-job-status
+:root:root:root:root .shell-job-empty
 {
 	border: none !important;
 	background: transparent !important;
@@ -1299,28 +1547,22 @@
 :root:root:root:root .shell-job-hint p,
 :root:root:root:root .shell-job-empty p
 {
-	margin: 0 0 0.35rem;
+	margin: 0 0 0.25rem;
 	color: var(--ff-muted);
-	font-size: 0.8rem;
-	line-height: 1.45;
+	font-size: 0.79rem;
+	line-height: 1.4;
 }
 
-:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap,
-:root:root:root:root .shell-job-panel .shell-job-list .wrap
+:root:root:root:root .shell-job-list .wrap
 {
 	display: flex !important;
 	flex-direction: column !important;
-	gap: 0.3rem !important;
-}
-
-:root:root:root:root .shell-job-panel .shell-job-list .wrap
-{
-	max-height: 16rem;
+	gap: 0.28rem !important;
+	max-height: 9.5rem;
 	overflow: auto;
 }
 
-:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap > label,
-:root:root:root:root .shell-job-panel .shell-job-list .wrap > label
+:root:root:root:root .shell-job-list .wrap > label
 {
 	width: 100%;
 	white-space: normal !important;
@@ -1328,59 +1570,65 @@
 	border-radius: 8px;
 }
 
-:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap > label
+@media (min-width: 1024px)
 {
-	flex: 0 0 auto;
-	justify-content: flex-start;
-	min-height: 2.05rem;
-	white-space: nowrap !important;
-}
-
-:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap input,
-:root:root:root:root .shell-job-panel .shell-job-list .wrap input
-{
-	position: absolute;
-	opacity: 0;
-	width: 1px;
-	height: 1px;
-	pointer-events: none;
-}
-
-:root:root:root:root .shell-job-panel .ff-task-label
-{
-	white-space: normal;
-	font-size: 0.8rem;
-	line-height: 1.4;
-}
-
-@media (min-width: 1200px)
-{
-	.default-layout .shell-workspace-grid > .shell-pane-media,
-	.default-layout .shell-workspace-grid > .shell-job-panel
+	.default-layout .shell-workspace-grid
 	{
-		position: sticky !important;
-		top: 6.4rem !important;
-		max-height: calc(100vh - 7rem);
-		overflow-y: auto;
-		overflow-x: hidden;
-		scrollbar-width: thin;
+		flex-wrap: nowrap !important;
 	}
 
-	.default-layout .shell-workspace-grid > .shell-pane-media > *,
-	.default-layout .shell-workspace-grid > .shell-job-panel > *
+	.default-layout .shell-workspace-grid > .shell-pane-inspector
+	{
+		position: sticky !important;
+		top: 6.95rem !important;
+		max-height: calc(100vh - 7.5rem);
+		overflow: hidden !important;
+	}
+
+	.default-layout .shell-workspace-grid > .shell-pane-inspector > .ff-inspector-body
+	{
+		overflow-y: auto !important;
+		overflow-x: hidden !important;
+		scrollbar-width: thin;
+		min-height: 0 !important;
+	}
+
+	.default-layout .shell-workspace-grid > .shell-pane-preview
+	{
+		position: sticky !important;
+		top: 6.95rem !important;
+	}
+
+	.default-layout .shell-workspace-grid > .shell-pane-inspector > *
 	{
 		min-width: 0;
 		max-width: 100%;
 	}
 }
 
-@media (max-width: 1100px)
+@media (max-width: 1023px)
 {
-	.default-layout .shell-job-panel
+	.default-layout .shell-workspace-grid
+	{
+		flex-wrap: wrap !important;
+	}
+
+	.default-layout .shell-pane-inspector,
+	.default-layout .shell-pane-preview
 	{
 		width: 100% !important;
+		min-width: 0 !important;
 		max-width: none !important;
 		flex: 1 1 100% !important;
+		position: static !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
+
+	.default-layout .shell-pane-inspector > .ff-inspector-body
+	{
+		overflow: visible !important;
+		max-height: none !important;
 	}
 }
 
@@ -1388,8 +1636,7 @@
    Accordions, Panels & De-nested Inner Chrome
    ========================================================================== */
 
-:root:root:root:root .ff-slot,
-:root:root:root:root .ff-preview-dock
+:root:root:root:root .ff-slot
 {
 	min-height: 0 !important;
 	height: auto !important;
@@ -1401,138 +1648,16 @@
 	box-shadow: none !important;
 }
 
-:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable)),
-:root:root:root:root .ff-preview-dock:has(.ff-dockable) .ff-dock-empty,
-:root:root:root:root .ff-slot:not(.is-docked):has(.ff-panel.hidden),
-:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable:not(.hidden))),
-:root:root:root:root .ff-dock-state,
+:root:root:root:root .ff-slot:has(.ff-panel.hidden),
 :root:root:root:root .default-layout .progress-text,
 :root:root:root:root .default-layout .wrap.hidden
 {
 	display: none !important;
 }
 
-:root:root:root:root .ff-dock-empty
-{
-	border: none;
-	background: transparent;
-	box-shadow: none;
-	padding: 0;
-}
-
-:root:root:root:root .ff-dock-empty p
-{
-	margin: 0 0 0.25rem;
-	color: var(--ff-muted);
-	font-size: 0.8rem;
-}
-
-:root:root:root:root .ff-dock-placeholder
-{
-	display: none !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
-}
-
-:root:root:root:root .ff-slot.is-docked .ff-dock-placeholder
-{
-	display: block !important;
-}
-
-:root:root:root:root #shell-view-workspace .ff-dock-placeholder
-{
-	display: none !important;
-}
-
-:root:root:root:root .ff-dockable
-{
-	position: relative;
-}
-
-:root:root:root:root .default-layout .ff-dock-grip,
-:root:root:root:root .default-layout .ff-dock-action
-{
-	position: absolute !important;
-	top: 0.36rem !important;
-	z-index: 3;
-	min-height: 1.45rem !important;
-	height: 1.45rem !important;
-	border: 1px solid var(--ff-border-strong) !important;
-	background: var(--ff-surface-raised) !important;
-	color: var(--ff-text) !important;
-	border-radius: 6px !important;
-	cursor: pointer;
-	font-weight: 600 !important;
-	box-shadow: none !important;
-	white-space: nowrap !important;
-	line-height: 1 !important;
-	transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-:root:root:root:root .default-layout .ff-dock-grip:hover,
-:root:root:root:root .default-layout .ff-dock-action:hover
-{
-	background: var(--ff-header-hover) !important;
-	border-color: var(--ff-accent) !important;
-}
-
-:root:root:root:root .ff-dock-grip[hidden],
-:root:root:root:root .ff-dock-action[hidden]
-{
-	display: none !important;
-}
-
-:root:root:root:root .default-layout .ff-dock-grip
-{
-	left: 0.36rem;
-	width: 1.45rem !important;
-	padding: 0 !important;
-	cursor: grab;
-	font-size: 0.68rem !important;
-}
-
-:root:root:root:root .default-layout .ff-dock-action
-{
-	right: 2.35rem;
-	width: auto !important;
-	max-width: none !important;
-	padding: 0 0.5rem !important;
-	font-size: 0.73rem !important;
-}
-
-:root:root:root:root .ff-dockable.is-dragging
-{
-	opacity: 0.55;
-}
-
-:root:root:root:root .ff-dockable.is-drop-target
-{
-	outline: 1px solid var(--ff-accent);
-}
-
-:root:root:root:root .ff-dock-note
-{
-	color: var(--ff-muted);
-	font-size: 0.78rem;
-	line-height: 1.4;
-	padding: 0.1rem 0.1rem 0.35rem;
-}
-
 :root:root:root:root .ff-panel
 {
-	margin: 0.1rem 0 0.25rem;
-}
-
-/* Never apply opacity < 1 here: opacity creates a z-index:0 stacking context
-   that traps Gradio's position:fixed ul.options dropdown behind sibling labels. */
-:root:root:root:root .ff-dock-settings
-{
-	margin-top: 0.35rem;
-	opacity: 1 !important;
+	margin: 0.08rem 0 0.22rem;
 }
 
 /* Clean Section Cards */
@@ -1552,8 +1677,7 @@
 :root:root:root:root .default-layout .ff-panel > .label-wrap,
 :root:root:root:root .default-layout .ff-sub-accordion > .label-wrap,
 :root:root:root:root .default-layout .tutorial-accordion > .label-wrap,
-:root:root:root:root .default-layout .glossary-accordion > .label-wrap,
-:root:root:root:root .default-layout .ff-dock-settings > .label-wrap
+:root:root:root:root .default-layout .glossary-accordion > .label-wrap
 {
 	background: var(--ff-header) !important;
 	border: none !important;
@@ -1569,49 +1693,10 @@
 	transition: background 0.15s ease;
 }
 
-:root:root:root:root .default-layout .ff-panel.ff-dockable > .label-wrap
-{
-	padding-right: 0.75rem !important;
-}
-
-:root:root:root:root .default-layout .ff-panel.ff-dockable > .label-wrap > span:first-child
-{
-	padding-right: 7.4rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-:root:root:root:root .default-layout .ff-panel.ff-dockable.is-dock-ready > .label-wrap
-{
-	padding-left: 2.15rem !important;
-	padding-right: 0.75rem !important;
-}
-
-:root:root:root:root .default-layout .ff-dock-settings
-{
-	background: var(--ff-surface) !important;
-	border: 1px dashed var(--ff-border-strong) !important;
-	border-radius: var(--ff-radius) !important;
-	box-shadow: none !important;
-	padding: 0 !important;
-	overflow: visible !important;
-}
-
-:root:root:root:root .default-layout .ff-dock-settings > .label-wrap
-{
-	background: transparent !important;
-	color: var(--ff-muted) !important;
-	min-height: 1.85rem;
-	padding: 0.3rem 0.65rem !important;
-	font-size: 0.8rem;
-}
-
 :root:root:root:root .default-layout .ff-panel > .label-wrap:hover,
 :root:root:root:root .default-layout .ff-sub-accordion > .label-wrap:hover,
 :root:root:root:root .default-layout .tutorial-accordion > .label-wrap:hover,
-:root:root:root:root .default-layout .glossary-accordion > .label-wrap:hover,
-:root:root:root:root .default-layout .ff-dock-settings > .label-wrap:hover
+:root:root:root:root .default-layout .glossary-accordion > .label-wrap:hover
 {
 	background: var(--ff-header-hover) !important;
 }
@@ -1619,8 +1704,7 @@
 :root:root:root:root .default-layout .ff-panel > .label-wrap.open,
 :root:root:root:root .default-layout .ff-sub-accordion > .label-wrap.open,
 :root:root:root:root .default-layout .tutorial-accordion > .label-wrap.open,
-:root:root:root:root .default-layout .glossary-accordion > .label-wrap.open,
-:root:root:root:root .default-layout .ff-dock-settings > .label-wrap.open
+:root:root:root:root .default-layout .glossary-accordion > .label-wrap.open
 {
 	border-bottom: 1px solid var(--ff-border) !important;
 	border-radius: 9px 9px 0 0 !important;
@@ -1629,16 +1713,14 @@
 :root:root:root:root .default-layout .ff-panel > .wrapper,
 :root:root:root:root .default-layout .ff-sub-accordion > .wrapper,
 :root:root:root:root .default-layout .tutorial-accordion > .wrapper,
-:root:root:root:root .default-layout .glossary-accordion > .wrapper,
-:root:root:root:root .default-layout .ff-dock-settings > .wrapper
+:root:root:root:root .default-layout .glossary-accordion > .wrapper
 {
 	padding: 0.55rem 0.65rem 0.6rem !important;
 }
 
 /* Strip Redundant Nested Form & Block Borders */
 :root:root:root:root .default-layout .ff-panel .form,
-:root:root:root:root .default-layout .shell-pane .form,
-:root:root:root:root .default-layout .ff-preview-dock .form
+:root:root:root:root .default-layout .shell-pane .form
 {
 	background: transparent !important;
 	border: none !important;
@@ -1648,8 +1730,7 @@
 	gap: 0.45rem !important;
 }
 
-:root:root:root:root .default-layout .ff-panel .block:not(.ff-compact-file):not(.ff-media-thumb):not(.ff-preview-stage):not(.ff-sub-accordion):not(.target-list):not(.model-help),
-:root:root:root:root .default-layout .ff-preview-dock .ff-panel .block:not(.ff-compact-file):not(.ff-media-thumb):not(.ff-preview-stage):not(.ff-sub-accordion):not(.target-list):not(.model-help)
+:root:root:root:root .default-layout .ff-panel .block:not(.ff-compact-file):not(.ff-media-thumb):not(.ff-preview-stage):not(.ff-sub-accordion):not(.target-list):not(.model-help)
 {
 	background: transparent !important;
 	border: none !important;
@@ -1771,7 +1852,7 @@
 	justify-content: center;
 }
 
-:root:root:root:root .default-layout button:not(.label-wrap):not(.ff-dock-grip):not(.ff-dock-action)
+:root:root:root:root .default-layout button:not(.label-wrap)
 {
 	min-height: 2.2rem;
 	padding: 0.42rem 0.85rem !important;
@@ -1816,9 +1897,7 @@
 }
 
 :root:root:root:root .default-layout .shell-pane .wrap-inner,
-:root:root:root:root .default-layout .ff-panel .wrap-inner,
-:root:root:root:root .default-layout .ff-preview-dock .wrap-inner,
-:root:root:root:root .default-layout .ff-dock-settings .wrap-inner
+:root:root:root:root .default-layout .ff-panel .wrap-inner
 {
 	align-items: center !important;
 	min-height: 2.2rem;
@@ -1830,9 +1909,7 @@
 }
 
 :root:root:root:root .default-layout .shell-pane .wrap-inner input,
-:root:root:root:root .default-layout .ff-panel .wrap-inner input,
-:root:root:root:root .default-layout .ff-preview-dock .wrap-inner input,
-:root:root:root:root .default-layout .ff-dock-settings .wrap-inner input
+:root:root:root:root .default-layout .ff-panel .wrap-inner input
 {
 	padding: 0 0.15rem 0 0.1rem !important;
 	border: none !important;

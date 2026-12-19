@@ -7,7 +7,12 @@ import gradio
 
 from facefusion import state_manager, translator
 
-UI_VIEWS = [ 'workspace', 'process', 'models', 'advanced', 'about' ]
+UI_VIEWS = [ 'workspace', 'models', 'advanced', 'about' ]
+LEGACY_VIEW_MAP =\
+{
+	'process': 'workspace',
+	'media': 'workspace'
+}
 LAUNCH_VIEW = 'workspace'
 NAV_BUTTONS : List[gradio.Button] = []
 VIEW_COLUMNS : List[gradio.Column] = []
@@ -22,6 +27,7 @@ def read_ui_view() -> str:
 
 	if config_parser.has_option('uis', 'ui_view'):
 		value = config_parser.get('uis', 'ui_view').strip()
+		value = LEGACY_VIEW_MAP.get(value, value)
 		if value in UI_VIEWS:
 			return value
 
@@ -36,6 +42,7 @@ def prepare_launch_view() -> str:
 
 
 def write_ui_view(ui_view : str) -> None:
+	ui_view = LEGACY_VIEW_MAP.get(ui_view, ui_view)
 	if ui_view not in UI_VIEWS:
 		return
 
@@ -57,6 +64,7 @@ def write_ui_view(ui_view : str) -> None:
 def render(current_view : Optional[str] = None) -> None:
 	global NAV_BUTTONS
 
+	current_view = LEGACY_VIEW_MAP.get(current_view or '', current_view or '')
 	if current_view not in UI_VIEWS:
 		current_view = LAUNCH_VIEW
 
@@ -94,7 +102,7 @@ def nav_script(view_id : str) -> str:
 	return """
 () => {
 	const viewId = __VIEW__;
-	const views = [ 'workspace', 'process', 'models', 'advanced', 'about' ];
+	const views = [ 'workspace', 'models', 'advanced', 'about' ];
 	views.forEach((id) => {
 		const column = document.getElementById('shell-view-' + id);
 		if (column) column.classList.toggle('is-inactive', id !== viewId);
@@ -107,7 +115,6 @@ def nav_script(view_id : str) -> str:
 		button.classList.toggle('secondary', id !== viewId);
 		button.classList.toggle('is-selected', id === viewId);
 	});
-	if (window.ffApplyDock) window.ffApplyDock(window.ffDockIds || []);
 }
 """.replace('__VIEW__', json.dumps(view_id))
 
@@ -128,6 +135,7 @@ def switch_to(view_id : str):
 
 
 def apply_view(view_id : str):
+	view_id = LEGACY_VIEW_MAP.get(view_id, view_id)
 	if view_id not in UI_VIEWS:
 		view_id = 'workspace'
 

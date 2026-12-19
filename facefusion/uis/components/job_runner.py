@@ -67,7 +67,6 @@ def render() -> None:
 					size = 'sm',
 					interactive = view['can_retry']
 				)
-			with gradio.Row(elem_classes = [ 'shell-job-actions' ]):
 				JOB_RUNNER_RUN_ALL_BUTTON = gradio.Button(
 					value = translator.get('uis.job_runner_action_labels.job-run-all'),
 					size = 'sm',
@@ -78,12 +77,12 @@ def render() -> None:
 					size = 'sm',
 					interactive = view['can_retry_all']
 				)
-			JOB_RUNNER_STOP_BUTTON = gradio.Button(
-				value = translator.get('uis.stop_button'),
-				variant = 'stop',
-				size = 'sm',
-				visible = False
-			)
+				JOB_RUNNER_STOP_BUTTON = gradio.Button(
+					value = translator.get('uis.stop_button'),
+					variant = 'stop',
+					size = 'sm',
+					visible = False
+				)
 
 
 def listen() -> None:

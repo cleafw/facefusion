@@ -1,7 +1,7 @@
 import gradio
 
 from facefusion import state_manager, translator
-from facefusion.uis.components import about, age_modifier_options, background_remover_options, deep_swapper_options, download, execution, execution_thread_count, expression_restorer_options, face_debugger_options, face_detector, face_editor_options, face_enhancer_options, face_landmarker, face_masker, face_selector, face_swapper_options, face_tracker, frame_colorizer_options, frame_enhancer_options, instant_runner, job_manager, job_runner, lip_syncer_options, memory, output, output_options, panel_layout, preview, preview_options, processors, shell_nav, source, target, temp_frame, terminal, trim_frame, tutorial, ui_workflow, voice_extractor, workflow
+from facefusion.uis.components import about, age_modifier_options, background_remover_options, deep_swapper_options, download, execution, execution_thread_count, expression_restorer_options, face_debugger_options, face_detector, face_editor_options, face_enhancer_options, face_landmarker, face_masker, face_selector, face_swapper_options, face_tracker, frame_colorizer_options, frame_enhancer_options, instant_runner, job_manager, job_runner, lip_syncer_options, memory, output, output_options, panel_layout, preview, preview_options, processors, shell_nav, source, target, temp_frame, terminal, trim_frame, tutorial, ui_workflow, voice_extractor, workflow, workspace_tabs
 
 
 def pre_check() -> bool:
@@ -25,10 +25,6 @@ def render() -> gradio.Blocks:
 				render_workspace()
 			view_columns.append(workspace_column)
 
-			with gradio.Column(visible = True, elem_id = 'shell-view-process', elem_classes = shell_nav.view_classes('process', current_view == 'process')) as process_column:
-				render_process()
-			view_columns.append(process_column)
-
 			with gradio.Column(visible = True, elem_id = 'shell-view-models', elem_classes = shell_nav.view_classes('models', current_view == 'models')) as models_column:
 				render_models()
 			view_columns.append(models_column)
@@ -47,88 +43,74 @@ def render() -> gradio.Blocks:
 
 
 def render_workspace() -> None:
+	current_tab = workspace_tabs.reset_tab()
+
 	with gradio.Row(elem_classes = [ 'shell-workspace-grid' ], equal_height = False):
-		with gradio.Column(scale = 4, min_width = 270, elem_classes = [ 'shell-pane', 'shell-pane-media' ]):
-			gradio.Markdown(
-				value = '**' + translator.get('uis.shell_pane_media') + '**',
-				elem_classes = [ 'shell-pane-title' ]
-			)
-			with panel_layout.section('source'):
-				source.render()
-			with panel_layout.section('target'):
-				target.render()
-			with panel_layout.section('output'):
-				output.render()
-			tutorial.render()
-			with gradio.Accordion(label = translator.get('uis.shell_terminal_accordion'), open = False, elem_classes = [ 'ff-sub-accordion' ]):
-				terminal.render()
-		with gradio.Column(scale = 7, min_width = 360, elem_classes = [ 'shell-pane', 'shell-pane-preview' ]):
-			gradio.Markdown(
-				value = '**' + translator.get('uis.shell_pane_preview') + '**',
-				elem_classes = [ 'shell-pane-title' ]
-			)
+		with gradio.Column(scale = 4, min_width = 360, elem_id = 'shell-pane-inspector', elem_classes = [ 'shell-pane', 'shell-pane-inspector' ]):
+			workspace_tabs.render(current_tab)
+			tab_panels = []
+
+			with gradio.Column(elem_id = 'ff-inspector-body', elem_classes = [ 'ff-inspector-body' ]):
+				with gradio.Column(visible = True, elem_id = 'ws-tab-panel-media', elem_classes = workspace_tabs.tab_panel_classes('media', current_tab == 'media')) as media_tab:
+					with panel_layout.section('source'):
+						source.render()
+					with panel_layout.section('target'):
+						target.render()
+					with panel_layout.section('output'):
+						output.render()
+					tutorial.render()
+					with gradio.Accordion(label = translator.get('uis.shell_terminal_accordion'), open = False, elem_classes = [ 'ff-sub-accordion' ]):
+						terminal.render()
+				tab_panels.append(media_tab)
+
+				with gradio.Column(visible = True, elem_id = 'ws-tab-panel-process', elem_classes = workspace_tabs.tab_panel_classes('process', current_tab == 'process')) as process_tab:
+					with panel_layout.section('processors', default_open = True):
+						processors.render()
+					with panel_layout.section('face_swapper', follows_processors = True):
+						face_swapper_options.render()
+					with panel_layout.section('face_enhancer', follows_processors = True):
+						face_enhancer_options.render()
+					with panel_layout.section('frame_enhancer', follows_processors = True):
+						frame_enhancer_options.render()
+					with panel_layout.section('expression_restorer', follows_processors = True):
+						expression_restorer_options.render()
+					with panel_layout.section('age_modifier', follows_processors = True):
+						age_modifier_options.render()
+					with panel_layout.section('background_remover', follows_processors = True):
+						background_remover_options.render()
+					with panel_layout.section('deep_swapper', follows_processors = True):
+						deep_swapper_options.render()
+					with panel_layout.section('face_editor', follows_processors = True):
+						face_editor_options.render()
+					with panel_layout.section('frame_colorizer', follows_processors = True):
+						frame_colorizer_options.render()
+					with panel_layout.section('lip_syncer', follows_processors = True):
+						lip_syncer_options.render()
+					with panel_layout.section('voice_extractor', follows_processors = True):
+						voice_extractor.render()
+					with panel_layout.section('face_debugger', follows_processors = True):
+						face_debugger_options.render()
+				tab_panels.append(process_tab)
+
+				with gradio.Column(visible = True, elem_id = 'ws-tab-panel-face', elem_classes = workspace_tabs.tab_panel_classes('face', current_tab == 'face')) as face_tab:
+					with panel_layout.section('face_selector', default_open = True):
+						face_selector.render()
+					with panel_layout.section('face_masker', default_open = False):
+						face_masker.render()
+				tab_panels.append(face_tab)
+
+			workspace_tabs.register_panels(tab_panels)
+
+		with gradio.Column(scale = 7, min_width = 420, elem_id = 'shell-pane-preview', elem_classes = [ 'shell-pane', 'shell-pane-preview' ]):
+			with gradio.Column(elem_id = 'ff-preview-runbar', elem_classes = [ 'ff-preview-runbar' ]):
+				with gradio.Row(elem_classes = [ 'ff-runbar-top' ]):
+					ui_workflow.render()
+					instant_runner.render()
+				with gradio.Column(elem_id = 'ff-runbar-drawer', elem_classes = [ 'ff-runbar-drawer' ]):
+					job_runner.render()
+					job_manager.render()
 			preview.render()
 			preview_options.render()
-			panel_layout.render_dock()
-			with panel_layout.section('face_selector', dockable = True):
-				face_selector.render()
-		with gradio.Column(scale = 0, min_width = 270, elem_id = 'shell-job-panel', elem_classes = [ 'shell-pane', 'shell-job-panel' ]):
-			gradio.Markdown(
-				value = '**' + translator.get('uis.shell_pane_jobs') + '**',
-				elem_classes = [ 'shell-pane-title' ]
-			)
-			with panel_layout.section('instant_runner'):
-				instant_runner.render()
-			with panel_layout.section('ui_workflow'):
-				ui_workflow.render()
-			with panel_layout.section('job_runner'):
-				job_runner.render()
-			with panel_layout.section('job_manager'):
-				job_manager.render()
-
-
-def render_process() -> None:
-	gradio.Markdown(
-		value = translator.get('uis.shell_process_hint'),
-		elem_classes = [ 'shell-hint' ]
-	)
-	with gradio.Row(elem_classes = [ 'shell-split' ], equal_height = False):
-		with gradio.Column(scale = 4, elem_classes = [ 'shell-pane' ]):
-			gradio.Markdown(
-				value = '**' + translator.get('uis.shell_pane_steps') + '**',
-				elem_classes = [ 'shell-pane-title' ]
-			)
-			with panel_layout.section('processors', default_open = True):
-				processors.render()
-		with gradio.Column(scale = 6, elem_classes = [ 'shell-pane' ]):
-			gradio.Markdown(
-				value = '**' + translator.get('uis.shell_pane_options') + '**',
-				elem_classes = [ 'shell-pane-title' ]
-			)
-			with panel_layout.section('age_modifier', dockable = True, follows_processors = True):
-				age_modifier_options.render()
-			with panel_layout.section('background_remover', dockable = True, follows_processors = True):
-				background_remover_options.render()
-			with panel_layout.section('deep_swapper', dockable = True, follows_processors = True):
-				deep_swapper_options.render()
-			with panel_layout.section('expression_restorer', dockable = True, follows_processors = True):
-				expression_restorer_options.render()
-			with panel_layout.section('face_debugger', dockable = True, follows_processors = True):
-				face_debugger_options.render()
-			with panel_layout.section('face_editor', dockable = True, follows_processors = True):
-				face_editor_options.render()
-			with panel_layout.section('face_enhancer', dockable = True, follows_processors = True):
-				face_enhancer_options.render()
-			with panel_layout.section('face_swapper', dockable = True, follows_processors = True):
-				face_swapper_options.render()
-			with panel_layout.section('frame_colorizer', dockable = True, follows_processors = True):
-				frame_colorizer_options.render()
-			with panel_layout.section('frame_enhancer', dockable = True, follows_processors = True):
-				frame_enhancer_options.render()
-			with panel_layout.section('lip_syncer', dockable = True, follows_processors = True):
-				lip_syncer_options.render()
-			with panel_layout.section('voice_extractor', dockable = True, follows_processors = True):
-				voice_extractor.render()
 
 
 def render_models() -> None:
@@ -153,32 +135,30 @@ def render_advanced() -> None:
 				value = '**' + translator.get('uis.shell_pane_runtime') + '**',
 				elem_classes = [ 'shell-pane-title' ]
 			)
-			with panel_layout.section('workflow', dockable = True):
+			with panel_layout.section('workflow'):
 				workflow.render()
-			with panel_layout.section('execution', dockable = True):
+			with panel_layout.section('execution'):
 				execution.render()
-			with panel_layout.section('execution_thread_count', dockable = True):
+			with panel_layout.section('execution_thread_count'):
 				execution_thread_count.render()
-			with panel_layout.section('memory', dockable = True):
+			with panel_layout.section('memory'):
 				memory.render()
-			with panel_layout.section('temp_frame', dockable = True):
+			with panel_layout.section('temp_frame'):
 				temp_frame.render()
-			with panel_layout.section('output_options', dockable = True):
+			with panel_layout.section('output_options'):
 				output_options.render()
 		with gradio.Column(scale = 5, elem_classes = [ 'shell-pane' ]):
 			gradio.Markdown(
 				value = '**' + translator.get('uis.shell_pane_face') + '**',
 				elem_classes = [ 'shell-pane-title' ]
 			)
-			with panel_layout.section('trim_frame', dockable = True):
+			with panel_layout.section('trim_frame'):
 				trim_frame.render()
-			with panel_layout.section('face_tracker', dockable = True):
+			with panel_layout.section('face_tracker'):
 				face_tracker.render()
-			with panel_layout.section('face_masker', dockable = True):
-				face_masker.render()
-			with panel_layout.section('face_detector', dockable = True):
+			with panel_layout.section('face_detector'):
 				face_detector.render()
-			with panel_layout.section('face_landmarker', dockable = True):
+			with panel_layout.section('face_landmarker'):
 				face_landmarker.render()
 
 
@@ -191,6 +171,7 @@ def render_about() -> None:
 def listen() -> None:
 	about.listen()
 	shell_nav.listen()
+	workspace_tabs.listen()
 	tutorial.listen()
 	processors.listen()
 	age_modifier_options.listen()

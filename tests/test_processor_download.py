@@ -5,7 +5,7 @@ import gradio
 
 from facefusion import state_manager, translator
 from facefusion.download_status import bind_file_name, render_progress_markup, reset, set_queue
-from facefusion.uis.components import panel_layout, processors, shell_nav
+from facefusion.uis.components import panel_layout, processors, shell_nav, workspace_tabs
 from facefusion.uis import processor_selection
 import facefusion.processor_download as processor_download
 
@@ -21,7 +21,7 @@ class FakeProgress:
 		self.unit = 'B'
 
 
-def _config(ui_view : str) -> str:
+def _config(ui_view : str) -> tempfile.TemporaryDirectory:
 	directory = tempfile.TemporaryDirectory()
 	config_path = Path(directory.name) / 'facefusion.ini'
 	config_path.write_text('[uis]\nui_theme = dark\nui_view = ' + ui_view + '\n', encoding = 'utf-8')
@@ -32,44 +32,53 @@ def _config(ui_view : str) -> str:
 def test_hidden_empty_selection_keeps_stored_processors() -> None:
 	directory = _config('workspace')
 	try:
+		workspace_tabs.set_active_tab('media')
 		state_manager.init_item('processors', list(SELECTED))
 		assert processor_selection.coerce_ui_processors([]) == SELECTED
 		assert processor_selection.coerce_ui_processors(None) == SELECTED
 		assert processor_selection.coerce_ui_processors([ 'face_swapper', 'face_enhancer' ]) == [ 'face_swapper', 'face_enhancer' ]
+
+		shell_nav.write_ui_view('models')
+		workspace_tabs.set_active_tab('process')
+		assert processor_selection.coerce_ui_processors([]) == SELECTED
 	finally:
+		workspace_tabs.reset_tab()
 		directory.cleanup()
 
 
-def test_process_view_can_clear_selection() -> None:
-	directory = _config('process')
+def test_process_tab_on_workspace_can_clear_selection() -> None:
+	directory = _config('workspace')
 	try:
+		workspace_tabs.set_active_tab('process')
 		state_manager.init_item('processors', list(SELECTED))
 		assert processor_selection.coerce_ui_processors([]) == []
 	finally:
+		workspace_tabs.reset_tab()
 		directory.cleanup()
 
 
 def test_nav_does_not_update_hidden_columns() -> None:
 	directory = _config('workspace')
 	try:
-		updates = shell_nav.apply_view('process')
+		updates = shell_nav.apply_view('models')
 		assert len(updates) == len(shell_nav.UI_VIEWS)
 		assert all('visible' not in update for update in updates)
-		script = shell_nav.nav_script('process')
+		script = shell_nav.nav_script('models')
 		assert 'is-inactive' in script
 		assert 'shell-view-' in script
 		assert 'visible=False' not in script
-		assert shell_nav.read_ui_view() == 'process'
+		assert shell_nav.read_ui_view() == 'models'
 	finally:
 		directory.cleanup()
 
 
 def test_checkbox_change_keeps_every_selected_processor() -> None:
-	directory = _config('process')
+	directory = _config('workspace')
 	scheduled = []
 	original_schedule = processors.schedule_processor_downloads
 	original_modules = processors.get_processors_modules
 	try:
+		workspace_tabs.set_active_tab('process')
 		state_manager.init_item('processors', [ 'face_swapper' ])
 		processors.schedule_processor_downloads = lambda processors, delay = 0.4: scheduled.append(list(processors))
 		processors.get_processors_modules = lambda names: []
@@ -80,7 +89,7 @@ def test_checkbox_change_keeps_every_selected_processor() -> None:
 
 		scheduled.clear()
 		state_manager.init_item('processors', list(SELECTED))
-		shell_nav.write_ui_view('workspace')
+		workspace_tabs.set_active_tab('media')
 		restored = processors.update_processors([])
 		assert state_manager.STATE_SET['ui']['processors'] == SELECTED
 		assert scheduled == []
@@ -88,6 +97,7 @@ def test_checkbox_change_keeps_every_selected_processor() -> None:
 	finally:
 		processors.schedule_processor_downloads = original_schedule
 		processors.get_processors_modules = original_modules
+		workspace_tabs.reset_tab()
 		directory.cleanup()
 
 
@@ -151,6 +161,7 @@ def test_hidden_resync_keeps_step_panels() -> None:
 	translator.set_language('zh')
 	directory = _config('workspace')
 	try:
+		workspace_tabs.set_active_tab('media')
 		state_manager.init_item('processors', list(SELECTED))
 		state_manager.init_item('target_path', None)
 		panel_layout.PANEL_ACCORDIONS.clear()
@@ -169,6 +180,7 @@ def test_hidden_resync_keeps_step_panels() -> None:
 		assert [ update['visible'] for update in updates ] == [ True, True, True ]
 		assert state_manager.get_item('processors') == SELECTED
 	finally:
+		workspace_tabs.reset_tab()
 		directory.cleanup()
 
 
@@ -186,7 +198,7 @@ def test_download_button_label() -> None:
 
 if __name__ == '__main__':
 	test_hidden_empty_selection_keeps_stored_processors()
-	test_process_view_can_clear_selection()
+	test_process_tab_on_workspace_can_clear_selection()
 	test_nav_does_not_update_hidden_columns()
 	test_checkbox_change_keeps_every_selected_processor()
 	test_download_queue_covers_every_selected_processor()

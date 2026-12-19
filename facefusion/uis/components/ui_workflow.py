@@ -15,7 +15,8 @@ def render() -> None:
 
 	UI_WORKFLOW_DROPDOWN = gradio.Radio(
 		label = translator.get('uis.ui_workflow'),
-		info = translator.get('uis.ui_workflow_info'),
+		show_label = False,
+		container = False,
 		choices = labeled_choices(facefusion.choices.ui_workflows, 'uis.ui_workflow_labels'),
 		value = state_manager.get_item('ui_workflow'),
 		elem_classes = [ 'shell-workflow-radio' ],

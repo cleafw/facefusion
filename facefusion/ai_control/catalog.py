@@ -16,7 +16,7 @@ from facefusion.processors.modules.lip_syncer import choices as lip_syncer_choic
 from facefusion.uis.choices import preview_modes, preview_resolutions, webcam_modes, webcam_resolutions
 
 UI_THEMES = [ 'dark', 'light' ]
-UI_VIEWS = [ 'workspace', 'process', 'models', 'advanced', 'about' ]
+UI_VIEWS = [ 'workspace', 'models', 'advanced', 'about' ]
 
 
 ReadValue = Callable[[str], Any]

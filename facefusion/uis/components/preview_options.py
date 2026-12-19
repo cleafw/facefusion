@@ -7,12 +7,12 @@ from facefusion.filesystem import is_video
 from facefusion.uis import choices as uis_choices
 from facefusion.uis.core import get_ui_components, register_ui_component
 from facefusion.uis.types import ComponentOptions
-from facefusion.vision import count_video_frame_total
 from facefusion.uis.ui_helper import fixed_dropdown, labeled_choices
+from facefusion.vision import count_video_frame_total
 
-PREVIEW_FRAME_SLIDER: Optional[gradio.Slider] = None
-PREVIEW_MODE_DROPDOWN: Optional[gradio.Dropdown] = None
-PREVIEW_RESOLUTION_DROPDOWN: Optional[gradio.Dropdown] = None
+PREVIEW_FRAME_SLIDER : Optional[gradio.Slider] = None
+PREVIEW_MODE_DROPDOWN : Optional[gradio.Radio] = None
+PREVIEW_RESOLUTION_DROPDOWN : Optional[gradio.Dropdown] = None
 
 
 def render() -> None:
@@ -30,24 +30,28 @@ def render() -> None:
 	if is_video(state_manager.get_item('target_path')):
 		video_frame_total = count_video_frame_total(state_manager.get_item('target_path'))
 		preview_frame_slider_options['value'] = state_manager.get_item('reference_frame_number')
-		preview_frame_slider_options['maximum'] = video_frame_total - 1
-		preview_frame_slider_options['visible'] = True
+		preview_frame_slider_options['maximum'] = max(video_frame_total - 1, 1)
+		preview_frame_slider_options['visible'] = video_frame_total > 1
 	with gradio.Column(elem_classes = [ 'ff-preview-tools' ]):
-		PREVIEW_MODE_DROPDOWN = gradio.Radio(
-			label = translator.get('uis.preview_mode_dropdown'),
-			info = translator.get('uis.preview_mode_info'),
-			value = uis_choices.preview_modes[0],
-			choices = labeled_choices(uis_choices.preview_modes, 'uis.preview_mode_labels'),
-			visible = True,
-			elem_classes = [ 'ff-preview-modes' ]
-		)
-		PREVIEW_RESOLUTION_DROPDOWN = fixed_dropdown(
-			label = translator.get('uis.preview_resolution_dropdown'),
-			info = translator.get('uis.preview_resolution_info'),
-			value = uis_choices.preview_resolutions[-1],
-			choices = uis_choices.preview_resolutions,
-			visible = True
-		)
+		with gradio.Row(elem_classes = [ 'ff-preview-bar' ]):
+			PREVIEW_MODE_DROPDOWN = gradio.Radio(
+				label = translator.get('uis.preview_mode_dropdown'),
+				value = uis_choices.preview_modes[0],
+				choices = labeled_choices(uis_choices.preview_modes, 'uis.preview_mode_labels'),
+				visible = True,
+				scale = 3,
+				min_width = 260,
+				elem_classes = [ 'ff-preview-modes' ]
+			)
+			PREVIEW_RESOLUTION_DROPDOWN = fixed_dropdown(
+				label = translator.get('uis.preview_resolution_dropdown'),
+				value = uis_choices.preview_resolutions[-1],
+				choices = uis_choices.preview_resolutions,
+				visible = True,
+				scale = 1,
+				min_width = 148,
+				elem_classes = [ 'ff-preview-resolution' ]
+			)
 		PREVIEW_FRAME_SLIDER = gradio.Slider(**preview_frame_slider_options)
 	register_ui_component('preview_mode_dropdown', PREVIEW_MODE_DROPDOWN)
 	register_ui_component('preview_resolution_dropdown', PREVIEW_RESOLUTION_DROPDOWN)

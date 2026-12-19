@@ -114,7 +114,8 @@ def test_overrides_css_reads_utf8_on_windows() -> None:
 	assert 'z-index: 2147483647 !important;' in css
 	assert 'caret-color: transparent !important;' in css
 	assert 'white-space: nowrap !important;' in css
-	assert '.ff-slot:has(.shell-job-mode.is-inactive)' in css
+	assert '.ff-runbar-drawer:not(:has(.shell-job-mode:not(.is-inactive)))' in css
+	assert '.ff-ws-tab-panel.is-inactive' in css
 
 
 def test_about_renders_contact_without_membership_cta() -> None:
@@ -169,15 +170,18 @@ def test_shell_view_persists_without_dropping_theme() -> None:
 def test_launch_always_opens_workspace() -> None:
 	with tempfile.TemporaryDirectory() as temporary_directory:
 		config_path = Path(temporary_directory) / 'facefusion.ini'
-		config_path.write_text('[uis]\nui_theme = dark\nui_view = process\n', encoding = 'utf-8')
+		config_path.write_text('[uis]\nui_theme = dark\nui_view = models\n', encoding = 'utf-8')
 		state_manager.init_item('config_path', str(config_path))
 
-		assert shell_nav.read_ui_view() == 'process'
+		assert shell_nav.read_ui_view() == 'models'
 		assert shell_nav.prepare_launch_view() == 'workspace'
 		assert shell_nav.read_ui_view() == 'workspace'
 		saved = config_path.read_text(encoding = 'utf-8')
 		assert 'ui_view = workspace' in saved
 		assert 'ui_theme = dark' in saved
+
+		config_path.write_text('[uis]\nui_theme = dark\nui_view = process\n', encoding = 'utf-8')
+		assert shell_nav.read_ui_view() == 'workspace'
 
 
 def test_download_panel_and_workflow_render() -> None:

@@ -49,16 +49,20 @@ def render() -> None:
 				value = translator.get('uis.job_manager_hint'),
 				elem_classes = [ 'shell-job-hint' ]
 			)
-			JOB_MANAGER_JOB_ID_TEXTBOX = gradio.Textbox(
-				label = translator.get('uis.job_create_id'),
-				max_lines = 1,
-				interactive = True
-			)
-			JOB_MANAGER_CREATE_BUTTON = gradio.Button(
-				value = translator.get('uis.job_manager_action_labels.job-create'),
-				variant = 'primary',
-				size = 'sm'
-			)
+			with gradio.Row(elem_classes = [ 'shell-job-create-row' ]):
+				JOB_MANAGER_JOB_ID_TEXTBOX = gradio.Textbox(
+					label = translator.get('uis.job_create_id'),
+					max_lines = 1,
+					interactive = True,
+					scale = 3
+				)
+				JOB_MANAGER_CREATE_BUTTON = gradio.Button(
+					value = translator.get('uis.job_manager_action_labels.job-create'),
+					variant = 'primary',
+					size = 'sm',
+					scale = 1,
+					min_width = 100
+				)
 			JOB_MANAGER_EMPTY = gradio.Markdown(
 				value = translator.get('uis.job_list_empty_manager'),
 				elem_classes = [ 'shell-job-empty' ],
@@ -79,16 +83,16 @@ def render() -> None:
 					size = 'sm',
 					interactive = view['can_submit']
 				)
+				JOB_MANAGER_ADD_STEP_BUTTON = gradio.Button(
+					value = translator.get('uis.job_manager_action_labels.job-add-step'),
+					size = 'sm',
+					interactive = view['can_add']
+				)
 				JOB_MANAGER_DELETE_BUTTON = gradio.Button(
 					value = translator.get('uis.job_manager_action_labels.job-delete'),
 					size = 'sm',
 					interactive = view['can_delete']
 				)
-			JOB_MANAGER_ADD_STEP_BUTTON = gradio.Button(
-				value = translator.get('uis.job_manager_action_labels.job-add-step'),
-				size = 'sm',
-				interactive = view['can_add']
-			)
 			JOB_MANAGER_STEP_LIST = gradio.Radio(
 				label = translator.get('uis.job_step_list_label'),
 				choices = view['step_choices'],
@@ -108,11 +112,11 @@ def render() -> None:
 					size = 'sm',
 					interactive = view['can_edit_step']
 				)
-			JOB_MANAGER_REMOVE_STEP_BUTTON = gradio.Button(
-				value = translator.get('uis.job_manager_action_labels.job-remove-step'),
-				size = 'sm',
-				interactive = view['can_edit_step']
-			)
+				JOB_MANAGER_REMOVE_STEP_BUTTON = gradio.Button(
+					value = translator.get('uis.job_manager_action_labels.job-remove-step'),
+					size = 'sm',
+					interactive = view['can_edit_step']
+				)
 
 
 def listen() -> None:

@@ -390,7 +390,7 @@ LOCALES : Locales =\
 			'advanced_face_accordion': 'ADVANCED: DETECT AND MASK',
 			'tutorial_accordion': 'FIRST RUN',
 			'tutorial_dismiss_button': 'GOT IT',
-			'tutorial_markdown': '**Four steps for a first swap:**\n\n1. **Choose a target.** On Workbench, add the photo or video you want to change. You can also add a folder, then add another folder or more files. The list keeps growing.\n2. **Choose a source face.** Use a clear, front-facing face. If one target has several people, add one source face per person. For many targets, that same source set is used on each target. Upload one source image when you want a single face on all of them.\n3. **Keep the default swap.** Open Media and processors, leave the processor on Swap, and keep the default model.\n4. **Preview, then start.** Return to Workbench, check the preview, then press Start. One target runs now. Two or more run as one job.',
+			'tutorial_markdown': '**Four steps for a first swap:**\n\n1. **Choose a target.** In the left Source & Target tab, add the photo or video you want to change. You can also add a folder, then add another folder or more files. The list keeps growing.\n2. **Choose a source face.** Use a clear, front-facing face. If one target has several people, add one source face per person. For many targets, that same source set is used on each target. Upload one source image when you want a single face on all of them.\n3. **Pick processors beside the preview.** Switch to the left Processors tab, keep Swap enabled, and adjust models or Face & Mask options while watching the live preview on the right.\n4. **Preview, then start.** Check the preview on the right and press Start in the top bar. One target runs now. Two or more run as one job.',
 			'glossary_accordion': 'GLOSSARY',
 			'glossary_markdown': '- **Source face:** the face you want to put in.\n- **Target:** the photo or video being changed.\n- **Reference face:** the specific face in the target that you choose to process.\n- **Detector:** the model that finds where faces are.\n- **Mask:** controls the swap edge around hair, occlusion, and face regions.\n- **Model:** the swap or enhance network. Speed, quality, and VRAM differ.',
 			'face_detector_model_info': 'Finds faces in the frame. Change it only when a face is missed.',
@@ -497,21 +497,26 @@ LOCALES : Locales =\
 			'shell_nav_labels':
 			{
 				'workspace': 'Workbench',
-				'process': 'Media and processors',
 				'models': 'Models and downloads',
 				'advanced': 'Advanced',
 				'about': 'About'
 			},
-			'shell_workspace_hint': 'Put the source face and the target here, then use the run panel on the right. Instant runner starts immediately. Job runner and job manager use the numbered list. Choose steps on Media and processors. Preview comparison stays under the picture. Pinned panels can be dragged to reorder them.',
-			'shell_process_hint': 'Choose the steps, then adjust the model for the steps that are turned on. The processor list lives only on this screen. A first swap only needs Swap. Selecting steps queues every selected step. The top bar shows the position, file name, and percent.',
+			'workspace_tab_labels':
+			{
+				'media': 'Source & Target',
+				'process': 'Processors',
+				'face': 'Face & Mask'
+			},
+			'shell_workspace_hint': 'Switch between Source & Target, Processors, and Face & Mask tabs on the left while watching the live preview on the right. Use the top bar above the preview to start immediately or manage queued jobs.',
+			'shell_process_hint': 'Choose the steps, then adjust the model for the steps that are turned on. A first swap only needs Swap.',
 			'shell_models_hint': 'Model files stay in .assets/models. This screen shows that folder, downloads, and local files.',
-			'shell_advanced_hint': 'Detection, masks, memory, and the execution backend. A normal swap can leave these alone. Each block folds. Pin one under the preview, then drag the list to reorder it.',
+			'shell_advanced_hint': 'Detection, tracking, video trimming, memory, and the execution backend. A normal swap can leave these alone.',
 			'shell_pane_media': 'Source and target',
 			'shell_pane_preview': 'Preview',
 			'shell_pane_steps': 'Steps',
 			'shell_pane_options': 'Options for the selected steps',
 			'shell_pane_runtime': 'Execution and resources',
-			'shell_pane_face': 'Detect and mask',
+			'shell_pane_face': 'Detect and track',
 			'shell_pane_jobs': 'Run',
 			'shell_terminal_accordion': 'Log',
 			'dock_title': 'Preview panels',
@@ -568,7 +573,7 @@ LOCALES : Locales =\
 			},
 			'quit_button': 'Quit',
 			'quit_confirm': 'Quit FaceFusion? The app will close and the port will be released. Choose Cancel to keep it open.',
-			'about_markdown': '**{name} {version}**\n\nThis screen shows the local fork. The name and version in the header are the product identity.\n\n- **Workbench** — source, target, preview, and Start.\n- **Media and processors** — which steps to run, and the model for those steps.\n- **Models and downloads** — the fixed `.assets/models` folder, batch download, and local files.\n- **Advanced** — detection, masks, memory, and the execution backend.\n- Sections fold. Preview comparison stays under the picture. Pinned panels can be dragged to reorder them. A missing model shows file name, percent, and speed in the top bar.\n\nTheme, language, the open menu, folded sections, and pinned panels are saved in `facefusion.ini`.\n\nLicense: OpenRAIL-AS. Upstream author: Henry Ruhs.\n\nUse Contact me in the header to reach the maintainer on Bilibili. Quit in the header asks for confirmation and then closes the app; closing the black command window, or pressing Ctrl+C there, also stops it.',
+			'about_markdown': '**{name} {version}**\n\nThis screen shows the local fork. The name and version in the header are the product identity.\n\n- **Workbench** — left tabbed inspector (Source & Target, Processors, Face & Mask) paired with the live preview stage and top Run bar on the right.\n- **Models and downloads** — the fixed `.assets/models` folder, batch download, and local files.\n- **Advanced** — detection, tracking, trimming, memory, and the execution backend.\n- Sections fold smoothly. Preview comparison and resolution stay directly under the preview. A missing model shows file name, percent, and speed in the top bar.\n\nTheme, language, and folded sections are saved in `facefusion.ini`.\n\nLicense: OpenRAIL-AS. Upstream author: Henry Ruhs.\n\nUse Contact me in the header to reach the maintainer on Bilibili. Quit in the header asks for confirmation and then closes the app; closing the black command window, or pressing Ctrl+C there, also stops it.',
 			'processor_labels':
 			{
 				'age_modifier': 'Age — make the face younger or older',
@@ -973,7 +978,7 @@ LOCALES : Locales =\
 			'advanced_face_accordion': '进阶：检测与蒙版',
 			'tutorial_accordion': '第一次使用',
 			'tutorial_dismiss_button': '知道了',
-			'tutorial_markdown': '**第一次换脸，按这四步：**\n\n1. **选目标**。在工作台添加要被换脸的照片或视频。也可以填写文件夹，再追加别的文件夹或文件，列表会累加。\n2. **选源脸**。用一张清晰、正面的脸。一个目标里有多个人时，可以为每个人准备一张源脸。多个目标时，这一组源会用到每一个目标上。只想换一张脸时，只放一张源图。\n3. **保持默认换脸**。打开「素材与处理」，处理器保持「换脸」，模型先用默认。\n4. **预览后开始**。回到「工作台」看预览，满意后点「开始」。只有一个目标时马上处理，两个及以上排成一个任务。',
+			'tutorial_markdown': '**第一次换脸，按这四步：**\n\n1. **选目标**。在左侧「源与目标」标签里添加要被换脸的照片或视频。也可以填写文件夹，再追加别的文件夹或文件，列表会累加。\n2. **选源脸**。用一张清晰、正面的脸。一个目标里有多个人时，可以为每个人准备一张源脸。多个目标时，这一组源会用到每一个目标上。只想换一张脸时，只放一张源图。\n3. **边看预览边调处理**。切到左侧「素材与处理」标签选处理器与模型，或切到「选脸与蒙版」调选脸和边缘，右侧预览会实时更新。\n4. **预览后开始**。看右侧预览满意后，点预览区顶部的「开始」。只有一个目标时马上处理，两个及以上排成一个任务。',
 			'glossary_accordion': '名词',
 			'glossary_markdown': '- **源脸**：你想换上去的那张脸。\n- **目标**：被替换的照片或视频。\n- **参考脸**：在目标里指定要处理的那一张脸。\n- **检测器**：找出画面里人脸位置的模型。\n- **遮罩**：控制换脸边缘，包括头发、遮挡和脸部范围。\n- **模型**：实际执行换脸或增强的算法，速度、画质和显存不一样。',
 			'face_detector_model_info': '找出画面里的脸。检测不到脸时再换模型。',
@@ -1080,21 +1085,26 @@ LOCALES : Locales =\
 			'shell_nav_labels':
 			{
 				'workspace': '工作台',
-				'process': '素材与处理',
 				'models': '模型与下载',
 				'advanced': '高级设置',
 				'about': '关于'
 			},
-			'shell_workspace_hint': '在这里放源脸和目标，看预览。右侧是运行面板：即时运行直接开始，任务运行和任务管理用编号列表操作。步骤勾选只在「素材与处理」。预览对照一直在图下面。放到预览下面的面板可以拖动排序，不会把处理器列表搬过来。',
-			'shell_process_hint': '这一屏专门选步骤、改当前步骤的模型，并下载已选步骤缺的模型。第一次只保留「换脸」即可。勾选会按队列下载全部已选步骤缺的模型，也可以点「下载已选步骤模型」。页顶显示第几个、文件名和百分比。',
+			'workspace_tab_labels':
+			{
+				'media': '源与目标',
+				'process': '素材与处理',
+				'face': '选脸与蒙版'
+			},
+			'shell_workspace_hint': '左侧切换「源与目标」「素材与处理」「选脸与蒙版」三个标签，右侧始终保持实时预览。预览顶部可直接点「开始」或切换任务运行与任务管理。',
+			'shell_process_hint': '选择要执行的步骤并调整当前步骤的模型。第一次只保留「换脸」即可。',
 			'shell_models_hint': '模型固定在 .assets/models。这一屏用来看目录、下载和本地文件。',
-			'shell_advanced_hint': '检测、蒙版、显存和执行后端。日常换脸可以不改。每组都可以折叠。需要时可以放到工作台预览图下面，再拖动排序。',
+			'shell_advanced_hint': '检测、跟踪、视频裁剪、显存和执行后端。日常换脸可以不改。',
 			'shell_pane_media': '源与目标',
 			'shell_pane_preview': '预览',
 			'shell_pane_steps': '步骤',
 			'shell_pane_options': '当前步骤的选项',
 			'shell_pane_runtime': '运行与资源',
-			'shell_pane_face': '检测与蒙版',
+			'shell_pane_face': '检测与跟踪',
 			'shell_pane_jobs': '运行',
 			'shell_terminal_accordion': '日志',
 			'dock_title': '预览面板',
@@ -1151,7 +1161,7 @@ LOCALES : Locales =\
 			},
 			'quit_button': '退出',
 			'quit_confirm': '确定退出 FaceFusion？程序会关闭，端口也会释放。点取消则继续使用。',
-			'about_markdown': '**{name} {version}**\n\n页眉上的名称和版本就是这个本地分支的标识，当前定为 V1.0。\n\n- **工作台**：放源脸、目标，看预览，然后开始。\n- **素材与处理**：选择换脸、增强等步骤，并调整当前步骤的模型。\n- **模型与下载**：模型目录固定在 `.assets/models`，可查看、打开和批量下载。\n- **高级设置**：检测、蒙版、显存和执行后端。日常使用可以不改。\n- 各区块可以折叠。预览对照一直在图下面。放到预览下面的面板可以拖动排序。缺模型时，页顶进度条会显示文件名、百分比和速度。\n\n主题、语言、当前菜单、折叠状态和固定面板会写入 `facefusion.ini`。\n\n许可证 OpenRAIL-AS。上游作者 Henry Ruhs。\n\n需要联系维护者时，点页眉的「联系我」（Bilibili）。页眉的「退出」会先确认再关闭程序；关掉黑色命令行窗口，或在那个窗口按 Ctrl+C，也可以退出。',
+			'about_markdown': '**{name} {version}**\n\n页眉上的名称和版本就是这个本地分支的标识，当前定为 V1.0。\n\n- **工作台**：左侧多标签设置面板（源与目标 / 素材与处理 / 选脸与蒙版），右侧常驻实时预览区与顶部运行栏。\n- **模型与下载**：模型目录固定在 `.assets/models`，可查看、打开和批量下载。\n- **高级设置**：检测、跟踪、视频裁剪、显存和执行后端。日常使用可以不改。\n- 各区块可以平滑折叠。预览对照与分辨率常驻预览图下方。缺模型时，页顶进度条会显示文件名、百分比和速度。\n\n主题、语言和折叠状态会写入 `facefusion.ini`。\n\n许可证 OpenRAIL-AS。上游作者 Henry Ruhs。\n\n需要联系维护者时，点页眉的「联系我」（Bilibili）。页眉的「退出」会先确认再关闭程序；关掉黑色命令行窗口，或在那个窗口按 Ctrl+C，也可以退出。',
 			'processor_labels':
 			{
 				'age_modifier': '年龄 — 把脸变年轻或变老',
