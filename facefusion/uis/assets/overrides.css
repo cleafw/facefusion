@@ -1911,9 +1911,53 @@
 
 :root:root:root:root .ff-target-browser.is-list .ff-target-gallery,
 :root:root:root:root .ff-target-browser.is-thumbs #ff-target-preview,
-:root:root:root:root .ff-target-step
+:root:root:root:root .ff-target-browser.is-thumbs #ff-target-list,
+:root:root:root:root .ff-target-step,
+:root:root:root:root .ff-hidden-state
 {
 	display: none !important;
+}
+
+:root:root:root:root .ff-target-bulk-bar
+{
+	gap: 0.35rem !important;
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+}
+
+:root:root:root:root .ff-target-browser:not(:has(#ff-target-gallery .thumbnail-item)):not(:has(#ff-target-list input[type="checkbox"])) .ff-target-bulk-bar
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-target-gallery .thumbnail-item.is-multi-selected,
+:root:root:root:root .ff-target-gallery .thumbnail-lg.is-multi-selected
+{
+	position: relative !important;
+	outline: 2.5px solid #ef4444 !important;
+	outline-offset: -2px;
+	box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+}
+
+:root:root:root:root .ff-target-gallery .thumbnail-item.is-multi-selected::after,
+:root:root:root:root .ff-target-gallery .thumbnail-lg.is-multi-selected::after
+{
+	content: "✓";
+	position: absolute;
+	top: 5px;
+	right: 5px;
+	z-index: 4;
+	width: 20px;
+	height: 20px;
+	border-radius: 999px;
+	background: #ef4444;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+	pointer-events: none;
 }
 
 :root:root:root:root .ff-target-gallery
@@ -2414,4 +2458,35 @@
 :root:root:root:root .ff-naming-actions button
 {
 	min-height: 2.25rem !important;
+}
+
+:root:root:root:root .ff-resume-box
+{
+	display: none !important;
+	padding: 0.7rem 0.8rem !important;
+	border: 1px solid var(--ff-accent) !important;
+	border-radius: 10px !important;
+	background: var(--ff-accent-soft) !important;
+	gap: 0.5rem !important;
+}
+
+:root:root:root:root .ff-resume-box.is-visible
+{
+	display: flex !important;
+}
+
+:root:root:root:root .ff-resume-info
+{
+	background: transparent !important;
+	border: none !important;
+	padding: 0 !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .ff-resume-info p
+{
+	margin: 0 !important;
+	font-size: 0.84rem !important;
+	color: var(--ff-text) !important;
+	line-height: 1.45 !important;
 }

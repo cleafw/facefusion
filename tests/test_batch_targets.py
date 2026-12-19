@@ -240,7 +240,7 @@ def test_one_target_stays_a_single_step(tmp_path : Path, monkeypatch : pytest.Mo
 	state_manager.init_item('target_paths', None)
 	captured = {}
 
-	def fake_run(job_id : str, process_step : object) -> bool:
+	def fake_run(job_id : str, process_step : object, **_kwargs : object) -> bool:
 		captured['steps'] = job_manager.get_steps(job_id)
 		captured['process_step'] = process_step
 		return True
@@ -275,7 +275,7 @@ def test_start_with_two_targets_queues_batch(tmp_path : Path, monkeypatch : pyte
 	state_manager.init_item('target_path', first)
 	captured = {}
 
-	def fake_run(job_id : str, process_step : object) -> bool:
+	def fake_run(job_id : str, process_step : object, **_kwargs : object) -> bool:
 		captured['job_id'] = job_id
 		captured['steps'] = job_manager.get_steps(job_id)
 		captured['process_step'] = process_step
@@ -373,5 +373,73 @@ def test_instant_runner_start_opens_naming_modal(tmp_path : Path) -> None:
 	assert 'is-open' not in instant_runner.INSTANT_RUNNER_NAMING_MODAL.elem_classes
 	assert instant_runner.INSTANT_RUNNER_KEEP_NAME_BUTTON.value == '维持原文件名'
 	assert instant_runner.INSTANT_RUNNER_TAG_NAME_BUTTON.value == '加上输出标识'
-	assert 'is-open' in instant_runner.open_naming_modal()['elem_classes']
+	modal_update, resume_box_update, _, _ = instant_runner.open_naming_modal()
+	assert 'is-open' in modal_update['elem_classes']
+	assert 'is-visible' not in resume_box_update['elem_classes']
 	assert 'is-open' not in instant_runner.close_naming_modal()['elem_classes']
+
+
+def test_stop_keeps_completed_outputs_and_allows_resume(tmp_path : Path) -> None:
+	from facefusion import process_manager
+	from facefusion.uis.batch_targets import find_resumable_batch_job
+
+	translator.set_language('zh')
+	first = _touch(tmp_path / 'in' / 'a.jpg')
+	second = _touch(tmp_path / 'in' / 'b.jpg')
+	third = _touch(tmp_path / 'in' / 'c.jpg')
+	output = tmp_path / 'out'
+	output.mkdir()
+	state_manager.init_item('jobs_path', str(tmp_path / 'jobs'))
+	steps = build_batch_steps({ 'source_paths': [ 'face.jpg' ] }, [ first, second, third ], str(output))
+	job_id = queue_batch_job(steps)
+	assert job_id
+
+	executed = []
+
+	def stop_on_second(step_job_id : str, step_index : int, step_args : dict) -> bool:
+		executed.append(step_index)
+		if step_index == 1:
+			process_manager.stop()
+			return False
+		Path(step_args['output_path']).write_bytes(b'done-' + str(step_index).encode())
+		return True
+
+	process_manager.start()
+	assert job_runner.run_job(job_id, stop_on_second, continue_on_error = True) is False
+	# Step 0 output MUST still exist at its final filename!
+	assert (output / 'a.jpg').read_bytes() == b'done-0'
+	assert not (output / 'b.jpg').exists()
+
+	resumable = find_resumable_batch_job()
+	assert resumable is not None
+	assert resumable['job_id'] == job_id
+	assert resumable['completed'] == 1
+	assert resumable['remaining'] == 2
+
+	process_manager.start()
+	resumed_executed = []
+
+	def finish_rest(step_job_id : str, step_index : int, step_args : dict) -> bool:
+		resumed_executed.append(step_index)
+		Path(step_args['output_path']).write_bytes(b'done-' + str(step_index).encode())
+		return True
+
+	assert job_runner.resume_job(job_id, finish_rest, continue_on_error = True) is True
+	assert resumed_executed == [ 1, 2 ]
+	assert (output / 'a.jpg').read_bytes() == b'done-0'
+	assert (output / 'b.jpg').read_bytes() == b'done-1'
+	assert (output / 'c.jpg').read_bytes() == b'done-2'
+	assert find_resumable_batch_job() is None
+
+
+def test_target_bulk_delete_by_indices(tmp_path : Path) -> None:
+	from facefusion.uis.components import target
+
+	translator.set_language('zh')
+	paths = [ _touch(tmp_path / f'img-{i}.jpg') for i in range(5) ]
+	state_manager.init_item('target_paths', paths)
+	state_manager.init_item('target_path', paths[0])
+
+	removed = target.remove_by_selection('1,2,3', [])
+	assert [ os.path.basename(p) for p in _choice_values(removed[1]) ] == [ 'img-0.jpg', 'img-4.jpg' ]
+	assert removed[-1] == ''

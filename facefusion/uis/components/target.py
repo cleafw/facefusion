@@ -28,6 +28,10 @@ TARGET_CLEAR_BUTTON : Optional[gradio.Button] = None
 TARGET_IMAGE : Optional[gradio.Image] = None
 TARGET_VIDEO : Optional[gradio.Video] = None
 TARGET_REMOVE_CURRENT_BUTTON : Optional[gradio.Button] = None
+TARGET_SELECT_ALL_BUTTON : Optional[gradio.Button] = None
+TARGET_SELECT_CLEAR_BUTTON : Optional[gradio.Button] = None
+TARGET_BULK_DELETE_BUTTON : Optional[gradio.Button] = None
+TARGET_SELECTED_INDICES : Optional[gradio.Textbox] = None
 
 TARGET_VIEWS = [ 'list', 'thumbs' ]
 CURRENT_VIEW = 'list'
@@ -54,6 +58,10 @@ def render() -> None:
 	global TARGET_IMAGE
 	global TARGET_VIDEO
 	global TARGET_REMOVE_CURRENT_BUTTON
+	global TARGET_SELECT_ALL_BUTTON
+	global TARGET_SELECT_CLEAR_BUTTON
+	global TARGET_BULK_DELETE_BUTTON
+	global TARGET_SELECTED_INDICES
 
 	paths = ensure_session_targets()
 	preview = preview_target(paths, state_manager.get_item('target_path'))
@@ -81,6 +89,35 @@ def render() -> None:
 	)
 	with gradio.Column(elem_id = 'ff-target-browser', elem_classes = browser_classes(view)) as browser:
 		TARGET_BROWSER = browser
+		with gradio.Row(elem_classes = [ 'ff-target-bulk-bar' ]):
+			TARGET_SELECT_ALL_BUTTON = gradio.Button(
+				value = translator.get('uis.target_select_all') or '全选',
+				size = 'sm',
+				scale = 0,
+				min_width = 56,
+				elem_id = 'ff-target-select-all'
+			)
+			TARGET_SELECT_CLEAR_BUTTON = gradio.Button(
+				value = translator.get('uis.target_select_clear') or '取消选择',
+				size = 'sm',
+				scale = 0,
+				min_width = 68,
+				elem_id = 'ff-target-select-clear'
+			)
+			TARGET_BULK_DELETE_BUTTON = gradio.Button(
+				value = translator.get('uis.target_delete_selected') or '删除选中',
+				variant = 'stop',
+				size = 'sm',
+				scale = 1,
+				min_width = 84,
+				elem_id = 'ff-target-bulk-delete'
+			)
+		TARGET_SELECTED_INDICES = gradio.Textbox(
+			value = '',
+			show_label = False,
+			elem_id = 'ff-target-selected-indices',
+			elem_classes = [ 'ff-hidden-state' ]
+		)
 		TARGET_PREVIEW = gradio.Dropdown(
 			label = translator.get('uis.target_preview'),
 			info = translator.get('uis.target_preview_info'),
@@ -90,6 +127,13 @@ def render() -> None:
 			filterable = False,
 			allow_custom_value = False,
 			elem_id = 'ff-target-preview'
+		)
+		TARGET_LIST = gradio.CheckboxGroup(
+			label = translator.get('uis.target_list'),
+			choices = choices,
+			value = [],
+			elem_id = 'ff-target-list',
+			elem_classes = [ 'target-list' ]
 		)
 		TARGET_GALLERY = gradio.Gallery(**gallery_options(paths, preview, visible = len(paths) > 0))
 		with gradio.Row(elem_classes = [ 'ff-target-step' ]):
@@ -144,12 +188,6 @@ def render() -> None:
 			label = translator.get('uis.target_recursive'),
 			value = False
 		)
-		TARGET_LIST = gradio.CheckboxGroup(
-			label = translator.get('uis.target_list'),
-			choices = choices,
-			value = [],
-			elem_classes = [ 'target-list' ]
-		)
 		with gradio.Row(elem_classes = [ 'target-actions' ]):
 			TARGET_REMOVE_BUTTON = gradio.Button(
 				value = translator.get('uis.target_remove'),
@@ -170,6 +208,7 @@ def listen() -> None:
 	TARGET_FILE.change(add_files, inputs = TARGET_FILE, outputs = list_outputs + [ TARGET_FILE ], show_progress = 'hidden')
 	TARGET_FOLDER_BUTTON.click(add_folder, inputs = [ TARGET_FOLDER, TARGET_RECURSIVE ], outputs = list_outputs, show_progress = 'hidden')
 	TARGET_REMOVE_BUTTON.click(remove_selected, inputs = TARGET_LIST, outputs = list_outputs, show_progress = 'hidden')
+	TARGET_BULK_DELETE_BUTTON.click(remove_by_selection, inputs = [ TARGET_SELECTED_INDICES, TARGET_LIST ], outputs = list_outputs + [ TARGET_SELECTED_INDICES ], show_progress = 'hidden')
 	TARGET_REMOVE_CURRENT_BUTTON.click(remove_current, outputs = list_outputs, show_progress = 'hidden')
 	TARGET_CLEAR_BUTTON.click(clear_targets, outputs = list_outputs, show_progress = 'hidden')
 	TARGET_PREVIEW.change(select_preview, inputs = TARGET_PREVIEW, outputs = browse_outputs, show_progress = 'hidden')
@@ -213,6 +252,33 @@ def add_folder(folder_path : str, recursive : bool) -> Tuple:
 		note = note + ' ' + translator.get('uis.target_list_limit').format(limit = TARGET_LIST_LIMIT)
 
 	return store_paths(merged, note)
+
+
+def parse_selected_indices(indices_text : Optional[str]) -> List[int]:
+	parsed : List[int] = []
+
+	for token in (indices_text or '').split(','):
+		clean = token.strip()
+		if clean.isdigit():
+			value = int(clean)
+			if value not in parsed:
+				parsed.append(value)
+
+	return parsed
+
+
+def remove_by_selection(indices_text : Optional[str], selected : Optional[Sequence[str]]) -> Tuple:
+	current = session_targets()
+	to_remove : List[str] = list(selected or [])
+
+	for index in parse_selected_indices(indices_text):
+		if 0 <= index < len(current):
+			to_remove.append(current[index])
+
+	if not to_remove:
+		return list_view(current, state_manager.get_item('target_path'), translator.get('uis.target_remove_none')) + ('',)
+
+	return store_paths(remove_targets(current, to_remove)) + ('',)
 
 
 def remove_selected(selected : Optional[Sequence[str]]) -> Tuple:
@@ -466,6 +532,146 @@ def browse_boot_script() -> str:
 		event.preventDefault();
 		const back = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
 		step(back ? -1 : 1);
+	}, true);
+
+	const selectedThumbs = new Set();
+	let thumbAnchor = -1;
+	let listAnchor = -1;
+
+	const thumbItems = () => Array.from(document.querySelectorAll('.ff-target-gallery .thumbnail-item, .ff-target-gallery .thumbnail-lg'));
+	const listInputs = () => Array.from(document.querySelectorAll('#ff-target-list input[type="checkbox"]'));
+
+	const writeSelectedIndices = () => {
+		const root = document.getElementById('ff-target-selected-indices');
+		const field = root ? root.querySelector('textarea, input') : null;
+		const sorted = Array.from(selectedThumbs).sort((a, b) => a - b);
+		const value = sorted.join(',');
+		if (field && field.value !== value) {
+			const proto = field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+			const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+			if (setter) setter.call(field, value);
+			else field.value = value;
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		const items = thumbItems();
+		items.forEach((item, idx) => {
+			item.classList.toggle('is-multi-selected', selectedThumbs.has(idx));
+		});
+		const browser = document.getElementById('ff-target-browser');
+		const isThumbs = !!(browser && browser.classList.contains('is-thumbs'));
+		const listCount = listInputs().filter((el) => el.checked).length;
+		const count = isThumbs ? selectedThumbs.size : listCount;
+		const delBtn = document.getElementById('ff-target-bulk-delete');
+		if (delBtn) {
+			if (!delBtn.dataset.baseLabel) delBtn.dataset.baseLabel = (delBtn.textContent || '').replace(/\\s*\\(\\d+\\)$/, '').trim();
+			const base = delBtn.dataset.baseLabel;
+			const nextText = count > 0 ? base + ' (' + count + ')' : base;
+			if (delBtn.textContent !== nextText) delBtn.textContent = nextText;
+		}
+	};
+
+	document.addEventListener('click', (event) => {
+		const target = event.target;
+		if (!target || !target.closest) return;
+
+		if (target.closest('#ff-target-select-all')) {
+			event.preventDefault();
+			const browser = document.getElementById('ff-target-browser');
+			if (browser && browser.classList.contains('is-thumbs')) {
+				const items = thumbItems();
+				selectedThumbs.clear();
+				items.forEach((_, idx) => selectedThumbs.add(idx));
+				if (items.length) thumbAnchor = items.length - 1;
+			} else {
+				listInputs().forEach((input) => {
+					if (!input.checked) input.click();
+				});
+			}
+			writeSelectedIndices();
+			return;
+		}
+
+		if (target.closest('#ff-target-select-clear')) {
+			event.preventDefault();
+			selectedThumbs.clear();
+			thumbAnchor = -1;
+			listAnchor = -1;
+			listInputs().forEach((input) => {
+				if (input.checked) input.click();
+			});
+			writeSelectedIndices();
+			return;
+		}
+
+		if (target.closest('#ff-target-bulk-delete')) {
+			setTimeout(() => {
+				selectedThumbs.clear();
+				thumbAnchor = -1;
+				listAnchor = -1;
+				writeSelectedIndices();
+			}, 120);
+			return;
+		}
+
+		const thumb = target.closest('.ff-target-gallery .thumbnail-item, .ff-target-gallery .thumbnail-lg');
+		if (thumb) {
+			const items = thumbItems();
+			const idx = items.indexOf(thumb);
+			if (idx < 0) return;
+			if (event.shiftKey) {
+				event.preventDefault();
+				event.stopPropagation();
+				const start = thumbAnchor >= 0 ? thumbAnchor : idx;
+				const low = Math.min(start, idx);
+				const high = Math.max(start, idx);
+				for (let i = low; i <= high; i++) selectedThumbs.add(i);
+				thumbAnchor = idx;
+				writeSelectedIndices();
+				return;
+			}
+			if (event.ctrlKey || event.metaKey) {
+				event.preventDefault();
+				event.stopPropagation();
+				if (selectedThumbs.has(idx)) selectedThumbs.delete(idx);
+				else selectedThumbs.add(idx);
+				thumbAnchor = idx;
+				writeSelectedIndices();
+				return;
+			}
+			selectedThumbs.clear();
+			thumbAnchor = idx;
+			writeSelectedIndices();
+			return;
+		}
+
+		const listLabel = target.closest('#ff-target-list label');
+		if (listLabel) {
+			const inputs = listInputs();
+			const input = listLabel.querySelector('input[type="checkbox"]');
+			const idx = inputs.indexOf(input);
+			if (idx < 0) return;
+			if (event.shiftKey && listAnchor >= 0 && listAnchor !== idx) {
+				event.preventDefault();
+				event.stopPropagation();
+				const wantChecked = !input.checked;
+				const low = Math.min(listAnchor, idx);
+				const high = Math.max(listAnchor, idx);
+				for (let i = low; i <= high; i++) {
+					if (inputs[i] && inputs[i].checked !== wantChecked) inputs[i].click();
+				}
+				listAnchor = idx;
+				setTimeout(writeSelectedIndices, 30);
+				return;
+			}
+			listAnchor = idx;
+			setTimeout(writeSelectedIndices, 30);
+		}
+	}, true);
+
+	document.addEventListener('change', (event) => {
+		if (event.target && event.target.closest && (event.target.closest('#ff-target-list') || event.target.closest('#ff-target-view'))) {
+			setTimeout(writeSelectedIndices, 30);
+		}
 	}, true);
 }
 """

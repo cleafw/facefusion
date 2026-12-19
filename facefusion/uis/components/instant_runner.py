@@ -12,7 +12,7 @@ from facefusion.filesystem import get_file_format, is_directory, is_image, is_vi
 from facefusion.jobs import job_helper, job_manager, job_runner, job_store
 from facefusion.temp_helper import clear_temp_directory
 from facefusion.types import Args, UiWorkflow
-from facefusion.uis.batch_targets import DEFAULT_OUTPUT_TAG, active_targets, build_batch_steps, preview_target, queue_batch_job, remember_targets, resolve_single_output_path
+from facefusion.uis.batch_targets import DEFAULT_OUTPUT_TAG, active_targets, build_batch_steps, find_resumable_batch_job, preview_target, queue_batch_job, remember_targets, resolve_single_output_path
 from facefusion.uis.components.ui_workflow import mode_classes
 from facefusion.uis.core import get_ui_component
 
@@ -21,6 +21,9 @@ INSTANT_RUNNER_START_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_STOP_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_CLEAR_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_NAMING_MODAL : Optional[gradio.Column] = None
+INSTANT_RUNNER_RESUME_BOX : Optional[gradio.Column] = None
+INSTANT_RUNNER_RESUME_INFO : Optional[gradio.Markdown] = None
+INSTANT_RUNNER_RESUME_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_TAG_TEXTBOX : Optional[gradio.Textbox] = None
 INSTANT_RUNNER_KEEP_NAME_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_TAG_NAME_BUTTON : Optional[gradio.Button] = None
@@ -31,12 +34,19 @@ def naming_modal_classes(opened : bool) -> List[str]:
 	return [ 'ff-naming-modal', 'is-open' ] if opened else [ 'ff-naming-modal' ]
 
 
+def resume_box_classes(has_resumable : bool) -> List[str]:
+	return [ 'ff-resume-box', 'is-visible' ] if has_resumable else [ 'ff-resume-box' ]
+
+
 def render() -> None:
 	global INSTANT_RUNNER_WRAPPER
 	global INSTANT_RUNNER_START_BUTTON
 	global INSTANT_RUNNER_STOP_BUTTON
 	global INSTANT_RUNNER_CLEAR_BUTTON
 	global INSTANT_RUNNER_NAMING_MODAL
+	global INSTANT_RUNNER_RESUME_BOX
+	global INSTANT_RUNNER_RESUME_INFO
+	global INSTANT_RUNNER_RESUME_BUTTON
 	global INSTANT_RUNNER_TAG_TEXTBOX
 	global INSTANT_RUNNER_KEEP_NAME_BUTTON
 	global INSTANT_RUNNER_TAG_NAME_BUTTON
@@ -77,6 +87,17 @@ def render() -> None:
 					value = '### ' + (translator.get('uis.output_naming_title') or '选择输出文件名'),
 					elem_classes = [ 'ff-naming-title' ]
 				)
+				with gradio.Column(visible = True, elem_id = 'ff-resume-box', elem_classes = resume_box_classes(False)) as INSTANT_RUNNER_RESUME_BOX:
+					INSTANT_RUNNER_RESUME_INFO = gradio.Markdown(
+						value = '',
+						elem_classes = [ 'ff-resume-info' ]
+					)
+					INSTANT_RUNNER_RESUME_BUTTON = gradio.Button(
+						value = translator.get('uis.output_resume_button') or '继续上次任务',
+						variant = 'primary',
+						size = 'sm',
+						elem_id = 'ff-naming-resume'
+					)
 				gradio.Markdown(
 					value = translator.get('uis.output_naming_hint') or '',
 					elem_classes = [ 'ff-naming-hint' ]
@@ -118,12 +139,16 @@ def listen() -> None:
 	output_video = get_ui_component('output_video')
 	ui_workflow_dropdown = get_ui_component('ui_workflow_dropdown')
 
-	if INSTANT_RUNNER_NAMING_MODAL is not None:
-		INSTANT_RUNNER_START_BUTTON.click(open_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
+	if INSTANT_RUNNER_NAMING_MODAL is not None and INSTANT_RUNNER_RESUME_BOX is not None and INSTANT_RUNNER_RESUME_INFO is not None and INSTANT_RUNNER_RESUME_BUTTON is not None:
+		INSTANT_RUNNER_START_BUTTON.click(open_naming_modal, outputs = [ INSTANT_RUNNER_NAMING_MODAL, INSTANT_RUNNER_RESUME_BOX, INSTANT_RUNNER_RESUME_INFO, INSTANT_RUNNER_RESUME_BUTTON ], queue = False, show_progress = 'hidden')
 		if INSTANT_RUNNER_CANCEL_NAME_BUTTON is not None:
 			INSTANT_RUNNER_CANCEL_NAME_BUTTON.click(close_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
 
 	if output_image and output_video:
+		if INSTANT_RUNNER_RESUME_BUTTON is not None and INSTANT_RUNNER_NAMING_MODAL is not None:
+			INSTANT_RUNNER_RESUME_BUTTON.click(close_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
+			INSTANT_RUNNER_RESUME_BUTTON.click(start, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON ])
+			INSTANT_RUNNER_RESUME_BUTTON.click(resume_last_batch, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON, output_image, output_video ])
 		if INSTANT_RUNNER_KEEP_NAME_BUTTON is not None and INSTANT_RUNNER_NAMING_MODAL is not None:
 			INSTANT_RUNNER_KEEP_NAME_BUTTON.click(close_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
 			INSTANT_RUNNER_KEEP_NAME_BUTTON.click(start, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON ])
@@ -138,8 +163,23 @@ def listen() -> None:
 		ui_workflow_dropdown.change(remote_update, inputs = ui_workflow_dropdown, outputs = INSTANT_RUNNER_WRAPPER, queue = False, show_progress = 'hidden')
 
 
-def open_naming_modal() -> dict:
-	return gradio.update(elem_classes = naming_modal_classes(True))
+def open_naming_modal() -> Tuple[dict, dict, dict, dict]:
+	resumable = find_resumable_batch_job()
+	if resumable:
+		banner = (translator.get('uis.output_resume_banner') or '').format(**resumable)
+		button_label = (translator.get('uis.output_resume_button') or '继续上次任务').format(**resumable)
+		return (
+			gradio.update(elem_classes = naming_modal_classes(True)),
+			gradio.update(elem_classes = resume_box_classes(True)),
+			gradio.update(value = banner),
+			gradio.update(value = button_label)
+		)
+	return (
+		gradio.update(elem_classes = naming_modal_classes(True)),
+		gradio.update(elem_classes = resume_box_classes(False)),
+		gradio.update(value = ''),
+		gradio.update()
+	)
 
 
 def close_naming_modal() -> dict:
@@ -201,9 +241,62 @@ def run(naming_mode : str = 'original', output_tag : Optional[str] = None) -> Tu
 	return present_output(step_args.get('output_path'))
 
 
+def _summarize_batch_outcome(job_id : str, succeeded : bool) -> Optional[str]:
+	steps = job_manager.get_steps(job_id)
+	total = len(steps)
+	completed_outputs = [ step.get('args', {}).get('output_path') for step in steps if step.get('status') == 'completed' ]
+	completed = len(completed_outputs)
+	failed = sum(1 for step in steps if step.get('status') == 'failed')
+	remaining = total - completed
+	last_output = completed_outputs[-1] if completed_outputs else None
+
+	if succeeded:
+		logger.info(translator.get('processing_job_succeeded').format(job_id = job_id), __name__)
+		finish(translator.get('uis.target_batch_finished').format(count = total))
+	elif process_manager.is_stopping():
+		message = (translator.get('uis.target_batch_stopped') or '').format(completed = completed, total = total, remaining = remaining)
+		logger.info(message, __name__)
+		set_label(message)
+	elif completed > 0:
+		message = (translator.get('uis.target_batch_partial') or '').format(completed = completed, total = total, failed = failed)
+		logger.warn(message, __name__)
+		set_label(message)
+	else:
+		logger.error(translator.get('processing_job_failed').format(job_id = job_id), __name__)
+		set_label(translator.get('uis.target_batch_failed'))
+
+	return last_output
+
+
+def resume_last_batch() -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+	resumable = find_resumable_batch_job()
+	remembered_output = state_manager.get_item('output_path')
+	targets = active_targets()
+	preview = preview_target(targets, state_manager.get_item('target_path'))
+	last_output : Optional[str] = None
+
+	if resumable and job_manager.init_jobs(state_manager.get_item('jobs_path')):
+		job_id = resumable['job_id']
+		for key in job_store.get_job_keys():
+			state_manager.sync_item(key) #type:ignore[arg-type]
+
+		logger.info(translator.get('running_job').format(job_id = job_id), __name__)
+		set_label(translator.get('uis.target_batch_started').format(count = resumable['remaining']))
+		succeeded = job_runner.resume_job(job_id, process_step, continue_on_error = True)
+		last_output = _summarize_batch_outcome(job_id, succeeded)
+	else:
+		set_label(translator.get('uis.target_batch_failed'))
+
+	if remembered_output:
+		state_manager.set_item('output_path', remembered_output)
+	if targets:
+		remember_targets(targets, preview)
+	return present_output(last_output)
+
+
 def run_batch(step_args : Args, targets : List[str], remembered_output : Optional[str], naming_mode : str = 'original', output_tag : Optional[str] = None) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 	steps = build_batch_steps(step_args, targets, remembered_output, naming_mode = naming_mode, output_tag = output_tag)
-	last_output = steps[-1].get('output_path') if steps else None
+	last_output : Optional[str] = None
 	preview = preview_target(targets, state_manager.get_item('target_path'))
 
 	if steps and job_manager.init_jobs(state_manager.get_item('jobs_path')):
@@ -215,14 +308,8 @@ def run_batch(step_args : Args, targets : List[str], remembered_output : Optiona
 
 			logger.info(translator.get('running_job').format(job_id = job_id), __name__)
 			set_label(translator.get('uis.target_batch_started').format(count = len(steps)))
-
-			if job_runner.run_job(job_id, process_step):
-				logger.info(translator.get('processing_job_succeeded').format(job_id = job_id), __name__)
-				finish(translator.get('uis.target_batch_finished').format(count = len(steps)))
-			else:
-				logger.error(translator.get('processing_job_failed').format(job_id = job_id), __name__)
-				set_label(translator.get('uis.target_batch_failed'))
-				last_output = None
+			succeeded = job_runner.run_job(job_id, process_step, continue_on_error = True)
+			last_output = _summarize_batch_outcome(job_id, succeeded)
 		else:
 			logger.error(translator.get('uis.target_batch_failed'), __name__)
 			last_output = None

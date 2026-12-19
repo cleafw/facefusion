@@ -370,6 +370,44 @@ def queue_batch_job(steps : Sequence[Args]) -> Optional[str]:
 	return job_id
 
 
+def find_resumable_batch_job() -> Optional[dict]:
+	jobs_path = state_manager.get_item('jobs_path')
+
+	if not jobs_path or not job_manager.init_jobs(jobs_path):
+		return None
+
+	candidates = []
+	for status in ('failed', 'queued'):
+		for job_id in job_manager.find_job_ids(status):
+			if not job_id.startswith('ui-'):
+				continue
+			job_path = job_manager.find_job_path(job_id)
+			if not job_path or not os.path.isfile(job_path):
+				continue
+			steps = job_manager.get_steps(job_id)
+			if len(steps) <= 1:
+				continue
+			completed = sum(1 for step in steps if step.get('status') == 'completed')
+			failed = sum(1 for step in steps if step.get('status') == 'failed')
+			remaining = len(steps) - completed
+			if remaining <= 0:
+				continue
+			candidates.append((os.path.getmtime(job_path), {
+				'job_id': job_id,
+				'status': status,
+				'completed': completed,
+				'failed': failed,
+				'remaining': remaining,
+				'total': len(steps)
+			}))
+
+	if not candidates:
+		return None
+
+	candidates.sort(key = lambda item : item[0], reverse = True)
+	return candidates[0][1]
+
+
 def upload_paths(files : object) -> List[str]:
 	if not files:
 		return []
