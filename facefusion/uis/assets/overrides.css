@@ -176,7 +176,7 @@
 
 :root:root:root:root main
 {
-	max-width: 120em;
+	max-width: none;
 }
 
 :root:root:root:root .default-layout
@@ -356,13 +356,18 @@
 	display: block;
 }
 
-/* Preview Stage: Stable, Fixed Viewport Rhythm (Non-Sticky, Contains Children) */
+/* Preview Stage: Fill the right pane; wheel zoom inspects the image */
 :root:root:root:root .ff-preview-stage,
 :root:root:root:root .image-preview
 {
 	position: relative !important;
 	top: auto !important;
 	z-index: auto !important;
+	width: 100% !important;
+	max-width: none !important;
+	height: max(320px, calc(100vh - 19.5rem)) !important;
+	max-height: none !important;
+	min-height: 320px !important;
 	background: var(--ff-stage-bg) !important;
 	border: 1px solid var(--ff-border) !important;
 	border-radius: 12px !important;
@@ -370,24 +375,99 @@
 }
 
 :root:root:root:root .ff-preview-stage .image-container,
-:root:root:root:root .ff-preview-stage .fixed-height
+:root:root:root:root .ff-preview-stage .fixed-height,
+:root:root:root:root .ff-preview-stage .empty,
+:root:root:root:root .ff-preview-stage .wrap
 {
-	height: clamp(340px, 53vh, 540px) !important;
-	max-height: 540px !important;
-	min-height: 320px !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-height: none !important;
+	min-height: 0 !important;
 	background: var(--ff-stage-bg) !important;
 }
 
-:root:root:root:root .ff-preview-stage .image-frame
+:root:root:root:root .ff-preview-stage .image-frame,
+:root:root:root:root .ff-preview-stage .image-container
 {
 	height: 100% !important;
 	max-height: 100% !important;
+	overflow: hidden !important;
+	touch-action: none;
 }
 
-:root:root:root:root .ff-preview-stage .image-frame > img
+:root:root:root:root .ff-preview-stage img
 {
+	max-width: 100% !important;
 	max-height: 100% !important;
 	object-fit: contain !important;
+	transform-origin: 0 0;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+:root:root:root:root .ff-preview-stage.is-zoomed,
+:root:root:root:root .ff-preview-stage.is-zoomed .image-frame
+{
+	cursor: grab;
+}
+
+:root:root:root:root .ff-preview-stage.is-panning,
+:root:root:root:root .ff-preview-stage.is-panning .image-frame
+{
+	cursor: grabbing;
+}
+
+:root:root:root:root .ff-preview-zoom
+{
+	position: absolute;
+	left: 0.65rem;
+	bottom: 0.65rem;
+	z-index: 6;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.18rem 0.22rem 0.18rem 0.5rem;
+	border: 1px solid var(--ff-border);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ff-pane) 88%, transparent);
+	box-shadow: var(--ff-shadow-sm);
+	color: var(--ff-text);
+	font-size: 0.75rem;
+	line-height: 1;
+	pointer-events: auto;
+}
+
+:root:root:root:root .ff-preview-zoom[hidden]
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-preview-zoom-level
+{
+	min-width: 2.6rem;
+	color: var(--ff-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+:root:root:root:root .ff-preview-zoom-fit
+{
+	appearance: none;
+	border: 1px solid var(--ff-chrome-btn-border) !important;
+	border-radius: 999px !important;
+	background: var(--ff-chrome-btn-bg) !important;
+	color: var(--ff-chrome-btn-text) !important;
+	padding: 0.22rem 0.55rem !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	font-size: 0.75rem !important;
+	font-weight: 600;
+	line-height: 1.1;
+	cursor: pointer;
+}
+
+:root:root:root:root .ff-preview-zoom-fit:hover
+{
+	background: var(--ff-chrome-btn-hover) !important;
 }
 
 /* Gradio fullscreen uses position:fixed. The preview lock above must not win. */
@@ -433,13 +513,20 @@
 }
 
 :root:root:root:root .block.fullscreen .image-frame > img,
-:root:root:root:root .ff-preview-stage.fullscreen .image-frame > img
+:root:root:root:root .ff-preview-stage.fullscreen .image-frame > img,
+:root:root:root:root .ff-preview-stage.fullscreen img
 {
 	width: 100% !important;
 	height: 100% !important;
 	max-width: 100% !important;
 	max-height: 100% !important;
 	object-fit: contain !important;
+	transform: none !important;
+}
+
+:root:root:root:root .ff-preview-stage.fullscreen .ff-preview-zoom
+{
+	display: none !important;
 }
 
 :root:root:root:root .ff-preview-tools
@@ -663,7 +750,7 @@
 	border: unset;
 }
 
-:root:root:root:root .gallery-container .grid-container
+:root:root:root:root .box-face-selector .gallery-container .grid-container
 {
 	grid-template-columns: repeat(7, 1fr);
 }
@@ -1630,6 +1717,13 @@
 		overflow: visible !important;
 		max-height: none !important;
 	}
+
+	.default-layout .ff-preview-stage,
+	.default-layout .image-preview
+	{
+		height: clamp(280px, 52vh, 720px) !important;
+		min-height: 280px !important;
+	}
 }
 
 /* ==========================================================================
@@ -1788,6 +1882,135 @@
 	border-radius: 8px !important;
 	background: var(--ff-surface-raised) !important;
 	padding: 0.35rem 0.5rem !important;
+}
+
+:root:root:root:root .ff-target-view .wrap
+{
+	display: flex !important;
+	flex-wrap: nowrap !important;
+	gap: 0.3rem !important;
+}
+
+:root:root:root:root .ff-target-view label
+{
+	flex: 1 1 0 !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 8px !important;
+	background: var(--ff-surface) !important;
+	padding: 0.28rem 0.4rem !important;
+}
+
+:root:root:root:root .ff-target-view label.selected
+{
+	background: var(--ff-accent) !important;
+	border-color: var(--ff-accent) !important;
+	color: var(--ff-accent-ink) !important;
+}
+
+:root:root:root:root .ff-target-browser.is-list .ff-target-gallery,
+:root:root:root:root .ff-target-browser.is-thumbs #ff-target-preview,
+:root:root:root:root .ff-target-step
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-target-gallery
+{
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 10px !important;
+	background: var(--ff-stage-bg) !important;
+	overflow: hidden !important;
+	container-type: inline-size;
+}
+
+:root:root:root:root .ff-target-gallery .preview,
+:root:root:root:root .ff-target-gallery .thumbnails
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-target-gallery .grid-wrap
+{
+	height: auto !important;
+	max-height: min(calc(5 * ((100cqw - 1.5rem) / 2) + 2.75rem), calc(100vh - 16rem)) !important;
+	overflow-x: hidden !important;
+	overflow-y: auto !important;
+	scrollbar-width: thin;
+	scrollbar-color: var(--ff-muted) var(--ff-surface);
+}
+
+:root:root:root:root .ff-target-gallery .grid-wrap::-webkit-scrollbar
+{
+	width: 10px;
+}
+
+:root:root:root:root .ff-target-gallery .grid-wrap::-webkit-scrollbar-track
+{
+	background: var(--ff-surface);
+	border-radius: 8px;
+}
+
+:root:root:root:root .ff-target-gallery .grid-wrap::-webkit-scrollbar-thumb
+{
+	background: var(--ff-border-strong);
+	border-radius: 8px;
+}
+
+:root:root:root:root .ff-target-gallery .grid-container
+{
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	grid-template-rows: none !important;
+	grid-auto-rows: auto !important;
+	gap: 0.5rem !important;
+}
+
+:root:root:root:root .ff-target-gallery .gallery-item
+{
+	min-width: 0;
+}
+
+:root:root:root:root .ff-target-gallery .thumbnail-item,
+:root:root:root:root .ff-target-gallery .thumbnail-lg
+{
+	width: 100% !important;
+	height: auto !important;
+	aspect-ratio: 1 / 1;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 8px !important;
+	background: var(--ff-surface) !important;
+}
+
+:root:root:root:root .ff-target-gallery .caption-label
+{
+	left: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	max-width: none !important;
+	border: none !important;
+	border-radius: 0 !important;
+	background: color-mix(in srgb, var(--ff-stage-bg) 78%, transparent) !important;
+	color: var(--ff-text) !important;
+	padding: 0.18rem 0.35rem !important;
+	font-size: 0.72rem !important;
+	text-align: left !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:root:root:root:root .ff-target-gallery .thumbnail-item.selected,
+:root:root:root:root .ff-target-gallery button.selected
+{
+	outline: 2px solid var(--ff-accent) !important;
+	outline-offset: -2px;
+	box-shadow: 0 0 0 1px var(--ff-accent) !important;
+}
+
+:root:root:root:root .ff-target-browser.is-thumbs ~ .ff-media-slot
+{
+	display: none !important;
 }
 
 :root:root:root:root .target-actions

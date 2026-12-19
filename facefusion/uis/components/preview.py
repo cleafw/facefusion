@@ -1,4 +1,5 @@
 from time import sleep
+import json
 import threading
 from typing import Any, List, Optional, Tuple
 
@@ -394,3 +395,205 @@ def prepare_output_frame(target_vision_frame : VisionFrame, temp_vision_frame : 
 	temp_vision_frame = merge_vision_mask(temp_vision_frame, temp_vision_mask)
 	temp_vision_frame = cv2.resize(temp_vision_frame, target_vision_frame.shape[1::-1])
 	return temp_vision_frame
+
+
+def preview_boot_script() -> str:
+	fit_label = json.dumps(translator.get('uis.preview_zoom_fit') or 'Fit', ensure_ascii = False)
+	hint = json.dumps(translator.get('uis.preview_zoom_hint') or '', ensure_ascii = False)
+	return """
+() => {
+	const MIN_ZOOM = 0.25;
+	const MAX_ZOOM = 5;
+	const FIT_LABEL = """ + fit_label + """;
+	const HINT = """ + hint + """;
+	const state = { scale: 1, x: 0, y: 0, dragging: false, lastX: 0, lastY: 0, src: '', pointerId: null };
+
+	const stage = () => document.querySelector('.ff-preview-stage');
+	const frameOf = (root) => root ? (root.querySelector('.image-frame') || root.querySelector('.image-container') || root) : null;
+	const imageOf = (root) => root ? root.querySelector('img') : null;
+	const isFullscreen = (root) => !!(root && (root.classList.contains('fullscreen') || root.closest('.fullscreen')));
+	const overPreviewImage = (target) => {
+		if (!target || !target.closest) return false;
+		if (target.closest('.ff-preview-zoom, .icon-buttons, .icon-button')) return false;
+		const root = target.closest('.ff-preview-stage');
+		if (!root || isFullscreen(root)) return false;
+		return !!(target.closest('img, .image-frame, .image-container') || target === root);
+	};
+
+	const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+	const clampPan = (root) => {
+		const frame = frameOf(root);
+		if (!frame) return;
+		if (state.scale === 1) {
+			state.x = 0;
+			state.y = 0;
+			return;
+		}
+		const width = frame.clientWidth;
+		const height = frame.clientHeight;
+		const visible = 48;
+		state.x = clamp(state.x, visible - width * state.scale, width - visible);
+		state.y = clamp(state.y, visible - height * state.scale, height - visible);
+	};
+
+	const apply = () => {
+		const root = stage();
+		if (!root) return;
+		const image = imageOf(root);
+		const hud = root.querySelector('.ff-preview-zoom');
+		if (!image) {
+			root.classList.remove('is-zoomed', 'is-panning');
+			if (hud && !hud.hidden) hud.hidden = true;
+			return;
+		}
+		if (isFullscreen(root) || (state.scale === 1 && state.x === 0 && state.y === 0)) {
+			if (image.style.transform) image.style.transform = '';
+			if (image.style.transformOrigin) image.style.transformOrigin = '';
+			root.classList.remove('is-zoomed', 'is-panning');
+		} else {
+			if (image.style.transformOrigin !== '0 0') image.style.transformOrigin = '0 0';
+			const transform = 'translate(' + state.x + 'px, ' + state.y + 'px) scale(' + state.scale + ')';
+			if (image.style.transform !== transform) image.style.transform = transform;
+			root.classList.toggle('is-zoomed', state.scale !== 1);
+			root.classList.toggle('is-panning', state.dragging);
+		}
+		if (hud) {
+			const level = hud.querySelector('.ff-preview-zoom-level');
+			const pct = Math.round(state.scale * 100) + '%';
+			if (level && level.textContent !== pct) level.textContent = pct;
+			const shouldHide = !image.getAttribute('src') || isFullscreen(root);
+			if (hud.hidden !== shouldHide) hud.hidden = shouldHide;
+		}
+	};
+
+	const reset = () => {
+		state.scale = 1;
+		state.x = 0;
+		state.y = 0;
+		state.dragging = false;
+		state.pointerId = null;
+		apply();
+	};
+
+	const zoomAt = (clientX, clientY, nextScale) => {
+		const root = stage();
+		const frame = frameOf(root);
+		if (!frame) return;
+		const rect = frame.getBoundingClientRect();
+		const mx = clientX - rect.left;
+		const my = clientY - rect.top;
+		const scale = state.scale || 1;
+		let zoom = clamp(nextScale, MIN_ZOOM, MAX_ZOOM);
+		if (Math.abs(zoom - 1) < 0.03) zoom = 1;
+		state.x = mx - (mx - state.x) * (zoom / scale);
+		state.y = my - (my - state.y) * (zoom / scale);
+		state.scale = zoom;
+		clampPan(root);
+		apply();
+	};
+
+	const ensureHud = () => {
+		const root = stage();
+		if (!root) return;
+		let hud = root.querySelector('.ff-preview-zoom');
+		if (!hud) {
+			hud = document.createElement('div');
+			hud.className = 'ff-preview-zoom';
+			hud.innerHTML = '<span class="ff-preview-zoom-level">100%</span><button type="button" class="ff-preview-zoom-fit"></button>';
+			root.appendChild(hud);
+			hud.querySelector('.ff-preview-zoom-fit').addEventListener('click', (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				reset();
+			});
+		}
+		const fit = hud.querySelector('.ff-preview-zoom-fit');
+		if (fit) {
+			if (fit.textContent !== FIT_LABEL) fit.textContent = FIT_LABEL;
+			if (fit.title !== HINT) fit.title = HINT;
+		}
+		if (hud.title !== HINT) hud.title = HINT;
+		apply();
+	};
+
+	const syncImage = () => {
+		const root = stage();
+		const image = imageOf(root);
+		const src = image ? (image.currentSrc || image.getAttribute('src') || '') : '';
+		if (src !== state.src) {
+			state.src = src;
+			reset();
+		}
+		if (isFullscreen(root)) reset();
+		ensureHud();
+	};
+
+	document.addEventListener('wheel', (event) => {
+		if (event.ctrlKey || !overPreviewImage(event.target)) return;
+		event.preventDefault();
+		const factor = Math.exp(-event.deltaY * 0.0018);
+		zoomAt(event.clientX, event.clientY, state.scale * factor);
+	}, { passive: false, capture: true });
+
+	document.addEventListener('dblclick', (event) => {
+		if (!overPreviewImage(event.target)) return;
+		event.preventDefault();
+		reset();
+	}, true);
+
+	document.addEventListener('pointerdown', (event) => {
+		if (event.button !== 0 || !overPreviewImage(event.target) || state.scale === 1) return;
+		const root = stage();
+		state.dragging = true;
+		state.pointerId = event.pointerId;
+		state.lastX = event.clientX;
+		state.lastY = event.clientY;
+		if (root) root.classList.add('is-panning');
+		event.preventDefault();
+	}, true);
+
+	document.addEventListener('pointermove', (event) => {
+		if (!state.dragging || (state.pointerId !== null && event.pointerId !== state.pointerId)) return;
+		state.x += event.clientX - state.lastX;
+		state.y += event.clientY - state.lastY;
+		state.lastX = event.clientX;
+		state.lastY = event.clientY;
+		clampPan(stage());
+		apply();
+	}, true);
+
+	const endPan = (event) => {
+		if (!state.dragging) return;
+		if (event && state.pointerId !== null && event.pointerId !== state.pointerId) return;
+		state.dragging = false;
+		state.pointerId = null;
+		apply();
+	};
+	document.addEventListener('pointerup', endPan, true);
+	document.addEventListener('pointercancel', endPan, true);
+
+	let syncing = false;
+	const observer = new MutationObserver(() => {
+		if (syncing) return;
+		syncing = true;
+		try {
+			syncImage();
+		} finally {
+			observer.takeRecords();
+			syncing = false;
+		}
+	});
+	if (document.body) {
+		observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'src', 'class' ] });
+	}
+	window.addEventListener('resize', () => {
+		clampPan(stage());
+		apply();
+	});
+	syncImage();
+	setTimeout(syncImage, 80);
+	setTimeout(syncImage, 400);
+}
+"""
+

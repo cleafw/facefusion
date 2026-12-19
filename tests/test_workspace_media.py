@@ -81,18 +81,19 @@ def test_target_remove_current_clears_preview(tmp_path : Path) -> None:
 		target.render()
 
 	added = target.add_files([ Upload(str(first)), Upload(str(second)) ])
-	assert added[3].visible is True
+	assert added[2].visible is True
 	assert added[5].visible is True
-	assert added[5].elem_classes == [ 'ff-media-remove' ]
+	assert added[7].visible is True
+	assert added[7].elem_classes == [ 'ff-media-remove' ]
 	assert (state_manager.STATE_SET.get('ui') or {}).get('target_path')
 
 	removed = target.remove_current()
 	remaining = [ choice[1] if isinstance(choice, tuple) else choice for choice in removed[1].choices ]
 	assert len(remaining) == 1
-	assert removed[5].visible is True
+	assert removed[7].visible is True
 
 	cleared = target.remove_current()
-	assert cleared[3].visible is False
 	assert cleared[5].visible is False
+	assert cleared[7].visible is False
 	assert not (state_manager.STATE_SET.get('ui') or {}).get('target_path')
 	translator.set_language('en')

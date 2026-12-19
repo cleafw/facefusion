@@ -133,14 +133,17 @@ def compose_boot_scripts(*scripts : str) -> str:
 
 		return text
 
-	return '() => {\n' + '\n'.join(body(script) for script in scripts if script) + '\n}'
+	parts = [ '(() => {\n' + body(script) + '\n})();' for script in scripts if script ]
+	return '() => {\n' + '\n'.join(parts) + '\n}'
 
 
 def launch() -> None:
 	from facefusion.uis.components.panel_layout import boot_script as panel_boot_script
+	from facefusion.uis.components.preview import preview_boot_script
+	from facefusion.uis.components.target import browse_boot_script
 
 	ui_layouts_total = len(state_manager.get_item('ui_layouts'))
-	with gradio.Blocks(theme = get_theme(), css = get_css(), js = compose_boot_scripts(theme_boot_script(), panel_boot_script(), model_badge_boot_script()), title = metadata.get('name') + ' ' + metadata.get('version'), fill_width = True) as ui:
+	with gradio.Blocks(theme = get_theme(), css = get_css(), js = compose_boot_scripts(theme_boot_script(), panel_boot_script(), model_badge_boot_script(), browse_boot_script(), preview_boot_script()), title = metadata.get('name') + ' ' + metadata.get('version'), fill_width = True) as ui:
 		for ui_layout in state_manager.get_item('ui_layouts'):
 			ui_layout_module = load_ui_layout_module(ui_layout)
 

@@ -7,7 +7,7 @@ import pytest
 from facefusion import state_manager, translator
 from facefusion.download_status import reset, set_label, snapshot
 from facefusion.jobs import job_manager, job_runner, job_store
-from facefusion.uis.batch_targets import append_targets, build_batch_steps, plan_batch_outputs, queue_batch_job, scan_directory
+from facefusion.uis.batch_targets import append_targets, build_batch_steps, gallery_items, neighbor_target, plan_batch_outputs, queue_batch_job, scan_directory
 
 
 def _touch(path : Path) -> str:
@@ -58,6 +58,69 @@ def test_folder_scan_is_flat_until_recursive(tmp_path : Path) -> None:
 
 	assert os.path.abspath(nested) in deep
 	assert all(not os.path.basename(path).startswith('.') for path in deep)
+
+
+def test_neighbor_target_wraps_and_gallery_keeps_order(tmp_path : Path) -> None:
+	first = _touch(tmp_path / 'one.jpg')
+	second = _touch(tmp_path / 'two.jpg')
+	third = _touch(tmp_path / 'three.jpg')
+	paths = [ os.path.abspath(first), os.path.abspath(second), os.path.abspath(third) ]
+
+	assert neighbor_target(paths, paths[0], 1) == paths[1]
+	assert neighbor_target(paths, paths[2], 1) == paths[0]
+	assert neighbor_target(paths, paths[0], -1) == paths[2]
+	assert [ item[1] for item in gallery_items(paths) ] == [ 'one.jpg', 'two.jpg', 'three.jpg' ]
+	assert all(os.path.isfile(item[0]) for item in gallery_items(paths))
+
+
+def test_thumbnail_gallery_uses_vertical_explorer_grid(tmp_path : Path) -> None:
+	from facefusion.uis.components import target
+
+	first = _touch(tmp_path / 'one.jpg')
+	second = _touch(tmp_path / 'two.jpg')
+	third = _touch(tmp_path / 'three.jpg')
+	state_manager.init_item('target_paths', [ os.path.abspath(first), os.path.abspath(second), os.path.abspath(third) ])
+	state_manager.init_item('target_path', os.path.abspath(first))
+
+	with gradio.Blocks():
+		target.render()
+
+	assert target.GALLERY_COLUMNS == 2
+	assert target.GALLERY_ROWS == 5
+	assert target.TARGET_GALLERY.columns == 2
+	assert target.TARGET_GALLERY.height == 'auto'
+	assert target.TARGET_GALLERY.allow_preview is False
+	updated = target.browse_view(state_manager.get_item('target_paths'), os.path.abspath(second))
+	assert updated[1].columns == 2
+	assert updated[1].height == 'auto'
+	assert updated[1].allow_preview is False
+	css = Path('facefusion/uis/assets/overrides.css').read_text(encoding = 'utf-8')
+	assert 'repeat(2, minmax(0, 1fr))' in css
+	assert '100cqw' in css
+	assert '.ff-target-gallery .preview' in css
+	assert '.ff-target-gallery .thumbnails' in css
+	boot = target.browse_boot_script()
+	assert "classList.contains('is-list')" in boot
+	assert '#ff-target-preview' in boot
+	assert '#ff-target-gallery' not in boot
+
+
+def test_gallery_select_updates_preview_target(tmp_path : Path) -> None:
+	from facefusion.uis.components import target
+
+	first = _touch(tmp_path / 'alpha.jpg')
+	second = _touch(tmp_path / 'beta.jpg')
+	state_manager.init_item('target_paths', [ os.path.abspath(first), os.path.abspath(second) ])
+	state_manager.init_item('target_path', os.path.abspath(first))
+
+	class Select:
+		index = 1
+
+	target.select_gallery(Select())
+
+	assert (state_manager.STATE_SET.get('ui') or {}).get('target_path') == os.path.abspath(second)
+	target.step_preview(1)
+	assert (state_manager.STATE_SET.get('ui') or {}).get('target_path') == os.path.abspath(first)
 
 
 def test_paths_accumulate_without_duplicates(tmp_path : Path) -> None:
@@ -142,15 +205,15 @@ def test_ui_adds_two_folders_and_a_file(tmp_path : Path) -> None:
 
 	removed = target.remove_selected([ values[0] ])
 	assert len(_choice_values(removed[1])) == 2
-	assert removed[5].visible is True
+	assert removed[7].visible is True
 
 	current = target.remove_current()
 	assert len(_choice_values(current[1])) == 1
-	assert current[5].visible is True
+	assert current[7].visible is True
 
 	cleared = target.clear_targets()
 	assert _choice_values(cleared[1]) == []
-	assert cleared[5].visible is False
+	assert cleared[7].visible is False
 	assert state_manager.get_item('target_path') is None
 
 

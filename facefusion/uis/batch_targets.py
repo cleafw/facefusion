@@ -3,10 +3,13 @@ import os
 from copy import deepcopy
 from typing import List, Optional, Sequence, Tuple
 
+import cv2
+
 from facefusion import state_manager
 from facefusion.filesystem import get_file_extension, get_file_name, is_directory, is_file, is_image, is_video
 from facefusion.jobs import job_helper, job_manager
 from facefusion.types import Args
+from facefusion.vision import read_video_frame, restrict_frame
 
 
 TARGET_LIST_LIMIT : int = 5000
@@ -161,6 +164,71 @@ def preview_target(paths : Sequence[str], preferred : Optional[str]) -> Optional
 				return path
 
 	return paths[0]
+
+
+def neighbor_target(paths : Sequence[str], current : Optional[str], delta : int) -> Optional[str]:
+	if not paths:
+		return None
+
+	chosen = preview_target(paths, current)
+	index = 0
+
+	if chosen:
+		chosen_key = path_key(chosen)
+
+		for path_index, path in enumerate(paths):
+			if path_key(path) == chosen_key:
+				index = path_index
+				break
+
+	return paths[(index + delta) % len(paths)]
+
+
+def thumbnail_cache_dir() -> str:
+	temp_path = state_manager.get_item('temp_path') or '.temp'
+	cache_dir = os.path.join(temp_path, 'target-thumbs')
+	os.makedirs(cache_dir, exist_ok = True)
+	return cache_dir
+
+
+def thumbnail_source(path : str) -> str:
+	if is_image(path) or not is_video(path) or not os.path.isfile(path):
+		return path
+
+	try:
+		stat = os.stat(path)
+	except OSError:
+		return path
+
+	cache_name = hashlib.sha1((path_key(path) + ':' + str(stat.st_mtime_ns) + ':' + str(stat.st_size)).encode()).hexdigest()[:16] + '.jpg'
+	cache_path = os.path.join(thumbnail_cache_dir(), cache_name)
+
+	if os.path.isfile(cache_path) and os.path.getsize(cache_path) > 0:
+		return cache_path
+
+	try:
+		frame = read_video_frame(path, 0)
+	except Exception:
+		return path
+
+	if frame is None:
+		return path
+
+	thumb = restrict_frame(frame, (240, 240))
+
+	try:
+		written = cv2.imwrite(cache_path, thumb)
+	except Exception:
+		return path
+
+	if written and os.path.isfile(cache_path):
+		return cache_path
+
+	return path
+
+
+def gallery_items(paths : Sequence[str]) -> List[Tuple[str, str]]:
+	return [ (thumbnail_source(path), choice_label(path, paths)) for path in paths ]
 
 
 def choice_label(path : str, paths : Sequence[str]) -> str:
