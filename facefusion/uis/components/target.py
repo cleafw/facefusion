@@ -1,32 +1,96 @@
-from typing import Optional, Tuple
+import os
+from typing import List, Optional, Sequence, Tuple
 
 import gradio
 
 from facefusion import state_manager, translator
 from facefusion.face_store import clear_faces
-from facefusion.filesystem import is_image, is_video
+from facefusion.filesystem import is_directory, is_image, is_video
+from facefusion.uis.batch_targets import TARGET_LIST_LIMIT, active_targets, append_targets, choice_label, ensure_session_targets, is_media, normalize_path, preview_target, remember_targets, remove_targets, scan_directory, session_targets, upload_paths
 from facefusion.uis.core import register_ui_component
-from facefusion.uis.types import ComponentOptions, File
+from facefusion.uis.types import ComponentOptions
+
 
 TARGET_FILE : Optional[gradio.File] = None
+TARGET_FOLDER : Optional[gradio.Textbox] = None
+TARGET_FOLDER_BUTTON : Optional[gradio.Button] = None
+TARGET_RECURSIVE : Optional[gradio.Checkbox] = None
+TARGET_COUNT : Optional[gradio.Markdown] = None
+TARGET_LIST : Optional[gradio.CheckboxGroup] = None
+TARGET_PREVIEW : Optional[gradio.Dropdown] = None
+TARGET_REMOVE_BUTTON : Optional[gradio.Button] = None
+TARGET_CLEAR_BUTTON : Optional[gradio.Button] = None
 TARGET_IMAGE : Optional[gradio.Image] = None
 TARGET_VIDEO : Optional[gradio.Video] = None
 
 
 def render() -> None:
 	global TARGET_FILE
+	global TARGET_FOLDER
+	global TARGET_FOLDER_BUTTON
+	global TARGET_RECURSIVE
+	global TARGET_COUNT
+	global TARGET_LIST
+	global TARGET_PREVIEW
+	global TARGET_REMOVE_BUTTON
+	global TARGET_CLEAR_BUTTON
 	global TARGET_IMAGE
 	global TARGET_VIDEO
 
-	is_target_image = is_image(state_manager.get_item('target_path'))
-	is_target_video = is_video(state_manager.get_item('target_path'))
+	paths = ensure_session_targets()
+	preview = preview_target(paths, state_manager.get_item('target_path'))
+	remember_targets(paths, preview)
+	choices = target_choices(paths)
+
 	gradio.Markdown(
 		value = translator.get('uis.target_file_info'),
 		elem_classes = 'upload-help'
 	)
 	TARGET_FILE = gradio.File(
-		label = translator.get('uis.target_file'),
-		value = state_manager.get_item('target_path') if is_target_image or is_target_video else None
+		label = translator.get('uis.target_add_files'),
+		file_count = 'multiple'
+	)
+	with gradio.Row(elem_classes = [ 'target-actions' ]):
+		TARGET_FOLDER = gradio.Textbox(
+			label = translator.get('uis.target_folder_path'),
+			max_lines = 1,
+			scale = 4
+		)
+		TARGET_FOLDER_BUTTON = gradio.Button(
+			value = translator.get('uis.target_add_folder'),
+			size = 'sm',
+			scale = 1,
+			min_width = 120
+		)
+	TARGET_RECURSIVE = gradio.Checkbox(
+		label = translator.get('uis.target_recursive'),
+		value = False
+	)
+	TARGET_COUNT = gradio.Markdown(
+		value = describe_targets(paths),
+		elem_classes = 'upload-help'
+	)
+	TARGET_LIST = gradio.CheckboxGroup(
+		label = translator.get('uis.target_list'),
+		choices = choices,
+		value = [],
+		elem_classes = [ 'target-list' ]
+	)
+	with gradio.Row(elem_classes = [ 'target-actions' ]):
+		TARGET_REMOVE_BUTTON = gradio.Button(
+			value = translator.get('uis.target_remove'),
+			size = 'sm'
+		)
+		TARGET_CLEAR_BUTTON = gradio.Button(
+			value = translator.get('uis.target_clear'),
+			size = 'sm'
+		)
+	TARGET_PREVIEW = gradio.Dropdown(
+		label = translator.get('uis.target_preview'),
+		choices = choices,
+		value = preview,
+		visible = len(paths) > 1,
+		filterable = True
 	)
 	target_image_options : ComponentOptions =\
 	{
@@ -38,11 +102,11 @@ def render() -> None:
 		'show_label': False,
 		'visible': False
 	}
-	if is_target_image:
-		target_image_options['value'] = TARGET_FILE.value.get('path')
+	if preview and is_image(preview):
+		target_image_options['value'] = preview
 		target_image_options['visible'] = True
-	if is_target_video:
-		target_video_options['value'] = TARGET_FILE.value.get('path')
+	if preview and is_video(preview):
+		target_video_options['value'] = preview
 		target_video_options['visible'] = True
 	TARGET_IMAGE = gradio.Image(**target_image_options)
 	TARGET_VIDEO = gradio.Video(**target_video_options)
@@ -51,19 +115,145 @@ def render() -> None:
 
 
 def listen() -> None:
-	TARGET_FILE.change(update, inputs = TARGET_FILE, outputs = [ TARGET_IMAGE, TARGET_VIDEO ])
+	list_outputs = [ TARGET_COUNT, TARGET_LIST, TARGET_PREVIEW, TARGET_IMAGE, TARGET_VIDEO ]
+
+	TARGET_FILE.change(add_files, inputs = TARGET_FILE, outputs = list_outputs + [ TARGET_FILE ], show_progress = 'hidden')
+	TARGET_FOLDER_BUTTON.click(add_folder, inputs = [ TARGET_FOLDER, TARGET_RECURSIVE ], outputs = list_outputs, show_progress = 'hidden')
+	TARGET_REMOVE_BUTTON.click(remove_selected, inputs = TARGET_LIST, outputs = list_outputs, show_progress = 'hidden')
+	TARGET_CLEAR_BUTTON.click(clear_targets, outputs = list_outputs, show_progress = 'hidden')
+	TARGET_PREVIEW.change(select_preview, inputs = TARGET_PREVIEW, outputs = [ TARGET_IMAGE, TARGET_VIDEO ], show_progress = 'hidden')
 
 
-def update(file : File) -> Tuple[gradio.Image, gradio.Video]:
+def add_files(files : object) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.File]:
+	incoming = upload_paths(files)
+
+	if not incoming:
+		return list_view(session_targets(), state_manager.get_item('target_path')) + (gradio.skip(),)
+
+	return store_paths(append_targets(session_targets(), incoming), added_note(session_targets(), incoming)) + (gradio.File(value = None, file_count = 'multiple', label = translator.get('uis.target_add_files')),)
+
+
+def add_folder(folder_path : str, recursive : bool) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+	current = session_targets()
+	normalized = normalize_path(folder_path)
+
+	if not normalized or not os.path.exists(normalized):
+		return list_view(current, state_manager.get_item('target_path'), translator.get('uis.target_folder_missing'))
+
+	if is_media(normalized):
+		incoming = [ normalized ]
+		skipped = 0
+	elif is_directory(normalized):
+		incoming, skipped = scan_directory(normalized, bool(recursive))
+	else:
+		return list_view(current, state_manager.get_item('target_path'), translator.get('uis.target_folder_missing'))
+
+	if not incoming and not skipped:
+		return list_view(current, state_manager.get_item('target_path'), translator.get('uis.target_folder_empty'))
+
+	merged = append_targets(current, incoming)
+	note = added_note(current, incoming, skipped)
+
+	if len(merged) >= TARGET_LIST_LIMIT:
+		note = note + ' ' + translator.get('uis.target_list_limit').format(limit = TARGET_LIST_LIMIT)
+
+	return store_paths(merged, note)
+
+
+def remove_selected(selected : Optional[Sequence[str]]) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+	current = session_targets()
+
+	if not selected:
+		return list_view(current, state_manager.get_item('target_path'), translator.get('uis.target_remove_none'))
+
+	return store_paths(remove_targets(current, selected))
+
+
+def clear_targets() -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
 	clear_faces()
+	return store_paths([])
 
-	if file and is_image(file.name):
-		state_manager.set_item('target_path', file.name)
-		return gradio.Image(value = file.name, visible = True), gradio.Video(value = None, visible = False)
 
-	if file and is_video(file.name):
-		state_manager.set_item('target_path', file.name)
-		return gradio.Image(value = None, visible = False), gradio.Video(value = file.name, visible = True)
+def select_preview(preview_path : Optional[str]) -> Tuple[gradio.Image, gradio.Video]:
+	paths = session_targets() or active_targets()
+	chosen = preview_target(paths, preview_path)
+	sync_preview(chosen)
 
-	state_manager.clear_item('target_path')
-	return gradio.Image(value = None, visible = False), gradio.Video(value = None, visible = False)
+	if isinstance(state_manager.get_item('target_paths'), list):
+		remember_targets(session_targets(), chosen)
+	elif chosen:
+		state_manager.set_item('target_path', chosen)
+	else:
+		state_manager.clear_item('target_path')
+
+	return media_view(chosen)
+
+
+def store_paths(paths : List[str], note : Optional[str] = None) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+	preview = preview_target(paths, state_manager.get_item('target_path'))
+	sync_preview(preview)
+	remember_targets(paths, preview)
+	return list_view(paths, preview, note)
+
+
+def sync_preview(preview : Optional[str]) -> None:
+	previous = state_manager.get_item('target_path')
+
+	if (previous or None) != (preview or None):
+		clear_faces()
+
+
+def list_view(paths : Sequence[str], preview : Optional[str], note : Optional[str] = None) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+	choices = target_choices(paths)
+	chosen = preview_target(paths, preview)
+
+	return (
+		gradio.Markdown(value = describe_targets(paths, note), elem_classes = 'upload-help'),
+		gradio.CheckboxGroup(choices = choices, value = [], label = translator.get('uis.target_list'), elem_classes = [ 'target-list' ]),
+		gradio.Dropdown(choices = choices, value = chosen, visible = len(paths) > 1, label = translator.get('uis.target_preview'), filterable = True),
+		*media_view(chosen)
+	)
+
+
+def media_view(preview : Optional[str]) -> Tuple[gradio.Image, gradio.Video]:
+	if preview and is_image(preview):
+		return gradio.Image(value = preview, visible = True, show_label = False), gradio.Video(value = None, visible = False)
+
+	if preview and is_video(preview):
+		return gradio.Image(value = None, visible = False, show_label = False), gradio.Video(value = preview, visible = True)
+
+	return gradio.Image(value = None, visible = False, show_label = False), gradio.Video(value = None, visible = False)
+
+
+def target_choices(paths : Sequence[str]) -> List[Tuple[str, str]]:
+	return [ (choice_label(path, paths), path) for path in paths ]
+
+
+def describe_targets(paths : Sequence[str], note : Optional[str] = None) -> str:
+	if not paths:
+		text = translator.get('uis.target_list_empty')
+	else:
+		images = sum(1 for path in paths if is_image(path))
+		videos = sum(1 for path in paths if is_video(path))
+		text = translator.get('uis.target_list_count').format(count = len(paths), images = images, videos = videos)
+
+		if len(paths) > 1:
+			text += ' ' + translator.get('uis.target_batch_hint')
+		else:
+			text += ' ' + translator.get('uis.target_single_hint')
+
+	if note:
+		return note + '\n\n' + text
+
+	return text
+
+
+def added_note(current : Sequence[str], incoming : Sequence[str], skipped : int = 0) -> str:
+	merged = append_targets(current, incoming)
+	added = len(merged) - len([ path for path in current if is_media(path) ])
+	skipped += sum(1 for path in incoming if path and not is_media(path))
+
+	if added <= 0 and skipped <= 0:
+		return translator.get('uis.target_nothing_new')
+
+	return translator.get('uis.target_added').format(added = max(added, 0), skipped = skipped)

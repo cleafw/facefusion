@@ -758,6 +758,18 @@
 	line-height: 1.6;
 }
 
+:root:root:root:root .ai-docs-actions
+{
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+:root:root:root:root .ai-docs-body
+{
+	max-height: 70vh;
+	overflow: auto;
+}
+
 :root:root:root:root .shell-status
 {
 	min-height: 0 !important;
@@ -873,4 +885,19 @@
 :root:root:root:root .ff-dock-settings
 {
 	margin-top: 0.15rem;
+}
+
+:root:root:root:root .target-list
+{
+	max-height: 16rem;
+	overflow: auto;
+	border: 1px solid var(--ff-border);
+	border-radius: var(--ff-radius);
+	padding: 0.35rem 0.6rem;
+}
+
+:root:root:root:root .target-actions
+{
+	align-items: end;
+	gap: 0.4rem;
 }

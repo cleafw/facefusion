@@ -6,6 +6,7 @@ from facefusion import state_manager, translator
 from facefusion.processors.modules.face_debugger import choices as face_debugger_choices
 from facefusion.processors.modules.face_debugger.types import FaceDebuggerItem
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
 
 FACE_DEBUGGER_ITEMS_CHECKBOX_GROUP : Optional[gradio.CheckboxGroup] = None
 
@@ -29,12 +30,12 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = FACE_DEBUGGER_ITEMS_CHECKBOX_GROUP, show_progress = 'hidden')
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = FACE_DEBUGGER_ITEMS_CHECKBOX_GROUP, queue = False, show_progress = 'hidden')
 
 
-def remote_update(processors : List[str]) -> gradio.CheckboxGroup:
-	has_face_debugger = 'face_debugger' in processors
-	return gradio.CheckboxGroup(visible = has_face_debugger)
+def remote_update(processors : List[str]) -> dict:
+	processors = coerce_ui_processors(processors)
+	return gradio.update(visible = mount_visibility('face_debugger' in processors))
 
 
 def update_face_debugger_items(face_debugger_items : List[FaceDebuggerItem]) -> None:

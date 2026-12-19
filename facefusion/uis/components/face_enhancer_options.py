@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.face_enhancer import choices as face_enhancer_choices
 from facefusion.processors.modules.face_enhancer.types import FaceEnhancerModel, FaceEnhancerWeight
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
 from facefusion.uis.ui_helper import fixed_dropdown
 
 FACE_ENHANCER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -58,12 +59,17 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FACE_ENHANCER_MODEL_DROPDOWN, FACE_ENHANCER_BLEND_SLIDER, FACE_ENHANCER_WEIGHT_SLIDER ], show_progress = 'hidden')
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FACE_ENHANCER_MODEL_DROPDOWN, FACE_ENHANCER_BLEND_SLIDER, FACE_ENHANCER_WEIGHT_SLIDER ], queue = False, show_progress = 'hidden')
 
 
-def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Slider, gradio.Slider]:
+def remote_update(processors : List[str]) -> Tuple[dict, dict, dict]:
+	processors = coerce_ui_processors(processors)
 	has_face_enhancer = 'face_enhancer' in processors
-	return fixed_dropdown(visible = has_face_enhancer), gradio.Slider(visible = has_face_enhancer), gradio.Slider(visible = has_face_enhancer and load_processor_module('face_enhancer').get_inference_pool() and load_processor_module('face_enhancer').has_weight_input())
+	weight_shown = False
+	if has_face_enhancer:
+		face_enhancer_module = load_processor_module('face_enhancer')
+		weight_shown = bool(face_enhancer_module.get_inference_pool() and face_enhancer_module.has_weight_input())
+	return gradio.update(visible = mount_visibility(has_face_enhancer)), gradio.update(visible = mount_visibility(has_face_enhancer)), gradio.update(visible = mount_visibility(weight_shown))
 
 
 def update_face_enhancer_model(face_enhancer_model : FaceEnhancerModel) -> Tuple[gradio.Dropdown, gradio.Slider]:

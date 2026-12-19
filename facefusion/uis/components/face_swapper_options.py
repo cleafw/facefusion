@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.face_swapper import choices as face_swapper_choices
 from facefusion.processors.modules.face_swapper.types import FaceSwapperModel, FaceSwapperWeight
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
 from facefusion.uis.ui_helper import fixed_dropdown
 
 FACE_SWAPPER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -65,12 +66,14 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FACE_SWAPPER_MODEL_DROPDOWN, FACE_SWAPPER_PIXEL_BOOST_DROPDOWN, FACE_SWAPPER_WEIGHT_SLIDER, FACE_SWAPPER_MODEL_MARKDOWN ], show_progress = 'hidden')
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ FACE_SWAPPER_MODEL_DROPDOWN, FACE_SWAPPER_PIXEL_BOOST_DROPDOWN, FACE_SWAPPER_WEIGHT_SLIDER, FACE_SWAPPER_MODEL_MARKDOWN ], queue = False, show_progress = 'hidden')
 
 
-def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Dropdown, gradio.Slider, gradio.Markdown]:
+def remote_update(processors : List[str]) -> Tuple[dict, dict, dict, dict]:
+	processors = coerce_ui_processors(processors)
 	has_face_swapper = 'face_swapper' in processors
-	return fixed_dropdown(visible = has_face_swapper), fixed_dropdown(visible = has_face_swapper), gradio.Slider(visible = has_face_swapper and has_face_swapper_weight()), gradio.Markdown(value = resolve_model_help(state_manager.get_item('face_swapper_model')), visible = has_face_swapper)
+	visibility = mount_visibility(has_face_swapper)
+	return gradio.update(visible = visibility), gradio.update(visible = visibility), gradio.update(visible = mount_visibility(has_face_swapper and has_face_swapper_weight())), gradio.update(value = resolve_model_help(state_manager.get_item('face_swapper_model')), visible = visibility)
 
 
 def update_face_swapper_model(face_swapper_model : FaceSwapperModel) -> Tuple[gradio.Dropdown, gradio.Dropdown, gradio.Slider, gradio.Markdown]:

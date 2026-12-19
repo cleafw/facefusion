@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.lip_syncer import choices as lip_syncer_choices
 from facefusion.processors.modules.lip_syncer.types import LipSyncerModel, LipSyncerWeight
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
 from facefusion.uis.ui_helper import fixed_dropdown
 
 LIP_SYNCER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -45,12 +46,13 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ LIP_SYNCER_MODEL_DROPDOWN, LIP_SYNCER_WEIGHT_SLIDER ], show_progress = 'hidden')
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ LIP_SYNCER_MODEL_DROPDOWN, LIP_SYNCER_WEIGHT_SLIDER ], queue = False, show_progress = 'hidden')
 
 
-def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Slider]:
-	has_lip_syncer = 'lip_syncer' in processors
-	return fixed_dropdown(visible = has_lip_syncer), gradio.Slider(visible = has_lip_syncer)
+def remote_update(processors : List[str]) -> Tuple[dict, dict]:
+	processors = coerce_ui_processors(processors)
+	visibility = mount_visibility('lip_syncer' in processors)
+	return gradio.update(visible = visibility), gradio.update(visible = visibility)
 
 
 def update_lip_syncer_model(lip_syncer_model : LipSyncerModel) -> gradio.Dropdown:

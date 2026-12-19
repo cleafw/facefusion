@@ -12,6 +12,7 @@ import gradio
 from facefusion import state_manager, translator
 from facefusion.filesystem import is_video
 from facefusion.uis.core import get_ui_component, get_ui_components
+from facefusion.uis.processor_selection import coerce_ui_processors
 from facefusion.uis.ui_helper import fixed_dropdown
 
 # Panels the user can pin under the preview. Order is the checkbox order.
@@ -270,7 +271,7 @@ def _processor_option_update(panel_id : str, processors : List[str]) -> dict:
 
 
 def sync_processor_option_panels(processors : Optional[List[str]]) -> tuple:
-	selected = list(processors or [])
+	selected = coerce_ui_processors(processors)
 	return tuple(_processor_option_update(panel_id, selected) for panel_id in _processor_option_ids())
 
 

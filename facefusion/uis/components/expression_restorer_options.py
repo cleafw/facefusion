@@ -8,6 +8,7 @@ from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.expression_restorer import choices as expression_restorer_choices
 from facefusion.processors.modules.expression_restorer.types import ExpressionRestorerArea, ExpressionRestorerModel
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
 from facefusion.uis.ui_helper import fixed_dropdown
 
 EXPRESSION_RESTORER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -56,12 +57,13 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ EXPRESSION_RESTORER_MODEL_DROPDOWN, EXPRESSION_RESTORER_FACTOR_SLIDER, EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP ], show_progress = 'hidden')
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ EXPRESSION_RESTORER_MODEL_DROPDOWN, EXPRESSION_RESTORER_FACTOR_SLIDER, EXPRESSION_RESTORER_AREAS_CHECKBOX_GROUP ], queue = False, show_progress = 'hidden')
 
 
-def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Slider, gradio.CheckboxGroup]:
-	has_expression_restorer = 'expression_restorer' in processors
-	return fixed_dropdown(visible = has_expression_restorer), gradio.Slider(visible = has_expression_restorer), gradio.CheckboxGroup(visible = has_expression_restorer)
+def remote_update(processors : List[str]) -> Tuple[dict, dict, dict]:
+	processors = coerce_ui_processors(processors)
+	visibility = mount_visibility('expression_restorer' in processors)
+	return gradio.update(visible = visibility), gradio.update(visible = visibility), gradio.update(visible = visibility)
 
 
 def update_expression_restorer_model(expression_restorer_model : ExpressionRestorerModel) -> gradio.Dropdown:

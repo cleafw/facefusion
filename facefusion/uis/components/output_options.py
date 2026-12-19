@@ -11,6 +11,7 @@ from facefusion.processors.modules.frame_enhancer.core import create_static_mode
 from facefusion.processors.modules.frame_enhancer.types import FrameEnhancerModel
 from facefusion.types import AudioEncoder, Fps, Scale, VideoEncoder, VideoPreset
 from facefusion.uis.core import get_ui_component, get_ui_components, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors
 from facefusion.vision import detect_video_fps
 from facefusion.uis.ui_helper import fixed_dropdown
 
@@ -137,7 +138,7 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(update_output_scale_by_processors, inputs = processors_checkbox_group, outputs = [ OUTPUT_IMAGE_SCALE_SLIDER, OUTPUT_VIDEO_SCALE_SLIDER ], show_progress = 'hidden')
+		processors_checkbox_group.change(update_output_scale_by_processors, inputs = processors_checkbox_group, outputs = [ OUTPUT_IMAGE_SCALE_SLIDER, OUTPUT_VIDEO_SCALE_SLIDER ], queue = False, show_progress = 'hidden')
 
 	for ui_component in get_ui_components(
 	[
@@ -165,6 +166,7 @@ def update_output_scale_by_frame_enhancer_model(frame_enhancer_model : FrameEnha
 
 
 def update_output_scale_by_processors(processors : List[str]) -> Tuple[gradio.Slider, gradio.Slider]:
+	processors = coerce_ui_processors(processors)
 	if 'frame_enhancer' in processors:
 		frame_enhancer_model = state_manager.get_item('frame_enhancer_model')
 		frame_enhancer_scale = create_static_model_set('full').get(frame_enhancer_model).get('scale')

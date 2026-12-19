@@ -9,6 +9,7 @@ from facefusion.processors.modules.background_remover import choices as backgrou
 from facefusion.processors.modules.background_remover.types import BackgroundRemoverModel
 from facefusion.sanitizer import sanitize_int_range
 from facefusion.uis.core import get_ui_component, register_ui_component
+from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
 from facefusion.uis.ui_helper import fixed_dropdown
 
 BACKGROUND_REMOVER_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -133,12 +134,13 @@ def listen() -> None:
 
 	processors_checkbox_group = get_ui_component('processors_checkbox_group')
 	if processors_checkbox_group:
-		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ BACKGROUND_REMOVER_MODEL_DROPDOWN, BACKGROUND_REMOVER_FILL_COLOR_WRAPPER, BACKGROUND_REMOVER_DESPILL_COLOR_WRAPPER ], show_progress = 'hidden')
+		processors_checkbox_group.change(remote_update, inputs = processors_checkbox_group, outputs = [ BACKGROUND_REMOVER_MODEL_DROPDOWN, BACKGROUND_REMOVER_FILL_COLOR_WRAPPER, BACKGROUND_REMOVER_DESPILL_COLOR_WRAPPER ], queue = False, show_progress = 'hidden')
 
 
-def remote_update(processors : List[str]) -> Tuple[gradio.Dropdown, gradio.Group, gradio.Group]:
-	has_background_remover = 'background_remover' in processors
-	return fixed_dropdown(visible = has_background_remover), gradio.Group(visible = has_background_remover), gradio.Group(visible = has_background_remover)
+def remote_update(processors : List[str]) -> Tuple[dict, dict, dict]:
+	processors = coerce_ui_processors(processors)
+	visibility = mount_visibility('background_remover' in processors)
+	return gradio.update(visible = visibility), gradio.update(visible = visibility), gradio.update(visible = visibility)
 
 
 def update_background_remover_model(background_remover_model : BackgroundRemoverModel) -> gradio.Dropdown:

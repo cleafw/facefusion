@@ -22,6 +22,9 @@ _STATUS : Dict[str, Any] =\
 	'total': 0,
 	'unit': '',
 	'rate': 0.0,
+	'queue_index': 0,
+	'queue_total': 0,
+	'step_label': '',
 	'updated_at': 0.0
 }
 
@@ -32,6 +35,21 @@ def bind_file_name(progress : Any, file_name : str) -> None:
 
 def clear_file_name(progress : Any) -> None:
 	_FILE_NAMES.pop(id(progress), None)
+
+
+def set_queue(index : int, total : int, step_label : str = '') -> None:
+	_STATUS['queue_index'] = int(index)
+	_STATUS['queue_total'] = int(total)
+	_STATUS['step_label'] = step_label or ''
+	_STATUS['active'] = True
+	_STATUS['kind'] = 'download'
+	_STATUS['label'] = step_label or ''
+	_STATUS['file_name'] = ''
+	_STATUS['current'] = 0
+	_STATUS['total'] = 0
+	_STATUS['unit'] = ''
+	_STATUS['rate'] = 0.0
+	_STATUS['updated_at'] = time.time()
 
 
 def start_file(file_name : str) -> None:
@@ -49,7 +67,12 @@ def start_file(file_name : str) -> None:
 
 def cancel_pending(file_name : str) -> None:
 	if _STATUS.get('file_name') == file_name and not int(_STATUS.get('total') or 0):
+		kept_index = int(_STATUS.get('queue_index') or 0)
+		kept_total = int(_STATUS.get('queue_total') or 0)
+		kept_label = _STATUS.get('step_label') or ''
 		reset()
+		if kept_total:
+			set_queue(kept_index, kept_total, kept_label)
 
 
 def observe_tqdm(progress : Any) -> None:
@@ -76,6 +99,9 @@ def set_label(label : str) -> None:
 	_STATUS['total'] = 0
 	_STATUS['unit'] = ''
 	_STATUS['rate'] = 0.0
+	_STATUS['queue_index'] = 0
+	_STATUS['queue_total'] = 0
+	_STATUS['step_label'] = ''
 	_STATUS['updated_at'] = time.time()
 
 
@@ -88,6 +114,9 @@ def finish(label : str) -> None:
 	_STATUS['total'] = 1
 	_STATUS['unit'] = ''
 	_STATUS['rate'] = 0.0
+	_STATUS['queue_index'] = 0
+	_STATUS['queue_total'] = 0
+	_STATUS['step_label'] = ''
 	_STATUS['updated_at'] = time.time()
 
 
@@ -104,6 +133,9 @@ def reset() -> None:
 		'total': 0,
 		'unit': '',
 		'rate': 0.0,
+		'queue_index': 0,
+		'queue_total': 0,
+		'step_label': '',
 		'updated_at': 0.0
 	})
 
@@ -150,7 +182,21 @@ def render_progress_markup() -> str:
 	current = int(data.get('current') or 0)
 	total = int(data.get('total') or 0)
 	unit = data.get('unit') or ''
-	title = file_name or label
+	queue_total = int(data.get('queue_total') or 0)
+	queue_index = int(data.get('queue_index') or 0)
+	step_name = data.get('step_label') or ''
+	title_parts = []
+
+	if queue_total:
+		title_parts.append(str(queue_index) + '/' + str(queue_total))
+	if step_name:
+		title_parts.append(step_name)
+	if file_name and file_name != step_name:
+		title_parts.append(file_name)
+	elif label and label != step_name:
+		title_parts.append(label)
+
+	title = ' · '.join(title_parts)
 
 	if total > 0:
 		percent = max(0, min(100, int(current * 100 / total)))
@@ -221,6 +267,9 @@ def _idle_state() -> Dict[str, Any]:
 		'total': 0,
 		'unit': '',
 		'rate': 0.0,
+		'queue_index': 0,
+		'queue_total': 0,
+		'step_label': '',
 		'updated_at': 0.0
 	}
 

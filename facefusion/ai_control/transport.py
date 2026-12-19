@@ -3,7 +3,7 @@ import json
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlsplit
 
 from facefusion.ai_control import protocol, service
@@ -11,6 +11,51 @@ from facefusion.ai_control.service import ControlError
 
 
 _LOOPBACK_HOSTS = { '127.0.0.1', 'localhost', '::1' }
+_HTTP_BASE : Optional[str] = None
+_DOC_PATHS = { '/api/docs', '/api/ai-docs', '/api/docs.md' }
+
+
+def remember_http_base(host : str, port : int) -> None:
+	global _HTTP_BASE
+
+	shown = host or '127.0.0.1'
+
+	if shown in [ '0.0.0.0', '::', '' ]:
+		shown = '127.0.0.1'
+
+	if ':' in shown and not shown.startswith('['):
+		shown = '[' + shown + ']'
+
+	_HTTP_BASE = 'http://{host}:{port}'.format(host = shown, port = int(port))
+
+
+def current_http_base() -> Optional[str]:
+	return _HTTP_BASE
+
+
+def clear_http_base() -> None:
+	global _HTTP_BASE
+
+	_HTTP_BASE = None
+
+
+def _track_server(server : 'ControlServer') -> None:
+	host, port = server.server_address
+	remember_http_base(str(host), int(port))
+	original = server.shutdown
+
+	def shutdown() -> None:
+		clear_http_base()
+		original()
+
+	server.shutdown = shutdown # type: ignore[method-assign]
+
+
+def _announce(server : 'ControlServer') -> None:
+	host, port = server.server_address
+	sys.stderr.write('FaceFusion AI API http://{host}:{port}/mcp\n'.format(host = host, port = port))
+	base = current_http_base() or 'http://{host}:{port}'.format(host = host, port = port)
+	sys.stderr.write('FaceFusion AI docs {base}/api/docs\n'.format(base = base))
 
 
 def warn_host(host : str) -> None:
@@ -44,15 +89,38 @@ class ControlHandler(BaseHTTPRequestHandler):
 		except Exception:
 			return False
 
-	def _send_json(self, status : int, payload : Any) -> None:
-		raw = json.dumps(payload, ensure_ascii = False).encode('utf-8')
+	def _send_body(self, status : int, raw : bytes, content_type : str, disposition : Optional[str] = None) -> None:
 		self.send_response(status)
-		self.send_header('Content-Type', 'application/json; charset=utf-8')
+		self.send_header('Content-Type', content_type)
 		self.send_header('Content-Length', str(len(raw)))
+
+		if disposition:
+			self.send_header('Content-Disposition', disposition)
+
 		self.send_header('Access-Control-Allow-Origin', 'http://127.0.0.1')
 		self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
 		self.end_headers()
 		self.wfile.write(raw)
+
+	def _send_json(self, status : int, payload : Any) -> None:
+		raw = json.dumps(payload, ensure_ascii = False).encode('utf-8')
+		self._send_body(status, raw, 'application/json; charset=utf-8')
+
+	def _send_docs(self, path : str, query : Dict[str, List[str]]) -> None:
+		from facefusion.ai_control import docs as api_docs
+
+		host = self.headers.get('Host')
+		base = 'http://' + host if host else (current_http_base() or 'http://127.0.0.1:7861')
+		accept = self.headers.get('Accept') or ''
+		markdown_requested = path == '/api/docs.md' or query.get('format', [ '' ])[0] == 'markdown' or 'text/markdown' in accept
+
+		if markdown_requested:
+			body = api_docs.render_markdown().encode('utf-8')
+			disposition = 'attachment; filename="API.md"' if path == '/api/docs.md' else None
+			self._send_body(200, body, 'text/markdown; charset=utf-8', disposition)
+			return
+
+		self._send_json(200, api_docs.catalog(base))
 
 	def _send_error(self, status : int, code : str, message : str) -> None:
 		self._send_json(status, { 'ok': False, 'error': { 'code': code, 'message': message } })
@@ -69,6 +137,10 @@ class ControlHandler(BaseHTTPRequestHandler):
 		query = parse_qs(parts.query)
 
 		try:
+			if parts.path in _DOC_PATHS:
+				self._send_docs(parts.path, query)
+				return
+
 			if parts.path == '/mcp/sse':
 				self._send_sse()
 				return
@@ -184,6 +256,7 @@ def _bind(host : str, port : int) -> ControlServer:
 	warn_host(host)
 	server = ControlServer((host, int(port)), ControlHandler)
 	service.set_shutdown_hook(lambda : _shutdown_later(server))
+	_track_server(server)
 	return server
 
 
@@ -191,7 +264,7 @@ def _serve_thread(host : str, port : int) -> Tuple[ControlServer, threading.Thre
 	server = _bind(host, port)
 	thread = threading.Thread(target = server.serve_forever, name = 'facefusion-ai-http', daemon = True)
 	thread.start()
-	sys.stderr.write('FaceFusion AI API http://{host}:{port}/mcp\n'.format(host = server.server_address[0], port = server.server_address[1]))
+	_announce(server)
 	return server, thread
 
 
@@ -271,7 +344,7 @@ def serve_http(host : str = '127.0.0.1', port : int = 7861, jobs_path : Optional
 	service.bootstrap(jobs_path = jobs_path, force = True)
 	service.set_token(token)
 	server = _bind(host, port)
-	sys.stderr.write('FaceFusion AI API http://{host}:{port}/mcp\n'.format(host = server.server_address[0], port = server.server_address[1]))
+	_announce(server)
 
 	try:
 		server.serve_forever()
@@ -300,7 +373,7 @@ def serve_from_cli(args : Dict[str, Any]) -> int:
 
 def _serve_attached_http(host : str, port : int) -> int:
 	server = _bind(host, port)
-	sys.stderr.write('FaceFusion AI API http://{host}:{port}/mcp\n'.format(host = server.server_address[0], port = server.server_address[1]))
+	_announce(server)
 
 	try:
 		server.serve_forever()

@@ -9,6 +9,7 @@ import facefusion.choices
 from facefusion import benchmarker, cli_helper, config, content_analyser, hash_helper, logger, state_manager, translator
 from facefusion.args import apply_args, collect_job_args, reduce_job_args, reduce_step_args
 from facefusion.download import conditional_download_hashes, conditional_download_sources
+from facefusion.download_status import set_label
 from facefusion.exit_helper import hard_exit, signal_exit
 from facefusion.filesystem import get_file_extension, get_file_name, is_video, resolve_file_paths, resolve_file_pattern
 from facefusion.jobs import job_helper, job_manager, job_runner
@@ -337,7 +338,12 @@ def process_step(job_id : str, step_index : int, step_args : Args) -> bool:
 	step_args.update(collect_job_args())
 	apply_args(step_args, state_manager.set_item)
 
-	logger.info(translator.get('processing_step').format(step_current = step_index + 1, step_total = step_total), __name__)
+	progress_label = translator.get('processing_step').format(step_current = step_index + 1, step_total = step_total)
+	logger.info(progress_label, __name__)
+
+	if step_total > 1:
+		set_label(progress_label)
+
 	if common_pre_check() and processors_pre_check():
 		error_code = conditional_process()
 		return error_code == 0

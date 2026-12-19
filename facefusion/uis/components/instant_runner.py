@@ -1,15 +1,17 @@
 from time import sleep
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 import gradio
 
-from facefusion import process_manager, state_manager, translator
+from facefusion import logger, process_manager, state_manager, translator
 from facefusion.args import collect_step_args
 from facefusion.core import process_step
+from facefusion.download_status import finish, set_label
 from facefusion.filesystem import is_directory, is_image, is_video
 from facefusion.jobs import job_helper, job_manager, job_runner, job_store
 from facefusion.temp_helper import clear_temp_directory
 from facefusion.types import Args, UiWorkflow
+from facefusion.uis.batch_targets import active_targets, build_batch_steps, preview_target, queue_batch_job, remember_targets
 from facefusion.uis.components.ui_workflow import mode_classes
 from facefusion.uis.core import get_ui_component
 from facefusion.uis.ui_helper import suggest_output_path
@@ -80,17 +82,63 @@ def start() -> Tuple[gradio.Button, gradio.Button]:
 
 def run() -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 	step_args = collect_step_args()
-	output_path = step_args.get('output_path')
+	remembered_output = step_args.get('output_path')
+	targets = active_targets()
+
+	if len(targets) > 1:
+		return run_batch(step_args, targets, remembered_output)
+
+	if len(targets) == 1:
+		state_manager.set_item('target_path', targets[0])
+		step_args['target_path'] = targets[0]
 
 	if is_directory(step_args.get('output_path')):
 		step_args['output_path'] = suggest_output_path(step_args.get('output_path'), state_manager.get_item('target_path'))
 	if job_manager.init_jobs(state_manager.get_item('jobs_path')):
 		create_and_run_job(step_args)
-		state_manager.set_item('output_path', output_path)
-	if is_image(step_args.get('output_path')):
-		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = step_args.get('output_path'), visible = True), gradio.Video(value = None, visible = False)
-	if is_video(step_args.get('output_path')):
-		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None, visible = False), gradio.Video(value = step_args.get('output_path'), visible = True)
+		state_manager.set_item('output_path', remembered_output)
+	return present_output(step_args.get('output_path'))
+
+
+def run_batch(step_args : Args, targets : List[str], remembered_output : Optional[str]) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+	steps = build_batch_steps(step_args, targets, remembered_output)
+	last_output = steps[-1].get('output_path') if steps else None
+	preview = preview_target(targets, state_manager.get_item('target_path'))
+
+	if steps and job_manager.init_jobs(state_manager.get_item('jobs_path')):
+		job_id = queue_batch_job(steps)
+
+		if job_id:
+			for key in job_store.get_job_keys():
+				state_manager.sync_item(key) #type:ignore[arg-type]
+
+			logger.info(translator.get('running_job').format(job_id = job_id), __name__)
+			set_label(translator.get('uis.target_batch_started').format(count = len(steps)))
+
+			if job_runner.run_job(job_id, process_step):
+				logger.info(translator.get('processing_job_succeeded').format(job_id = job_id), __name__)
+				finish(translator.get('uis.target_batch_finished').format(count = len(steps)))
+			else:
+				logger.error(translator.get('processing_job_failed').format(job_id = job_id), __name__)
+				set_label(translator.get('uis.target_batch_failed'))
+				last_output = None
+		else:
+			logger.error(translator.get('uis.target_batch_failed'), __name__)
+			last_output = None
+	else:
+		logger.error(translator.get('uis.target_batch_failed'), __name__)
+		last_output = None
+
+	state_manager.set_item('output_path', remembered_output)
+	remember_targets(targets, preview)
+	return present_output(last_output)
+
+
+def present_output(output_path : Optional[str]) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+	if is_image(output_path):
+		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = output_path, visible = True), gradio.Video(value = None, visible = False)
+	if is_video(output_path):
+		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None, visible = False), gradio.Video(value = output_path, visible = True)
 	return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None), gradio.Video(value = None)
 
 
@@ -111,6 +159,13 @@ def stop() -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 def clear() -> Tuple[gradio.Image, gradio.Video]:
 	while process_manager.is_processing():
 		sleep(0.5)
-	if state_manager.get_item('target_path'):
+	cleared = set()
+
+	for target_path in active_targets():
+		if target_path and target_path not in cleared:
+			clear_temp_directory(target_path)
+			cleared.add(target_path)
+
+	if state_manager.get_item('target_path') and state_manager.get_item('target_path') not in cleared:
 		clear_temp_directory(state_manager.get_item('target_path'))
 	return gradio.Image(value = None), gradio.Video(value = None)

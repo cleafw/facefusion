@@ -2,7 +2,7 @@
 
 接口是加在现有界面旁边的。`run` 不加参数时，界面和以前一样。状态以 `state_manager` 为准，不通过点击页面来改。
 
-设计、清单和验收见同目录的 `01` 到 `04`。
+设计、清单和验收见同目录的 `01` 到 `05`。给人看的工具说明是 `API.md`，由 `facefusion.ai_control.docs` 从当前工具表生成。
 
 ## 启动
 
@@ -48,6 +48,16 @@ python facefusion.py mcp --ai-http --ai-token change-me
 请求头：`Authorization: Bearer change-me`。
 
 默认只绑定环回地址。把 `--ai-host` 改成 `0.0.0.0` 或其他网卡地址时，没有令牌的接口等同于把本地处理能力暴露到网络上。需要对外时同时设置令牌，并且只放在可信网络里。
+
+## 接口文档
+
+三个入口用的是同一份正文。
+
+- 关于页：查看接口文档、复制文档地址、下载接口文档。没开 AI HTTP 时，查看和下载仍然可用。
+- 其他 AI：`GET http://127.0.0.1:7861/api/docs`。JSON 里有 `markdown` 和 `tools`。别名是 `/api/ai-docs`。
+- 下载原文：`GET http://127.0.0.1:7861/api/docs.md`，或关于页的下载按钮，得到 `API.md`。
+
+设置了 `--ai-token` 时，文档接口同样要带 `Authorization: Bearer <token>`。
 
 ## 代理调用示例
 

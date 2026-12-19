@@ -20,6 +20,7 @@
 | `catalog.py` | 功能目录：状态键、类型、合法值、UI/CLI 出处、优先级 |
 | `service.py` | 校验、写入、任务、预览计划、dry-run、下载开关 |
 | `protocol.py` | MCP JSON-RPC：`initialize`、`tools/list`、`tools/call`、`resources/*`、`ping` |
+| `docs.py` | 从工具表生成接口文档：Markdown、JSON 目录、`docs/ai-control/API.md` |
 | `transport.py` | stdio 换行 JSON，以及本机 HTTP |
 | `core.py` / `program.py` | 新命令 `mcp`，以及 `run --ai-http` |
 
@@ -29,6 +30,7 @@ stdio 使用一行一个 JSON 对象，也接受 `Content-Length` 头。日志�
 - `GET /mcp/sse`：先发 `event: endpoint`，`data: /mcp`，再心跳
 - `GET /health`、`GET /api/status|state|features|jobs|choices`
 - `POST /api/call`：`{"name","arguments"}`
+- `GET /api/docs` 与 `GET /api/ai-docs`：文档 JSON（`markdown`、`tools`）。`GET /api/docs.md` 是 Markdown 文件。详见 `05-docs-access.md`。
 
 默认绑定 `127.0.0.1:7861`。端口可用 `--ai-port` 或 `--port` 修改。
 

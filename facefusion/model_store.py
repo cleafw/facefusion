@@ -65,31 +65,32 @@ def open_models_directory() -> str:
 
 
 def download_selected_models() -> str:
-	from facefusion.processors.core import get_processors_modules
+	from facefusion.processor_download import download_processor_batch
 
-	processors = state_manager.get_item('processors') or []
+	processors = list(state_manager.get_item('processors') or [])
 	if not processors:
 		finish(translator.get('uis.download_no_processors'))
 		return describe_local_models() + '\n\n' + translator.get('uis.download_no_processors')
 
 	set_label(translator.get('uis.download_selected_started'))
-	for module in get_processors_modules(processors):
-		if not module.pre_check():
-			finish(translator.get('uis.download_failed'))
-			return describe_local_models() + '\n\n' + translator.get('uis.download_failed')
+	if not download_processor_batch(processors):
+		return describe_local_models() + '\n\n' + (translator.get('uis.download_failed') or '')
 
-	finish(translator.get('uis.download_finished'))
 	return describe_local_models()
 
 
 def download_scope_models(download_scope : DownloadScope) -> str:
 	from facefusion.core import download_models
+	from facefusion.processor_download import download_run_lock
 
 	download_scope = download_scope or 'lite'
 	state_manager.set_item('download_scope', download_scope)
 	set_label(translator.get('uis.download_scope_started').format(scope = translator.get('uis.download_scope_labels.' + download_scope) or download_scope))
 
-	if download_models(download_scope):
+	with download_run_lock():
+		downloaded = download_models(download_scope)
+
+	if downloaded:
 		finish(translator.get('uis.download_finished'))
 	else:
 		finish(translator.get('uis.download_failed'))

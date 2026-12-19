@@ -9,6 +9,13 @@ from facefusion.metadata import get as get_metadata
 PROTOCOL_VERSIONS = [ '2024-11-05', '2025-03-26', '2025-06-18' ]
 UI_KEYS = [ 'ui_workflow', 'ui_layouts', 'open_browser', 'preview_mode', 'preview_resolution', 'preview_frame', 'ui_view', 'show_guide', 'webcam_mode', 'webcam_resolution', 'webcam_fps', 'webcam_device_id' ]
 EXECUTION_KEYS = [ 'execution_providers', 'execution_device_ids', 'execution_thread_count', 'video_memory_strategy', 'log_level' ]
+RESOURCES =\
+[
+	{ 'uri': 'facefusion://status', 'name': 'status', 'mimeType': 'application/json', 'description': '语言、路径、处理器和进度。' },
+	{ 'uri': 'facefusion://state', 'name': 'state', 'mimeType': 'application/json', 'description': '功能目录里每个键的当前值。' },
+	{ 'uri': 'facefusion://features', 'name': 'features', 'mimeType': 'application/json', 'description': '可控制功能：键、类型、合法值和优先级。' },
+	{ 'uri': 'facefusion://jobs', 'name': 'jobs', 'mimeType': 'application/json', 'description': 'drafted、queued、completed、failed 中的任务。' }
+]
 
 
 def _flag(arguments : Dict[str, Any], key : str, default : bool = False) -> bool:
@@ -215,16 +222,7 @@ def handle(message : Any) -> Optional[Dict[str, Any]]:
 			return _error(message_id, -32603, str(exception))
 
 	if method == 'resources/list':
-		return _result(message_id,
-		{
-			'resources':
-			[
-				{ 'uri': 'facefusion://status', 'name': 'status', 'mimeType': 'application/json' },
-				{ 'uri': 'facefusion://state', 'name': 'state', 'mimeType': 'application/json' },
-				{ 'uri': 'facefusion://features', 'name': 'features', 'mimeType': 'application/json' },
-				{ 'uri': 'facefusion://jobs', 'name': 'jobs', 'mimeType': 'application/json' }
-			]
-		})
+		return _result(message_id, { 'resources': RESOURCES })
 
 	if method == 'resources/read':
 		try:

@@ -236,4 +236,12 @@ def listen() -> None:
 
 
 def run(ui : gradio.Blocks) -> None:
-	ui.launch(favicon_path = 'facefusion.ico', inbrowser = state_manager.get_item('open_browser'))
+	from os.path import dirname
+
+	from facefusion.ai_control.docs import canonical_markdown_path
+
+	ui.launch(
+		favicon_path = 'facefusion.ico',
+		inbrowser = state_manager.get_item('open_browser'),
+		allowed_paths = [ dirname(canonical_markdown_path()) ]
+	)

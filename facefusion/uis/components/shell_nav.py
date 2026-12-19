@@ -1,3 +1,4 @@
+import json
 import os
 from configparser import ConfigParser
 from typing import List, Optional
@@ -81,14 +82,34 @@ def register_views(columns : List[gradio.Column]) -> None:
 	VIEW_COLUMNS = columns
 
 
+def nav_script(view_id : str) -> str:
+	return """
+() => {
+	const viewId = __VIEW__;
+	const views = [ 'workspace', 'process', 'models', 'advanced', 'about' ];
+	views.forEach((id) => {
+		const column = document.getElementById('shell-view-' + id);
+		if (column) column.classList.toggle('is-inactive', id !== viewId);
+		const control = document.getElementById('shell-nav-' + id);
+		if (!control) return;
+		control.classList.toggle('is-selected', id === viewId);
+		const button = control.matches('button') ? control : control.querySelector('button');
+		if (!button) return;
+		button.classList.toggle('primary', id === viewId);
+		button.classList.toggle('secondary', id !== viewId);
+		button.classList.toggle('is-selected', id === viewId);
+	});
+	if (window.ffApplyDock) window.ffApplyDock(window.ffDockIds || []);
+}
+""".replace('__VIEW__', json.dumps(view_id))
+
+
 def listen() -> None:
 	if len(NAV_BUTTONS) != len(UI_VIEWS) or len(VIEW_COLUMNS) != len(UI_VIEWS):
 		return
 
-	outputs = VIEW_COLUMNS + NAV_BUTTONS
-
 	for button, view_id in zip(NAV_BUTTONS, UI_VIEWS):
-		button.click(switch_to(view_id), outputs = outputs, queue = False, show_progress = 'hidden')
+		button.click(switch_to(view_id), js = nav_script(view_id), outputs = NAV_BUTTONS, queue = False, show_progress = 'hidden')
 
 
 def switch_to(view_id : str):
@@ -105,11 +126,9 @@ def apply_view(view_id : str):
 	write_ui_view(view_id)
 	updates = []
 
-	# Keep every view mounted. visible=False unmounts children, and Gradio then
-	# fires their change handlers with an empty input list.
-	for view in UI_VIEWS:
-		updates.append(gradio.update(visible = True, elem_classes = view_classes(view, view == view_id)))
-
+	# Do not gr.update the view columns. They stay mounted and CSS hides the
+	# inactive ones. Updating a display:none column makes Gradio resubmit the
+	# processor checkboxes as an empty list and the step options disappear.
 	for view in UI_VIEWS:
 		selected = view == view_id
 		updates.append(gradio.update(

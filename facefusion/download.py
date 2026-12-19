@@ -2,7 +2,7 @@ import os
 import subprocess
 import time
 from functools import lru_cache
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 from tqdm import tqdm
@@ -13,6 +13,8 @@ from facefusion.download_status import bind_file_name, cancel_pending, clear_fil
 from facefusion.filesystem import get_file_name, get_file_size, is_file, remove_file
 from facefusion.hash_helper import validate_hash
 from facefusion.types import Command, DownloadProvider, DownloadSet
+
+_download_size_cache : Dict[str, int] = {}
 
 
 def open_curl(commands : List[Command]) -> subprocess.Popen[bytes]:
@@ -30,39 +32,51 @@ def conditional_download(download_directory_path : str, urls : List[str]) -> Non
 		download_size = get_static_download_size(url)
 
 		if initial_size < download_size:
-			start_file(download_file_name)
-			with tqdm(total = download_size, initial = initial_size, desc = translator.get('downloading'), unit = 'B', unit_scale = True, unit_divisor = 1024, ascii = ' =', disable = state_manager.get_item('log_level') in [ 'warn', 'error' ]) as progress:
-				bind_file_name(progress, download_file_name)
-				commands = curl_builder.chain(
-					curl_builder.download(url, download_file_path),
-					curl_builder.set_timeout(5),
-					curl_builder.set_retry(5)
-				)
-
-				open_curl(commands)
-				current_size = initial_size
-				progress.set_postfix(download_providers = state_manager.get_item('download_providers'), file_name = download_file_name)
-				observe_tqdm(progress)
-
-				try:
-					while current_size < download_size:
-						if is_file(download_file_path):
-							current_size = get_file_size(download_file_path)
-							if current_size > progress.n:
-								progress.update(current_size - progress.n)
-						observe_tqdm(progress)
-						if current_size >= download_size:
-							break
-						time.sleep(0.2)
-				finally:
-					observe_tqdm(progress)
-					clear_file_name(progress)
+			_download_file(url, download_file_path, download_file_name, download_size, initial_size)
+		elif not is_file(download_file_path):
+			_download_file(url, download_file_path, download_file_name, 0, 0)
 		else:
 			cancel_pending(download_file_name)
 
 
-@lru_cache(maxsize = 64)
+def _download_file(url : str, download_file_path : str, download_file_name : str, download_size : int, initial_size : int) -> None:
+	start_file(download_file_name)
+	progress_total = download_size if download_size > 0 else None
+
+	with tqdm(total = progress_total, initial = initial_size, desc = translator.get('downloading'), unit = 'B', unit_scale = True, unit_divisor = 1024, ascii = ' =', disable = state_manager.get_item('log_level') in [ 'warn', 'error' ]) as progress:
+		bind_file_name(progress, download_file_name)
+		commands = curl_builder.chain(
+			curl_builder.download(url, download_file_path),
+			curl_builder.set_timeout(5),
+			curl_builder.set_retry(5)
+		)
+
+		process = open_curl(commands)
+		current_size = initial_size
+		progress.set_postfix(download_providers = state_manager.get_item('download_providers'), file_name = download_file_name)
+		observe_tqdm(progress)
+
+		try:
+			while process.poll() is None and (download_size <= 0 or current_size < download_size):
+				if is_file(download_file_path):
+					current_size = get_file_size(download_file_path)
+					if current_size > progress.n:
+						progress.update(current_size - progress.n)
+				observe_tqdm(progress)
+				if download_size > 0 and current_size >= download_size:
+					break
+				time.sleep(0.2)
+		finally:
+			observe_tqdm(progress)
+			clear_file_name(progress)
+
+
 def get_static_download_size(url : str) -> int:
+	cached_size = _download_size_cache.get(url)
+
+	if cached_size:
+		return cached_size
+
 	commands = curl_builder.chain(
 		curl_builder.ping(url),
 		curl_builder.set_timeout(5)
@@ -70,15 +84,20 @@ def get_static_download_size(url : str) -> int:
 
 	process = open_curl(commands)
 	lines = reversed(process.stdout.readlines())
+	download_size = 0
 
 	if process.wait() == 0:
 		for line in lines:
 			__line__ = line.decode().lower()
 			if 'content-length:' in __line__:
 				_, content_length = __line__.split('content-length:')
-				return int(content_length)
+				download_size = int(content_length.strip())
+				break
 
-	return 0
+	if download_size > 0:
+		_download_size_cache[url] = download_size
+
+	return download_size
 
 
 @lru_cache(maxsize = 64)
