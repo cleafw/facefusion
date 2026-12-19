@@ -81,7 +81,47 @@ def init() -> None:
 	gradio.components.Number.raise_if_out_of_bounds = uis_overrides.mock #type:ignore[method-assign]
 
 
-def compose_boot_scripts(theme_js : str, panel_js : str) -> str:
+def model_badge_boot_script() -> str:
+	return """
+() => {
+	const isLocal = (text) => /^(?:[\\u2713\\u2714]\\s*)?\\[(已下载|Local)\\]/.test(text);
+	const isRemote = (text) => /^(?:[\\u2713\\u2714]\\s*)?\\[(需下载|Download)\\]/.test(text);
+	const tagNode = (node, text) => {
+		if (!node || !node.classList) return;
+		const clean = (text || '').trim();
+		const local = isLocal(clean);
+		const remote = !local && isRemote(clean);
+		node.classList.toggle('ff-model-local', local);
+		node.classList.toggle('ff-model-remote', remote);
+	};
+	const syncModelBadges = () => {
+		document.querySelectorAll('ul.options li.item').forEach((item) => {
+			tagNode(item, item.textContent || '');
+		});
+		document.querySelectorAll('.wrap-inner').forEach((wrap) => {
+			const input = wrap.querySelector('input');
+			if (input) tagNode(wrap, input.value || '');
+		});
+	};
+	syncModelBadges();
+	let badgeTimer = null;
+	const scheduleSync = () => {
+		requestAnimationFrame(syncModelBadges);
+		clearTimeout(badgeTimer);
+		badgeTimer = setTimeout(syncModelBadges, 35);
+	};
+	const observer = new MutationObserver(scheduleSync);
+	if (document.body) {
+		observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['value', 'class'] });
+	}
+	document.addEventListener('click', scheduleSync, true);
+	document.addEventListener('focusin', scheduleSync, true);
+	document.addEventListener('change', scheduleSync, true);
+}
+"""
+
+
+def compose_boot_scripts(*scripts : str) -> str:
 	def body(script : str) -> str:
 		text = script.strip()
 
@@ -93,14 +133,14 @@ def compose_boot_scripts(theme_js : str, panel_js : str) -> str:
 
 		return text
 
-	return '() => {\n' + body(theme_js) + '\n' + body(panel_js) + '\n}'
+	return '() => {\n' + '\n'.join(body(script) for script in scripts if script) + '\n}'
 
 
 def launch() -> None:
 	from facefusion.uis.components.panel_layout import boot_script as panel_boot_script
 
 	ui_layouts_total = len(state_manager.get_item('ui_layouts'))
-	with gradio.Blocks(theme = get_theme(), css = get_css(), js = compose_boot_scripts(theme_boot_script(), panel_boot_script()), title = metadata.get('name') + ' ' + metadata.get('version'), fill_width = True) as ui:
+	with gradio.Blocks(theme = get_theme(), css = get_css(), js = compose_boot_scripts(theme_boot_script(), panel_boot_script(), model_badge_boot_script()), title = metadata.get('name') + ' ' + metadata.get('version'), fill_width = True) as ui:
 		for ui_layout in state_manager.get_item('ui_layouts'):
 			ui_layout_module = load_ui_layout_module(ui_layout)
 
@@ -124,147 +164,154 @@ def launch() -> None:
 def get_theme() -> gradio.Theme:
 	return gradio.themes.Base(
 		primary_hue = gradio.themes.Color(
-			name = 'evidlane',
-			c50 = '#e7f6f6',
-			c100 = '#c9ecec',
-			c200 = '#99d8da',
-			c300 = '#5cddb3',
-			c400 = '#2aa89a',
-			c500 = '#007d80',
-			c600 = '#006b6e',
-			c700 = '#267e65',
-			c800 = '#08324b',
-			c900 = '#06263a',
-			c950 = '#041820'
+			name = 'studio-teal',
+			c50 = '#f0fdfa',
+			c100 = '#ccfbf1',
+			c200 = '#99f6e4',
+			c300 = '#5eead4',
+			c400 = '#2dd4bf',
+			c500 = '#14b8a6',
+			c600 = '#0d9488',
+			c700 = '#0f766e',
+			c800 = '#115e59',
+			c900 = '#134e4a',
+			c950 = '#042f2e'
 		),
 		secondary_hue = gradio.themes.Color(
-			name = 'evidlane-navy',
-			c50 = '#f8fbfa',
-			c100 = '#edf3f2',
-			c200 = '#dce7e7',
-			c300 = '#bddcda',
-			c400 = '#8ebfbc',
-			c500 = '#4d6b70',
-			c600 = '#365c66',
-			c700 = '#173841',
-			c800 = '#08324b',
-			c900 = '#06263a',
-			c950 = '#101010'
+			name = 'studio-slate',
+			c50 = '#f8fafc',
+			c100 = '#f1f5f9',
+			c200 = '#e2e8f0',
+			c300 = '#cbd5e1',
+			c400 = '#94a3b8',
+			c500 = '#64748b',
+			c600 = '#475569',
+			c700 = '#334155',
+			c800 = '#1e293b',
+			c900 = '#0f172a',
+			c950 = '#020617'
 		),
 		neutral_hue = gradio.themes.Color(
-			name = 'evidlane-neutral',
-			c50 = '#f8fbfa',
-			c100 = '#edf3f2',
-			c200 = '#dce7e7',
-			c300 = '#bddcda',
-			c400 = '#8ebfbc',
-			c500 = '#4d6b70',
-			c600 = '#365c66',
-			c700 = '#173841',
-			c800 = '#242424',
-			c900 = '#1c1c1c',
-			c950 = '#101010'
+			name = 'studio-neutral',
+			c50 = '#f8fafc',
+			c100 = '#f1f5f9',
+			c200 = '#e2e8f0',
+			c300 = '#cbd5e1',
+			c400 = '#94a3b8',
+			c500 = '#64748b',
+			c600 = '#475569',
+			c700 = '#334155',
+			c800 = '#1c222b',
+			c900 = '#161b22',
+			c950 = '#0d1117'
 		),
 		radius_size = Size(
-			xxs = '8px',
-			xs = '8px',
+			xxs = '6px',
+			xs = '6px',
 			sm = '8px',
-			md = '12px',
+			md = '10px',
 			lg = '12px',
-			xl = '12px',
-			xxl = '12px'
+			xl = '14px',
+			xxl = '16px'
 		),
 		font = [ 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'sans-serif' ]
 	).set(
-		body_background_fill = '#dce7e7',
-		body_background_fill_dark = '#101b21',
-		body_text_color = '#173841',
-		body_text_color_dark = '#e7f5f2',
-		body_text_color_subdued = '#4d6b70',
-		body_text_color_subdued_dark = '#c1dcda',
-		body_text_size = '0.95rem',
-		background_fill_primary = '#dce7e7',
-		background_fill_primary_dark = '#101b21',
-		background_fill_secondary = '#edf3f2',
-		background_fill_secondary_dark = '#17272c',
-		block_background_fill = '#f8fbfa',
-		block_background_fill_dark = '#17272c',
+		body_background_fill = '#f3f5f9',
+		body_background_fill_dark = '#0d1117',
+		body_text_color = '#0f172a',
+		body_text_color_dark = '#f1f5f9',
+		body_text_color_subdued = '#64748b',
+		body_text_color_subdued_dark = '#94a3b8',
+		body_text_size = '0.9rem',
+		background_fill_primary = '#f3f5f9',
+		background_fill_primary_dark = '#0d1117',
+		background_fill_secondary = '#f8fafc',
+		background_fill_secondary_dark = '#161b22',
+		block_background_fill = '#ffffff',
+		block_background_fill_dark = '#161b22',
 		block_border_width = '1px',
-		block_border_color = '#bddcda',
-		block_border_color_dark = '#295d5a',
-		block_label_background_fill = '#e4f3f1',
-		block_label_background_fill_dark = '#1a3336',
+		block_border_color = '#e2e8f0',
+		block_border_color_dark = '#2a3240',
+		block_label_background_fill = '#f1f5f9',
+		block_label_background_fill_dark = '#212834',
 		block_label_border_width = 'none',
-		block_label_margin = '0.5rem',
-		block_label_radius = '*radius_md',
-		block_label_text_color = '#173841',
-		block_label_text_size = '0.9rem',
-		block_label_text_color_dark = '#e7f5f2',
+		block_label_margin = '0.35rem',
+		block_label_padding = '0.25rem 0.55rem',
+		block_label_radius = '*radius_sm',
+		block_label_text_color = '#334155',
+		block_label_text_size = '0.82rem',
+		block_label_text_color_dark = '#e2e8f0',
 		block_label_text_weight = '600',
-		block_title_background_fill = '#e4f3f1',
-		block_title_background_fill_dark = '#1a3336',
-		block_title_padding = '*block_label_padding',
+		block_title_background_fill = '#f1f5f9',
+		block_title_background_fill_dark = '#212834',
+		block_title_padding = '0.45rem 0.75rem',
 		block_title_radius = '*block_label_radius',
-		block_title_text_color = '#173841',
-		block_title_text_color_dark = '#e7f5f2',
-		block_title_text_size = '0.95rem',
+		block_title_text_color = '#0f172a',
+		block_title_text_color_dark = '#f1f5f9',
+		block_title_text_size = '0.88rem',
 		block_title_text_weight = '600',
-		block_padding = '0.65rem',
-		border_color_accent = '#007d80',
-		border_color_accent_dark = '#67ddd3',
-		border_color_accent_subdued = '#bddcda',
-		border_color_accent_subdued_dark = '#295d5a',
-		border_color_primary = '#bddcda',
-		border_color_primary_dark = '#295d5a',
-		color_accent = '#007d80',
-		color_accent_soft = 'rgba(0, 125, 128, 0.12)',
-		color_accent_soft_dark = 'rgba(103, 221, 211, 0.14)',
-		link_text_color = '#007d80',
-		link_text_color_dark = '#67ddd3',
-		link_text_color_hover = '#006b6e',
-		link_text_color_hover_dark = '#8be9dc',
-		button_large_padding = '2rem 0.5rem',
-		button_large_text_weight = 'normal',
-		button_primary_background_fill = '#007d80',
-		button_primary_background_fill_hover = '#006b6e',
-		button_primary_background_fill_dark = '#67ddd3',
-		button_primary_background_fill_hover_dark = '#8be9dc',
-		button_primary_text_color = '#f6fffe',
-		button_primary_text_color_dark = '#071f2e',
+		block_padding = '0.6rem',
+		border_color_accent = '#0d9488',
+		border_color_accent_dark = '#2dd4bf',
+		border_color_accent_subdued = '#cbd5e1',
+		border_color_accent_subdued_dark = '#2a3240',
+		border_color_primary = '#e2e8f0',
+		border_color_primary_dark = '#2a3240',
+		color_accent = '#0d9488',
+		color_accent_soft = 'rgba(13, 148, 136, 0.10)',
+		color_accent_soft_dark = 'rgba(45, 212, 191, 0.14)',
+		link_text_color = '#0d9488',
+		link_text_color_dark = '#2dd4bf',
+		link_text_color_hover = '#0f766e',
+		link_text_color_hover_dark = '#5eead4',
+		button_large_padding = '0.6rem 1rem',
+		button_large_text_weight = '600',
+		button_primary_background_fill = '#0d9488',
+		button_primary_background_fill_hover = '#0f766e',
+		button_primary_background_fill_dark = '#2dd4bf',
+		button_primary_background_fill_hover_dark = '#5eead4',
+		button_primary_text_color = '#ffffff',
+		button_primary_text_color_dark = '#042f2e',
 		button_secondary_background_fill = '#ffffff',
-		button_secondary_background_fill_dark = '#1a3336',
-		button_secondary_background_fill_hover = '#e4f3f1',
-		button_secondary_background_fill_hover_dark = '#173938',
-		button_secondary_text_color = '#173841',
-		button_secondary_text_color_dark = '#e7f5f2',
-		button_small_padding = '0.75rem',
-		button_small_text_size = '0.875rem',
+		button_secondary_background_fill_dark = '#212834',
+		button_secondary_background_fill_hover = '#f1f5f9',
+		button_secondary_background_fill_hover_dark = '#2b3444',
+		button_secondary_text_color = '#1e293b',
+		button_secondary_text_color_dark = '#e2e8f0',
+		button_secondary_border_color = '#cbd5e1',
+		button_secondary_border_color_dark = '#333d4d',
+		button_small_padding = '0.45rem 0.85rem',
+		button_small_text_size = '0.84rem',
 		checkbox_background_color = '#ffffff',
-		checkbox_background_color_dark = '#071f2e',
-		checkbox_background_color_selected = '#007d80',
-		checkbox_background_color_selected_dark = '#67ddd3',
-		checkbox_label_background_fill = '#f8fbfa',
-		checkbox_label_background_fill_dark = '#1a3336',
-		checkbox_label_background_fill_hover = '#e4f3f1',
-		checkbox_label_background_fill_hover_dark = '#173938',
-		checkbox_label_background_fill_selected = '#007d80',
-		checkbox_label_background_fill_selected_dark = '#67ddd3',
-		checkbox_label_text_color_selected = '#f6fffe',
-		checkbox_label_text_color_selected_dark = '#071f2e',
-		error_background_fill = '#ffffff',
-		error_background_fill_dark = '#17272c',
-		error_text_color = '#b42334',
-		error_text_color_dark = '#c44758',
+		checkbox_background_color_dark = '#12171f',
+		checkbox_background_color_selected = '#0d9488',
+		checkbox_background_color_selected_dark = '#2dd4bf',
+		checkbox_label_background_fill = '#ffffff',
+		checkbox_label_background_fill_dark = '#1c222b',
+		checkbox_label_background_fill_hover = '#f8fafc',
+		checkbox_label_background_fill_hover_dark = '#252d3a',
+		checkbox_label_background_fill_selected = '#0d9488',
+		checkbox_label_background_fill_selected_dark = '#2dd4bf',
+		checkbox_label_padding = '0.45rem 0.75rem',
+		checkbox_label_text_color = '#1e293b',
+		checkbox_label_text_color_dark = '#e2e8f0',
+		checkbox_label_text_color_selected = '#ffffff',
+		checkbox_label_text_color_selected_dark = '#042f2e',
+		error_background_fill = '#fef2f2',
+		error_background_fill_dark = '#2a1619',
+		error_text_color = '#dc2626',
+		error_text_color_dark = '#fca5a5',
 		input_background_fill = '#ffffff',
-		input_background_fill_dark = '#071f2e',
-		input_border_color = '#bddcda',
-		input_border_color_dark = '#295d5a',
+		input_background_fill_dark = '#12171f',
+		input_border_color = '#cbd5e1',
+		input_border_color_dark = '#303948',
+		input_padding = '0.48rem 0.72rem',
 		shadow_drop = 'none',
-		slider_color = '#007d80',
-		slider_color_dark = '#67ddd3'
+		slider_color = '#0d9488',
+		slider_color_dark = '#2dd4bf'
 	)
 
 
 def get_css() -> str:
 	overrides_css_path = resolve_relative_path('uis/assets/overrides.css')
-	return open(overrides_css_path).read()
+	return open(overrides_css_path, encoding = 'utf-8').read()

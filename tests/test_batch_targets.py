@@ -142,9 +142,15 @@ def test_ui_adds_two_folders_and_a_file(tmp_path : Path) -> None:
 
 	removed = target.remove_selected([ values[0] ])
 	assert len(_choice_values(removed[1])) == 2
+	assert removed[5].visible is True
+
+	current = target.remove_current()
+	assert len(_choice_values(current[1])) == 1
+	assert current[5].visible is True
 
 	cleared = target.clear_targets()
 	assert _choice_values(cleared[1]) == []
+	assert cleared[5].visible is False
 	assert state_manager.get_item('target_path') is None
 
 

@@ -39,9 +39,9 @@ def dismiss_guide() -> gradio.Accordion:
 
 
 def resolve_show_guide() -> bool:
-	show_guide = config.get_bool_value('uis', 'show_guide', 'True')
+	show_guide = config.get_bool_value('uis', 'show_guide', 'False')
 	if show_guide is None:
-		return True
+		return False
 	return show_guide
 
 

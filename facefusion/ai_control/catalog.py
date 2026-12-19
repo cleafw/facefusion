@@ -98,6 +98,7 @@ def build_features() -> List[Feature]:
 		_feature('jobs_path', 'jobs', 'P0', 'path', 'facefusion/uis/components/job_manager.py', '--jobs-path', '任务目录，含 drafted/queued/completed/failed。'),
 		_feature('source_paths', 'media', 'P0', 'path_list', 'facefusion/uis/components/source.py', '--source-paths', '源脸或源音频。换脸、对口型需要。', allow_empty = True),
 		_feature('target_path', 'media', 'P0', 'path', 'facefusion/uis/components/target.py', '--target-path', '目标图片或视频。', allow_empty = True),
+		_feature('target_paths', 'media', 'P0', 'path_list', 'facefusion/uis/components/target.py', 'UI batch targets', '批量目标图片或视频列表。', allow_empty = True),
 		_feature('output_path', 'media', 'P0', 'path', 'facefusion/uis/components/output.py', '--output-path', '输出文件或目录。', allow_empty = True),
 		_feature('source_pattern', 'batch', 'P1', 'text', 'CLI batch-run', '--source-pattern', '批量源通配。', allow_empty = True),
 		_feature('target_pattern', 'batch', 'P1', 'text', 'CLI batch-run', '--target-pattern', '批量目标通配。', allow_empty = True),

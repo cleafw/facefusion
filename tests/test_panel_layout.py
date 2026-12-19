@@ -14,6 +14,8 @@ def test_missing_dock_defaults_to_face_selector() -> None:
 		state_manager.init_item('config_path', str(config_path))
 
 		assert panel_layout.read_dock_ids() == [ 'face_selector' ]
+		assert 'processors' not in panel_layout.DOCKABLE_PANELS
+		assert 'preview_options' not in panel_layout.DOCKABLE_PANELS
 		assert panel_layout.panel_is_open('face_selector') is True
 		assert panel_layout.panel_is_open('age_modifier') is False
 		assert panel_layout.panel_is_open('source') is True
@@ -41,6 +43,16 @@ def test_dock_order_round_trip_keeps_theme() -> None:
 
 		panel_layout.write_dock_ids([])
 		assert panel_layout.read_dock_ids() == []
+
+
+def test_processors_are_not_restored_into_the_dock() -> None:
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		config_path = Path(temporary_directory) / 'facefusion.ini'
+		config_path.write_text('[uis]\nui_theme = dark\nui_dock = processors,preview_options,face_selector,face_swapper\n', encoding = 'utf-8')
+		state_manager.init_item('config_path', str(config_path))
+
+		assert panel_layout.read_dock_ids() == [ 'face_selector', 'face_swapper' ]
+		assert panel_layout.merge_dock_selection([ 'face_selector' ], [ 'processors', 'face_swapper' ]) == [ 'face_swapper' ]
 
 
 def _reset_panels() -> None:
@@ -129,13 +141,69 @@ def test_labels_and_boot_script() -> None:
 	script = panel_layout.boot_script()
 	assert 'ffApplyDock' in script
 	assert 'ff-preview-dock' in script
+	assert 'ff-dock-grip' in script
+	assert 'ffDockDragging' in script
+	assert 'dock.appendChild(panel)' in script
+	assert 'alreadyInOrder' in script
+	assert 'isStatusOnly' in script
 	assert 'visible=False' not in script
+	translator.set_language('en')
+
+
+def test_dock_add_choices_filter_inactive_processors() -> None:
+	translator.set_language('zh')
+	state_manager.init_item('processors', [ 'face_swapper' ])
+	state_manager.init_item('target_path', None)
+
+	choices = panel_layout._add_choices([ 'face_selector' ])
+	values = [ value for _label, value in choices ]
+
+	assert 'face_swapper' in values
+	assert 'face_detector' in values
+	assert 'background_remover' not in values
+	assert 'lip_syncer' not in values
+	assert 'voice_extractor' not in values
+	assert 'job_runner' in panel_layout.DEFAULT_OPEN
+	assert 'job_manager' in panel_layout.DEFAULT_OPEN
+	translator.set_language('en')
+
+
+def test_client_dock_order_is_written() -> None:
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		config_path = Path(temporary_directory) / 'facefusion.ini'
+		config_path.write_text('[uis]\nui_theme = dark\n', encoding = 'utf-8')
+		state_manager.init_item('config_path', str(config_path))
+
+		panel_layout.persist_client_dock('face_swapper,face_selector,processors')
+		assert panel_layout.read_dock_ids() == [ 'face_swapper', 'face_selector' ]
+		panel_layout.add_dock_panel('age_modifier')
+		assert panel_layout.read_dock_ids() == [ 'face_swapper', 'face_selector', 'age_modifier' ]
+
+
+def test_dock_apply_js_and_media_queries_are_gradio_safe() -> None:
+	assert 'return [' in panel_layout.DOCK_APPLY_JS
+	css = Path('facefusion/uis/assets/overrides.css').read_text(encoding = 'utf-8')
+	in_media = False
+	brace_depth = 0
+	for line in css.splitlines():
+		stripped = line.strip()
+		if stripped.startswith('@media'):
+			in_media = True
+			brace_depth = 0
+		if in_media:
+			if ':root' in stripped:
+				raise AssertionError(f':root inside @media breaks Gradio CSS scoping: {stripped}')
+			brace_depth += stripped.count('{') - stripped.count('}')
+			if brace_depth <= 0 and '}' in stripped:
+				in_media = False
 
 
 if __name__ == '__main__':
 	test_missing_dock_defaults_to_face_selector()
 	test_dock_order_round_trip_keeps_theme()
+	test_processors_are_not_restored_into_the_dock()
 	test_section_renders_without_unmounting()
 	test_step_options_follow_selected_processors()
 	test_labels_and_boot_script()
+	test_client_dock_order_is_written()
 	print('panel-layout checks passed')

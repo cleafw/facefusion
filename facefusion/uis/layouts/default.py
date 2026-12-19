@@ -9,7 +9,7 @@ def pre_check() -> bool:
 
 
 def render() -> gradio.Blocks:
-	current_view = shell_nav.read_ui_view()
+	current_view = shell_nav.prepare_launch_view()
 
 	with gradio.Blocks() as layout:
 		with gradio.Column(elem_classes = [ 'default-layout', 'shell' ]):
@@ -47,45 +47,40 @@ def render() -> gradio.Blocks:
 
 
 def render_workspace() -> None:
-	gradio.Markdown(
-		value = translator.get('uis.shell_workspace_hint'),
-		elem_classes = [ 'shell-hint' ]
-	)
 	with gradio.Row(elem_classes = [ 'shell-workspace-grid' ], equal_height = False):
-		with gradio.Column(scale = 5, min_width = 240, elem_classes = [ 'shell-pane' ]):
+		with gradio.Column(scale = 4, min_width = 270, elem_classes = [ 'shell-pane', 'shell-pane-media' ]):
 			gradio.Markdown(
 				value = '**' + translator.get('uis.shell_pane_media') + '**',
 				elem_classes = [ 'shell-pane-title' ]
 			)
-			tutorial.render()
 			with panel_layout.section('source'):
 				source.render()
 			with panel_layout.section('target'):
 				target.render()
 			with panel_layout.section('output'):
 				output.render()
-			with gradio.Accordion(label = translator.get('uis.shell_terminal_accordion'), open = False):
+			tutorial.render()
+			with gradio.Accordion(label = translator.get('uis.shell_terminal_accordion'), open = False, elem_classes = [ 'ff-sub-accordion' ]):
 				terminal.render()
-		with gradio.Column(scale = 6, min_width = 280, elem_classes = [ 'shell-pane' ]):
+		with gradio.Column(scale = 7, min_width = 360, elem_classes = [ 'shell-pane', 'shell-pane-preview' ]):
 			gradio.Markdown(
 				value = '**' + translator.get('uis.shell_pane_preview') + '**',
 				elem_classes = [ 'shell-pane-title' ]
 			)
 			preview.render()
+			preview_options.render()
 			panel_layout.render_dock()
-			with panel_layout.section('preview_options', dockable = True):
-				preview_options.render()
 			with panel_layout.section('face_selector', dockable = True):
 				face_selector.render()
-		with gradio.Column(scale = 0, min_width = 280, elem_id = 'shell-job-panel', elem_classes = [ 'shell-pane', 'shell-job-panel' ]):
+		with gradio.Column(scale = 0, min_width = 270, elem_id = 'shell-job-panel', elem_classes = [ 'shell-pane', 'shell-job-panel' ]):
 			gradio.Markdown(
 				value = '**' + translator.get('uis.shell_pane_jobs') + '**',
 				elem_classes = [ 'shell-pane-title' ]
 			)
-			with panel_layout.section('ui_workflow'):
-				ui_workflow.render()
 			with panel_layout.section('instant_runner'):
 				instant_runner.render()
+			with panel_layout.section('ui_workflow'):
+				ui_workflow.render()
 			with panel_layout.section('job_runner'):
 				job_runner.render()
 			with panel_layout.section('job_manager'):
@@ -103,7 +98,7 @@ def render_process() -> None:
 				value = '**' + translator.get('uis.shell_pane_steps') + '**',
 				elem_classes = [ 'shell-pane-title' ]
 			)
-			with panel_layout.section('processors', dockable = True, default_open = True):
+			with panel_layout.section('processors', default_open = True):
 				processors.render()
 		with gradio.Column(scale = 6, elem_classes = [ 'shell-pane' ]):
 			gradio.Markdown(
@@ -222,7 +217,6 @@ def listen() -> None:
 	job_runner.listen()
 	job_manager.listen()
 	terminal.listen()
-	preview.listen()
 	preview_options.listen()
 	trim_frame.listen()
 	face_selector.listen()
@@ -232,6 +226,7 @@ def listen() -> None:
 	face_landmarker.listen()
 	voice_extractor.listen()
 	workflow.listen()
+	preview.listen()
 	panel_layout.listen()
 
 

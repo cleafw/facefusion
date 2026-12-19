@@ -1,15 +1,16 @@
-from typing import List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
 import gradio
 
 from facefusion import state_manager, translator
 from facefusion.common_helper import calculate_float_step
+from facefusion.model_availability import register_model_dropdown, register_model_prepare_event
 from facefusion.processors.core import load_processor_module
 from facefusion.processors.modules.face_editor import choices as face_editor_choices
 from facefusion.processors.modules.face_editor.types import FaceEditorModel
 from facefusion.uis.core import get_ui_component, register_ui_component
 from facefusion.uis.processor_selection import coerce_ui_processors, mount_visibility
-from facefusion.uis.ui_helper import fixed_dropdown
+from facefusion.uis.ui_helper import begin_model_switch, finish_model_prepare, fixed_dropdown, model_dropdown_choices
 
 FACE_EDITOR_MODEL_DROPDOWN : Optional[gradio.Dropdown] = None
 FACE_EDITOR_EYEBROW_DIRECTION_SLIDER : Optional[gradio.Slider] = None
@@ -26,6 +27,22 @@ FACE_EDITOR_MOUTH_POSITION_VERTICAL_SLIDER : Optional[gradio.Slider] = None
 FACE_EDITOR_HEAD_PITCH_SLIDER : Optional[gradio.Slider] = None
 FACE_EDITOR_HEAD_YAW_SLIDER : Optional[gradio.Slider] = None
 FACE_EDITOR_HEAD_ROLL_SLIDER : Optional[gradio.Slider] = None
+FACE_EDITOR_MODULE = 'facefusion.processors.modules.face_editor'
+
+
+def _choices() -> List[Tuple[str, str]]:
+	return model_dropdown_choices(face_editor_choices.face_editor_models, load_processor_module('face_editor'), locale_module = FACE_EDITOR_MODULE)
+
+
+def model_dropdown_update(visible : Optional[Any] = None) -> gradio.Dropdown:
+	dropdown_options : dict =\
+	{
+		'choices': _choices(),
+		'value': state_manager.get_item('face_editor_model')
+	}
+	if visible is not None:
+		dropdown_options['visible'] = visible
+	return fixed_dropdown(**dropdown_options)
 
 
 def render() -> None:
@@ -47,14 +64,14 @@ def render() -> None:
 
 	has_face_editor = 'face_editor' in state_manager.get_item('processors')
 	FACE_EDITOR_MODEL_DROPDOWN = fixed_dropdown(
-		label = translator.get('uis.model_dropdown', 'facefusion.processors.modules.face_editor'),
-		info = translator.get('uis.model_dropdown_info', 'facefusion.processors.modules.face_editor'),
-		choices = face_editor_choices.face_editor_models,
+		label = translator.get('uis.model_dropdown', FACE_EDITOR_MODULE),
+		info = translator.get('uis.model_dropdown_info', FACE_EDITOR_MODULE),
+		choices = _choices(),
 		value = state_manager.get_item('face_editor_model'),
 		visible = has_face_editor
 	)
 	FACE_EDITOR_EYEBROW_DIRECTION_SLIDER = gradio.Slider(
-		label = translator.get('uis.eyebrow_direction_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.eyebrow_direction_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_eyebrow_direction'),
 		step = calculate_float_step(face_editor_choices.face_editor_eyebrow_direction_range),
 		minimum = face_editor_choices.face_editor_eyebrow_direction_range[0],
@@ -62,7 +79,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_EYE_GAZE_HORIZONTAL_SLIDER = gradio.Slider(
-		label = translator.get('uis.eye_gaze_horizontal_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.eye_gaze_horizontal_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_eye_gaze_horizontal'),
 		step = calculate_float_step(face_editor_choices.face_editor_eye_gaze_horizontal_range),
 		minimum = face_editor_choices.face_editor_eye_gaze_horizontal_range[0],
@@ -70,7 +87,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_EYE_GAZE_VERTICAL_SLIDER = gradio.Slider(
-		label = translator.get('uis.eye_gaze_vertical_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.eye_gaze_vertical_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_eye_gaze_vertical'),
 		step = calculate_float_step(face_editor_choices.face_editor_eye_gaze_vertical_range),
 		minimum = face_editor_choices.face_editor_eye_gaze_vertical_range[0],
@@ -78,7 +95,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_EYE_OPEN_RATIO_SLIDER = gradio.Slider(
-		label = translator.get('uis.eye_open_ratio_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.eye_open_ratio_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_eye_open_ratio'),
 		step = calculate_float_step(face_editor_choices.face_editor_eye_open_ratio_range),
 		minimum = face_editor_choices.face_editor_eye_open_ratio_range[0],
@@ -86,7 +103,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_LIP_OPEN_RATIO_SLIDER = gradio.Slider(
-		label = translator.get('uis.lip_open_ratio_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.lip_open_ratio_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_lip_open_ratio'),
 		step = calculate_float_step(face_editor_choices.face_editor_lip_open_ratio_range),
 		minimum = face_editor_choices.face_editor_lip_open_ratio_range[0],
@@ -94,7 +111,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_MOUTH_GRIM_SLIDER = gradio.Slider(
-		label = translator.get('uis.mouth_grim_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.mouth_grim_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_mouth_grim'),
 		step = calculate_float_step(face_editor_choices.face_editor_mouth_grim_range),
 		minimum = face_editor_choices.face_editor_mouth_grim_range[0],
@@ -102,7 +119,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_MOUTH_POUT_SLIDER = gradio.Slider(
-		label = translator.get('uis.mouth_pout_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.mouth_pout_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_mouth_pout'),
 		step = calculate_float_step(face_editor_choices.face_editor_mouth_pout_range),
 		minimum = face_editor_choices.face_editor_mouth_pout_range[0],
@@ -110,7 +127,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_MOUTH_PURSE_SLIDER = gradio.Slider(
-		label = translator.get('uis.mouth_purse_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.mouth_purse_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_mouth_purse'),
 		step = calculate_float_step(face_editor_choices.face_editor_mouth_purse_range),
 		minimum = face_editor_choices.face_editor_mouth_purse_range[0],
@@ -118,7 +135,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_MOUTH_SMILE_SLIDER = gradio.Slider(
-		label = translator.get('uis.mouth_smile_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.mouth_smile_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_mouth_smile'),
 		step = calculate_float_step(face_editor_choices.face_editor_mouth_smile_range),
 		minimum = face_editor_choices.face_editor_mouth_smile_range[0],
@@ -126,7 +143,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_MOUTH_POSITION_HORIZONTAL_SLIDER = gradio.Slider(
-		label = translator.get('uis.mouth_position_horizontal_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.mouth_position_horizontal_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_mouth_position_horizontal'),
 		step = calculate_float_step(face_editor_choices.face_editor_mouth_position_horizontal_range),
 		minimum = face_editor_choices.face_editor_mouth_position_horizontal_range[0],
@@ -134,7 +151,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_MOUTH_POSITION_VERTICAL_SLIDER = gradio.Slider(
-		label = translator.get('uis.mouth_position_vertical_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.mouth_position_vertical_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_mouth_position_vertical'),
 		step = calculate_float_step(face_editor_choices.face_editor_mouth_position_vertical_range),
 		minimum = face_editor_choices.face_editor_mouth_position_vertical_range[0],
@@ -142,7 +159,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_HEAD_PITCH_SLIDER = gradio.Slider(
-		label = translator.get('uis.head_pitch_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.head_pitch_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_head_pitch'),
 		step = calculate_float_step(face_editor_choices.face_editor_head_pitch_range),
 		minimum = face_editor_choices.face_editor_head_pitch_range[0],
@@ -150,7 +167,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_HEAD_YAW_SLIDER = gradio.Slider(
-		label = translator.get('uis.head_yaw_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.head_yaw_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_head_yaw'),
 		step = calculate_float_step(face_editor_choices.face_editor_head_yaw_range),
 		minimum = face_editor_choices.face_editor_head_yaw_range[0],
@@ -158,7 +175,7 @@ def render() -> None:
 		visible = has_face_editor
 	)
 	FACE_EDITOR_HEAD_ROLL_SLIDER = gradio.Slider(
-		label = translator.get('uis.head_roll_slider', 'facefusion.processors.modules.face_editor'),
+		label = translator.get('uis.head_roll_slider', FACE_EDITOR_MODULE),
 		value = state_manager.get_item('face_editor_head_roll'),
 		step = calculate_float_step(face_editor_choices.face_editor_head_roll_range),
 		minimum = face_editor_choices.face_editor_head_roll_range[0],
@@ -180,10 +197,14 @@ def render() -> None:
 	register_ui_component('face_editor_head_pitch_slider', FACE_EDITOR_HEAD_PITCH_SLIDER)
 	register_ui_component('face_editor_head_yaw_slider', FACE_EDITOR_HEAD_YAW_SLIDER)
 	register_ui_component('face_editor_head_roll_slider', FACE_EDITOR_HEAD_ROLL_SLIDER)
+	register_model_dropdown('face_editor_model_dropdown', FACE_EDITOR_MODEL_DROPDOWN, model_dropdown_update)
 
 
 def listen() -> None:
-	FACE_EDITOR_MODEL_DROPDOWN.change(update_face_editor_model, inputs = FACE_EDITOR_MODEL_DROPDOWN, outputs = FACE_EDITOR_MODEL_DROPDOWN, show_progress = 'hidden')
+	ready_state = gradio.State(False)
+	change_event = FACE_EDITOR_MODEL_DROPDOWN.change(update_face_editor_model, inputs = FACE_EDITOR_MODEL_DROPDOWN, outputs = FACE_EDITOR_MODEL_DROPDOWN, queue = False, show_progress = 'hidden')
+	prepare_event = change_event.then(prepare_face_editor_model, outputs = [ FACE_EDITOR_MODEL_DROPDOWN, ready_state ], concurrency_limit = None, show_progress = 'hidden')
+	register_model_prepare_event('face_editor_model_dropdown', prepare_event, ready_state)
 	FACE_EDITOR_EYEBROW_DIRECTION_SLIDER.release(update_face_editor_eyebrow_direction, inputs = FACE_EDITOR_EYEBROW_DIRECTION_SLIDER)
 	FACE_EDITOR_EYE_GAZE_HORIZONTAL_SLIDER.release(update_face_editor_eye_gaze_horizontal, inputs = FACE_EDITOR_EYE_GAZE_HORIZONTAL_SLIDER)
 	FACE_EDITOR_EYE_GAZE_VERTICAL_SLIDER.release(update_face_editor_eye_gaze_vertical, inputs = FACE_EDITOR_EYE_GAZE_VERTICAL_SLIDER)
@@ -207,17 +228,22 @@ def listen() -> None:
 def remote_update(processors : List[str]) -> tuple:
 	processors = coerce_ui_processors(processors)
 	visibility = mount_visibility('face_editor' in processors)
-	return tuple(gradio.update(visible = visibility) for _index in range(15))
+	return (model_dropdown_update(visible = visibility),) + tuple(gradio.update(visible = visibility) for _index in range(14))
 
 
 def update_face_editor_model(face_editor_model : FaceEditorModel) -> gradio.Dropdown:
 	face_editor_module = load_processor_module('face_editor')
-	face_editor_module.clear_inference_pool()
-	state_manager.set_item('face_editor_model', face_editor_model)
+	begin_model_switch(face_editor_module, 'face_editor_model', face_editor_model, face_editor_choices.face_editor_models)
+	return model_dropdown_update()
 
-	if face_editor_module.pre_check():
-		return fixed_dropdown(value = state_manager.get_item('face_editor_model'))
-	return fixed_dropdown()
+
+def prepare_face_editor_model() -> Tuple[Any, bool]:
+	face_editor_module = load_processor_module('face_editor')
+	expected_model = state_manager.get_item('face_editor_model')
+
+	if finish_model_prepare(face_editor_module, 'face_editor_model', expected_model):
+		return model_dropdown_update(), True
+	return gradio.skip(), False
 
 
 def update_face_editor_eyebrow_direction(face_editor_eyebrow_direction : float) -> None:

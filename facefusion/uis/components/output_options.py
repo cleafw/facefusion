@@ -15,6 +15,7 @@ from facefusion.uis.processor_selection import coerce_ui_processors
 from facefusion.vision import detect_video_fps
 from facefusion.uis.ui_helper import fixed_dropdown
 
+OUTPUT_OPTIONS_EMPTY_HINT : Optional[gradio.Markdown] = None
 OUTPUT_IMAGE_QUALITY_SLIDER : Optional[gradio.Slider] = None
 OUTPUT_IMAGE_SCALE_SLIDER : Optional[gradio.Slider] = None
 OUTPUT_AUDIO_ENCODER_DROPDOWN : Optional[gradio.Dropdown] = None
@@ -28,6 +29,7 @@ OUTPUT_VIDEO_FPS_SLIDER : Optional[gradio.Slider] = None
 
 
 def render() -> None:
+	global OUTPUT_OPTIONS_EMPTY_HINT
 	global OUTPUT_IMAGE_QUALITY_SLIDER
 	global OUTPUT_IMAGE_SCALE_SLIDER
 	global OUTPUT_AUDIO_ENCODER_DROPDOWN
@@ -40,6 +42,14 @@ def render() -> None:
 	global OUTPUT_VIDEO_FPS_SLIDER
 
 	available_encoder_set = get_available_encoder_set()
+	has_image_target = is_image(state_manager.get_item('target_path'))
+	has_video_target = is_video(state_manager.get_item('target_path'))
+
+	OUTPUT_OPTIONS_EMPTY_HINT = gradio.Markdown(
+		value = translator.get('uis.output_options_empty_hint'),
+		visible = not (has_image_target or has_video_target),
+		elem_classes = [ 'shell-hint' ]
+	)
 
 	OUTPUT_IMAGE_QUALITY_SLIDER = gradio.Slider(
 		label = translator.get('uis.output_image_quality_slider'),
@@ -146,16 +156,16 @@ def listen() -> None:
 		'target_video'
 	]):
 		for method in [ 'change', 'clear' ]:
-			getattr(ui_component, method)(remote_update, outputs = [ OUTPUT_IMAGE_QUALITY_SLIDER, OUTPUT_IMAGE_SCALE_SLIDER, OUTPUT_AUDIO_ENCODER_DROPDOWN, OUTPUT_AUDIO_QUALITY_SLIDER, OUTPUT_AUDIO_VOLUME_SLIDER, OUTPUT_VIDEO_ENCODER_DROPDOWN, OUTPUT_VIDEO_PRESET_DROPDOWN, OUTPUT_VIDEO_QUALITY_SLIDER, OUTPUT_VIDEO_SCALE_SLIDER, OUTPUT_VIDEO_FPS_SLIDER ])
+			getattr(ui_component, method)(remote_update, outputs = [ OUTPUT_OPTIONS_EMPTY_HINT, OUTPUT_IMAGE_QUALITY_SLIDER, OUTPUT_IMAGE_SCALE_SLIDER, OUTPUT_AUDIO_ENCODER_DROPDOWN, OUTPUT_AUDIO_QUALITY_SLIDER, OUTPUT_AUDIO_VOLUME_SLIDER, OUTPUT_VIDEO_ENCODER_DROPDOWN, OUTPUT_VIDEO_PRESET_DROPDOWN, OUTPUT_VIDEO_QUALITY_SLIDER, OUTPUT_VIDEO_SCALE_SLIDER, OUTPUT_VIDEO_FPS_SLIDER ])
 
 
-def remote_update() -> Tuple[gradio.Slider, gradio.Slider, gradio.Dropdown, gradio.Slider, gradio.Slider, gradio.Dropdown, gradio.Dropdown, gradio.Slider, gradio.Slider, gradio.Slider]:
+def remote_update() -> Tuple[gradio.Markdown, gradio.Slider, gradio.Slider, gradio.Dropdown, gradio.Slider, gradio.Slider, gradio.Dropdown, gradio.Dropdown, gradio.Slider, gradio.Slider, gradio.Slider]:
 	if is_image(state_manager.get_item('target_path')):
-		return gradio.Slider(visible = True), gradio.Slider(visible = True), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = False), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False)
+		return gradio.Markdown(visible = False), gradio.Slider(visible = True), gradio.Slider(visible = True), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = False), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False)
 	if is_video(state_manager.get_item('target_path')):
 		state_manager.set_item('output_video_fps', detect_video_fps(state_manager.get_item('target_path')))
-		return gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = True), gradio.Slider(visible = True), gradio.Slider(visible = True), fixed_dropdown(visible = True), fixed_dropdown(visible = True), gradio.Slider(visible = True), gradio.Slider(visible = True), gradio.Slider(value = state_manager.get_item('output_video_fps'), visible = True)
-	return gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = False), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False)
+		return gradio.Markdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = True), gradio.Slider(visible = True), gradio.Slider(visible = True), fixed_dropdown(visible = True), fixed_dropdown(visible = True), gradio.Slider(visible = True), gradio.Slider(visible = True), gradio.Slider(value = state_manager.get_item('output_video_fps'), visible = True)
+	return gradio.Markdown(visible = True), gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), fixed_dropdown(visible = False), fixed_dropdown(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False), gradio.Slider(visible = False)
 
 
 def update_output_scale_by_frame_enhancer_model(frame_enhancer_model : FrameEnhancerModel) -> Tuple[gradio.Slider, gradio.Slider]:

@@ -1,5 +1,7 @@
 import itertools
 import shutil
+import subprocess
+from functools import lru_cache
 from typing import List, Optional
 
 import numpy
@@ -117,8 +119,27 @@ def select_frame_range(frame_start : int, frame_end : int, video_fps : Fps) -> L
 	return [ '-vf', 'fps=' + str(video_fps) ]
 
 
+@lru_cache(maxsize = 4)
+def _supports_fps_mode(ffmpeg_path : Optional[str]) -> bool:
+	if not ffmpeg_path:
+		return True
+
+	try:
+		result = subprocess.run(
+			[ ffmpeg_path, '-hide_banner', '-h', 'full' ],
+			capture_output = True,
+			text = True,
+			timeout = 5
+		)
+		return '-fps_mode' in (result.stdout or '') or '-fps_mode' in (result.stderr or '')
+	except Exception:
+		return True
+
+
 def prevent_frame_drop() -> List[Command]:
-	return [ '-fps_mode', 'passthrough' ]
+	if _supports_fps_mode(shutil.which('ffmpeg')):
+		return [ '-fps_mode', 'passthrough' ]
+	return [ '-vsync', 'passthrough' ]
 
 
 def restrict_color_transfer(color_transfer : ColorTransfer) -> List[Command]:

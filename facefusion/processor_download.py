@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from typing import Callable, Iterator, List, Optional
 
 from facefusion import logger, translator
+from facefusion.download import current_download_generation, download_generation_scope, is_download_cancelled
 from facefusion.download_status import finish, set_queue
 from facefusion.processors.core import get_processors_modules
 
@@ -30,6 +31,15 @@ def reset_download_queue() -> None:
 		_TOKEN += 1
 		_PENDING = None
 		_RUNNING = False
+
+
+def cancel_pending_downloads() -> None:
+	global _TOKEN
+	global _PENDING
+
+	with _DEBOUNCE:
+		_TOKEN += 1
+		_PENDING = None
 
 
 def step_label(processor_id : str) -> str:
@@ -114,19 +124,30 @@ def _download_batch(processors : List[str], checker : Optional[Callable[[str], b
 
 	failed = []
 	total = len(cleaned)
+	generation = current_download_generation()
 
-	for index, processor in enumerate(cleaned, start = 1):
-		label = step_label(processor)
-		set_queue(index, total, label)
+	with download_generation_scope(generation):
+		for index, processor in enumerate(cleaned, start = 1):
+			if is_download_cancelled(generation):
+				return False
 
-		try:
-			ready = checker(processor) if checker else _default_checker(processor)
-		except Exception as exception:
-			logger.error(str(exception), __name__)
-			ready = False
+			label = step_label(processor)
+			set_queue(index, total, label, generation = generation)
 
-		if not ready:
-			failed.append(label)
+			try:
+				ready = checker(processor) if checker else _default_checker(processor)
+			except Exception as exception:
+				logger.error(str(exception), __name__)
+				ready = False
+
+			if is_download_cancelled(generation):
+				return False
+
+			if not ready:
+				failed.append(label)
+
+	if is_download_cancelled(generation):
+		return False
 
 	if failed:
 		message = translator.get('uis.download_processors_failed')

@@ -15,12 +15,11 @@ from facefusion.uis.core import get_ui_component, get_ui_components
 from facefusion.uis.processor_selection import coerce_ui_processors
 from facefusion.uis.ui_helper import fixed_dropdown
 
-# Panels the user can pin under the preview. Order is the checkbox order.
+# Panels the user can pin under the preview. Order is the drag order.
+# Processor checkboxes stay on 素材与处理. Step-option panels may still dock.
 DOCKABLE_PANELS =\
 [
 	'face_selector',
-	'preview_options',
-	'processors',
 	'face_swapper',
 	'age_modifier',
 	'face_enhancer',
@@ -52,6 +51,8 @@ DEFAULT_OPEN =\
 	'output',
 	'ui_workflow',
 	'instant_runner',
+	'job_runner',
+	'job_manager',
 	'processors',
 	'face_selector',
 	'download_tools',
@@ -64,18 +65,30 @@ DEFAULT_DOCK =\
 PANEL_ID_PATTERN = re.compile(r'^[a-z][a-z0-9_]*$')
 PANEL_ACCORDIONS = {}
 # Step-option accordions. voice_extractor is not its own processor; it follows lip sync on a video.
+PROCESSOR_OPTION_PANEL_IDS =\
+{
+	'age_modifier',
+	'background_remover',
+	'deep_swapper',
+	'expression_restorer',
+	'face_debugger',
+	'face_editor',
+	'face_enhancer',
+	'face_swapper',
+	'frame_colorizer',
+	'frame_enhancer',
+	'lip_syncer',
+	'voice_extractor'
+}
 PROCESSOR_OPTION_PANELS = set()
 PANEL_SHOWN = {}
 INI_LOCK = Lock()
-DOCK_CHECKBOX : Optional[gradio.CheckboxGroup] = None
-DOCK_ORDER : Optional[gradio.Dropdown] = None
-DOCK_UP : Optional[gradio.Button] = None
-DOCK_DOWN : Optional[gradio.Button] = None
+DOCK_ADD : Optional[gradio.Dropdown] = None
 DOCK_STATE : Optional[gradio.Textbox] = None
 DOCK_APPLY_JS = """
 (orderText) => {
 	if (window.ffApplyDock) window.ffApplyDock(orderText, true);
-	return orderText;
+	return [ typeof orderText === 'string' ? orderText : '' ];
 }
 """
 
@@ -221,21 +234,26 @@ def mark_closed(panel_id : str) -> None:
 	write_open_ids(panel_ids)
 
 
-def _order_choices(order : List[str]) -> List[tuple]:
-	if not order:
-		return [ (translator.get('uis.dock_empty_choice') or '-', '') ]
-
-	return [ (panel_label(panel_id), panel_id) for panel_id in order ]
+def normalize_dock_ids(value : Optional[str]) -> List[str]:
+	return [ panel_id for panel_id in parse_ids(value or '') if panel_id in DOCKABLE_PANELS ]
 
 
-def _order_update(order : List[str], value : Optional[str] = None) -> gradio.Dropdown:
-	if not order:
-		return fixed_dropdown(choices = _order_choices(order), value = '')
+def _add_choices(order : List[str], processors : Optional[List[str]] = None) -> List[tuple]:
+	choices = [ (translator.get('uis.dock_add_choice') or '-', '') ]
+	active_processors = state_manager.get_item('processors') if processors is None else processors
 
-	if value not in order:
-		value = order[0]
+	for panel_id in DOCKABLE_PANELS:
+		if panel_id in order:
+			continue
+		if panel_id in PROCESSOR_OPTION_PANEL_IDS and active_processors is not None and not processor_option_visible(panel_id, active_processors):
+			continue
+		choices.append((panel_label(panel_id), panel_id))
 
-	return fixed_dropdown(choices = _order_choices(order), value = value)
+	return choices
+
+
+def _add_update(order : List[str], processors : Optional[List[str]] = None) -> gradio.Dropdown:
+	return fixed_dropdown(choices = _add_choices(order, processors), value = '')
 
 
 def processor_option_visible(panel_id : str, processors : Optional[List[str]] = None) -> bool:
@@ -306,10 +324,7 @@ def section(panel_id : str, dockable : bool = False, default_open : Optional[boo
 
 
 def render_dock() -> None:
-	global DOCK_CHECKBOX
-	global DOCK_ORDER
-	global DOCK_UP
-	global DOCK_DOWN
+	global DOCK_ADD
 	global DOCK_STATE
 
 	order = read_dock_ids()
@@ -319,71 +334,63 @@ def render_dock() -> None:
 			value = translator.get('uis.dock_empty') or '',
 			elem_classes = [ 'ff-dock-empty' ]
 		)
-	with gradio.Accordion(label = translator.get('uis.dock_title') or 'Preview dock', open = False, elem_id = 'ff-dock-settings', elem_classes = [ 'ff-dock-settings' ]):
+	with gradio.Accordion(label = translator.get('uis.dock_title') or 'Preview panels', open = False, elem_id = 'ff-dock-settings', elem_classes = [ 'ff-dock-settings' ]):
 		gradio.Markdown(
 			value = translator.get('uis.dock_info') or '',
 			elem_classes = [ 'shell-hint' ]
 		)
-		DOCK_CHECKBOX = gradio.CheckboxGroup(
-			label = translator.get('uis.dock_checkbox'),
-			choices = [ (panel_label(panel_id), panel_id) for panel_id in DOCKABLE_PANELS ],
-			value = order,
-			elem_id = 'ff-dock-choices'
+		DOCK_ADD = fixed_dropdown(
+			label = translator.get('uis.dock_add'),
+			choices = _add_choices(order),
+			value = '',
+			elem_id = 'ff-dock-add'
 		)
-		with gradio.Row():
-			DOCK_ORDER = fixed_dropdown(
-				label = translator.get('uis.dock_order'),
-				choices = _order_choices(order),
-				value = order[0] if order else '',
-				elem_id = 'ff-dock-order',
-				scale = 3
-			)
-			DOCK_UP = gradio.Button(
-				value = translator.get('uis.dock_up') or 'Up',
-				size = 'sm',
-				scale = 1
-			)
-			DOCK_DOWN = gradio.Button(
-				value = translator.get('uis.dock_down') or 'Down',
-				size = 'sm',
-				scale = 1
-			)
 	DOCK_STATE = gradio.Textbox(
 		value = ','.join(order),
-		interactive = False,
+		interactive = True,
 		elem_id = 'ff-dock-state',
 		elem_classes = [ 'ff-dock-state' ],
 		show_label = False
 	)
 
 
-def update_dock_selection(selected : Optional[List[str]]) -> tuple:
-	order = merge_dock_selection(read_dock_ids(), selected)
+def add_dock_panel(panel_id : Optional[str]) -> tuple:
+	if not panel_id:
+		return gradio.skip(), gradio.skip()
+
+	order = read_dock_ids()
+
+	if panel_id in DOCKABLE_PANELS and panel_id not in order:
+		order.append(panel_id)
+		write_dock_ids(order)
+
+	return _add_update(order), ','.join(order)
+
+
+def persist_client_dock(order_text : Optional[str]) -> tuple:
+	order = normalize_dock_ids(order_text)
 	write_dock_ids(order)
-	return _order_update(order), ','.join(order)
+	return _add_update(order), ','.join(order)
 
 
-def move_dock_up(panel_id : str) -> tuple:
-	return move_dock(panel_id, -1)
-
-
-def move_dock_down(panel_id : str) -> tuple:
-	return move_dock(panel_id, 1)
-
-
-def sync_dock_order(order_text : Optional[str]) -> None:
-	return None
+def sync_dock_order(order_text : Optional[str]) -> tuple:
+	return persist_client_dock(order_text)
 
 
 def move_dock(panel_id : str, direction : int) -> tuple:
 	order = move_dock_id(read_dock_ids(), panel_id or '', direction)
 	write_dock_ids(order)
-	value = None
+	return _add_update(order), ','.join(order)
 
-	if panel_id in order:
-		value = panel_id
 
-	return _order_update(order, value), ','.join(order)
+def _sync_processor_options_and_dock_add(processors : Optional[List[str]]) -> tuple:
+	selected = coerce_ui_processors(processors)
+	updates = sync_processor_option_panels(selected)
+
+	if DOCK_ADD is not None:
+		return updates + (_add_update(read_dock_ids(), selected),)
+
+	return updates
 
 
 def _listen_processor_options() -> None:
@@ -393,11 +400,29 @@ def _listen_processor_options() -> None:
 	if not outputs or not processors_checkbox_group:
 		return
 
-	processors_checkbox_group.change(sync_processor_option_panels, inputs = processors_checkbox_group, outputs = outputs, queue = False, show_progress = 'hidden')
+	if DOCK_ADD is not None:
+		outputs = outputs + [ DOCK_ADD ]
+
+	processors_checkbox_group.change(_sync_processor_options_and_dock_add, inputs = processors_checkbox_group, outputs = outputs, queue = False, show_progress = 'hidden')
 
 	for ui_component in get_ui_components([ 'target_image', 'target_video' ]):
 		for method in [ 'change', 'clear' ]:
-			getattr(ui_component, method)(sync_processor_option_panels, inputs = processors_checkbox_group, outputs = outputs, queue = False, show_progress = 'hidden')
+			getattr(ui_component, method)(_sync_processor_options_and_dock_add, inputs = processors_checkbox_group, outputs = outputs, queue = False, show_progress = 'hidden')
+
+
+def _sync_workflow_accordions(ui_workflow : Optional[str]) -> tuple:
+	return tuple(
+		gradio.update(open = True) if panel_id == ui_workflow else gradio.update()
+		for panel_id in [ 'instant_runner', 'job_runner', 'job_manager' ]
+	)
+
+
+def _listen_workflow_accordions() -> None:
+	ui_workflow_dropdown = get_ui_component('ui_workflow_dropdown')
+	workflow_panels = [ PANEL_ACCORDIONS.get(panel_id) for panel_id in [ 'instant_runner', 'job_runner', 'job_manager' ] ]
+
+	if ui_workflow_dropdown and all(workflow_panels):
+		ui_workflow_dropdown.change(_sync_workflow_accordions, inputs = ui_workflow_dropdown, outputs = workflow_panels, queue = False, show_progress = 'hidden')
 
 
 def listen() -> None:
@@ -406,12 +431,11 @@ def listen() -> None:
 		accordion.collapse(persist_closed(panel_id), queue = False, show_progress = 'hidden')
 
 	_listen_processor_options()
+	_listen_workflow_accordions()
 
-	if DOCK_CHECKBOX and DOCK_ORDER and DOCK_STATE and DOCK_UP and DOCK_DOWN:
-		DOCK_CHECKBOX.change(update_dock_selection, inputs = DOCK_CHECKBOX, outputs = [ DOCK_ORDER, DOCK_STATE ], queue = False, show_progress = 'hidden')
-		DOCK_UP.click(move_dock_up, inputs = DOCK_ORDER, outputs = [ DOCK_ORDER, DOCK_STATE ], queue = False, show_progress = 'hidden')
-		DOCK_DOWN.click(move_dock_down, inputs = DOCK_ORDER, outputs = [ DOCK_ORDER, DOCK_STATE ], queue = False, show_progress = 'hidden')
-		DOCK_STATE.change(sync_dock_order, inputs = DOCK_STATE, js = DOCK_APPLY_JS, queue = False, show_progress = 'hidden')
+	if DOCK_ADD and DOCK_STATE:
+		DOCK_ADD.change(add_dock_panel, inputs = DOCK_ADD, outputs = [ DOCK_ADD, DOCK_STATE ], queue = False, show_progress = 'hidden')
+		DOCK_STATE.change(persist_client_dock, inputs = DOCK_STATE, outputs = [ DOCK_ADD, DOCK_STATE ], js = DOCK_APPLY_JS, queue = False, show_progress = 'hidden')
 
 
 def persist_open(panel_id : str):
@@ -430,16 +454,73 @@ def persist_closed(panel_id : str):
 
 def boot_script() -> str:
 	initial = json.dumps(read_dock_ids())
+	labels = json.dumps(
+	{
+		'pin': translator.get('uis.dock_pin') or 'Pin under preview',
+		'unpin': translator.get('uis.dock_unpin') or 'Put back',
+		'grip': translator.get('uis.dock_grip') or 'Drag to reorder'
+	}, ensure_ascii = False)
 	return """
 () => {
 	window.ffDockIds = __INITIAL__;
 	window.ffDockUserSet = false;
+	const labels = __LABELS__;
 	const normalize = (ids) => (ids || []).map((id) => String(id).trim()).filter(Boolean);
 	const readBox = () => {
 		const root = document.getElementById('ff-dock-state');
 		if (!root) return '';
 		const field = root.querySelector('textarea, input');
 		return field && typeof field.value === 'string' ? field.value : '';
+	};
+	const writeBox = (ids) => {
+		const root = document.getElementById('ff-dock-state');
+		const field = root && root.querySelector('textarea, input');
+		const text = (ids || []).join(',');
+		if (!field || field.value === text) return;
+		field.value = text;
+		field.dispatchEvent(new Event('input', { bubbles: true }));
+		field.dispatchEvent(new Event('change', { bubbles: true }));
+	};
+	const panelId = (panel) => (panel && panel.id || '').replace(/^ff-panel-/, '');
+	const persist = (ids) => {
+		window.ffDockUserSet = true;
+		window.ffDockIds = normalize(ids);
+		window.ffApplyDock(window.ffDockIds, true);
+		writeBox(window.ffDockIds);
+	};
+	const decorate = () => {
+		const workspace = document.getElementById('shell-view-workspace');
+		const workspaceActive = !!(workspace && !workspace.classList.contains('is-inactive'));
+		const wanted = new Set(workspaceActive ? (window.ffDockIds || []) : []);
+		document.querySelectorAll('.ff-dockable').forEach((panel) => {
+			const id = panelId(panel);
+			if (!id) return;
+			let grip = panel.querySelector(':scope > .ff-dock-grip');
+			let action = panel.querySelector(':scope > .ff-dock-action');
+			if (!grip) {
+				grip = document.createElement('button');
+				grip.type = 'button';
+				grip.className = 'ff-dock-grip';
+				grip.draggable = true;
+				grip.title = labels.grip;
+				grip.setAttribute('aria-label', labels.grip);
+				grip.textContent = '::';
+				panel.insertBefore(grip, panel.firstChild);
+			}
+			if (!action) {
+				action = document.createElement('button');
+				action.type = 'button';
+				action.className = 'ff-dock-action';
+				panel.insertBefore(action, grip.nextSibling);
+			}
+			const pinned = (window.ffDockIds || []).indexOf(id) >= 0;
+			const docked = wanted.has(id);
+			panel.classList.toggle('is-dock-ready', docked);
+			grip.hidden = !docked;
+			action.hidden = false;
+			action.textContent = pinned ? labels.unpin : labels.pin;
+			action.dataset.mode = pinned ? 'unpin' : 'pin';
+		});
 	};
 	window.ffApplyDock = (ids, fromUser) => {
 		if (fromUser) window.ffDockUserSet = true;
@@ -455,21 +536,32 @@ def boot_script() -> str:
 		window.ffDockApplying = true;
 		try {
 			document.querySelectorAll('.ff-dockable').forEach((panel) => {
-				const id = (panel.id || '').replace(/^ff-panel-/, '');
+				const id = panelId(panel);
 				const slot = document.getElementById('ff-slot-' + id);
 				if (!id || !slot || wanted.has(id)) return;
 				if (panel.parentElement !== slot) slot.appendChild(panel);
 				slot.classList.remove('is-docked');
 			});
 			if (workspaceActive) {
+				const targetPanels = [];
 				clean.forEach((id) => {
 					const panel = document.getElementById('ff-panel-' + id) || document.querySelector('.ff-id-' + id);
 					const slot = document.getElementById('ff-slot-' + id);
 					if (!panel || !panel.classList.contains('ff-dockable')) return;
-					if (panel.parentElement !== dock) dock.appendChild(panel);
+					targetPanels.push({ panel, slot });
+				});
+				const currentDockPanels = Array.from(dock.children).filter((child) => child.classList && child.classList.contains('ff-dockable'));
+				const alreadyInOrder = currentDockPanels.length === targetPanels.length && targetPanels.every((item, index) => currentDockPanels[index] === item.panel);
+				if (!alreadyInOrder) {
+					targetPanels.forEach(({ panel }) => {
+						dock.appendChild(panel);
+					});
+				}
+				targetPanels.forEach(({ slot }) => {
 					if (slot) slot.classList.add('is-docked');
 				});
 			}
+			decorate();
 		} finally {
 			window.ffDockApplying = false;
 		}
@@ -481,16 +573,85 @@ def boot_script() -> str:
 			window.ffApplyDock(text ? text.split(',') : (window.ffDockIds || []));
 		}
 	};
+	document.addEventListener('click', (event) => {
+		const button = event.target && event.target.closest && event.target.closest('.ff-dock-action');
+		if (!button) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const panel = button.closest('.ff-dockable');
+		const id = panelId(panel);
+		if (!id) return;
+		const order = (window.ffDockIds || []).slice();
+		if (button.dataset.mode === 'unpin') persist(order.filter((item) => item !== id));
+		else if (order.indexOf(id) < 0) persist(order.concat([ id ]));
+	}, true);
+	document.addEventListener('dragstart', (event) => {
+		const grip = event.target && event.target.closest && event.target.closest('.ff-dock-grip');
+		if (!grip) return;
+		const panel = grip.closest('.ff-dockable');
+		const id = panelId(panel);
+		if (!id) return;
+		window.ffDockDragging = id;
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', id);
+		}
+		panel.classList.add('is-dragging');
+	});
+	document.addEventListener('dragover', (event) => {
+		if (!window.ffDockDragging) return;
+		const panel = event.target && event.target.closest && event.target.closest('#ff-preview-dock .ff-dockable');
+		if (!panel) return;
+		event.preventDefault();
+		panel.classList.add('is-drop-target');
+	});
+	document.addEventListener('dragleave', (event) => {
+		const panel = event.target && event.target.closest && event.target.closest('#ff-preview-dock .ff-dockable');
+		if (panel) panel.classList.remove('is-drop-target');
+	});
+	document.addEventListener('drop', (event) => {
+		const dragId = window.ffDockDragging;
+		const panel = event.target && event.target.closest && event.target.closest('#ff-preview-dock .ff-dockable');
+		document.querySelectorAll('.ff-dockable.is-dragging, .ff-dockable.is-drop-target').forEach((node) => {
+			node.classList.remove('is-dragging');
+			node.classList.remove('is-drop-target');
+		});
+		window.ffDockDragging = '';
+		if (!dragId || !panel) return;
+		event.preventDefault();
+		const targetId = panelId(panel);
+		if (!targetId || targetId === dragId) return;
+		const order = (window.ffDockIds || []).slice();
+		const from = order.indexOf(dragId);
+		const to = order.indexOf(targetId);
+		if (from < 0 || to < 0) return;
+		order.splice(from, 1);
+		order.splice(to, 0, dragId);
+		persist(order);
+	});
+	document.addEventListener('dragend', () => {
+		window.ffDockDragging = '';
+		document.querySelectorAll('.ff-dockable.is-dragging, .ff-dockable.is-drop-target').forEach((node) => {
+			node.classList.remove('is-dragging');
+			node.classList.remove('is-drop-target');
+		});
+	});
 	[80, 300, 900, 1800].forEach((delay) => setTimeout(kick, delay));
 	const root = document.querySelector('.shell') || document.body;
 	let timer = null;
 	if (root) {
-		const observer = new MutationObserver(() => {
-			if (window.ffDockApplying) return;
+		const isStatusOnly = (mutations) => mutations.every((mutation) => {
+			const node = mutation.target;
+			const el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+			return !!(el && el.closest && el.closest('.shell-status, .download-status'));
+		});
+		const observer = new MutationObserver((mutations) => {
+			if (window.ffDockApplying || window.ffDockDragging) return;
+			if (isStatusOnly(mutations)) return;
 			clearTimeout(timer);
 			timer = setTimeout(() => window.ffApplyDock(window.ffDockIds || []), 80);
 		});
 		observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 	}
 }
-""".replace('__INITIAL__', initial)
+""".replace('__INITIAL__', initial).replace('__LABELS__', labels)

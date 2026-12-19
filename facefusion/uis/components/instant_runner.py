@@ -32,20 +32,18 @@ def render() -> None:
 		is_instant_runner = state_manager.get_item('ui_workflow') == 'instant_runner'
 
 		with gradio.Column(elem_classes = mode_classes('instant_runner', is_instant_runner)) as INSTANT_RUNNER_WRAPPER:
-			gradio.Markdown(
-				value = translator.get('uis.instant_runner_hint'),
-				elem_classes = [ 'shell-job-hint' ]
-			)
 			INSTANT_RUNNER_START_BUTTON = gradio.Button(
 				value = translator.get('uis.start_button'),
 				variant = 'primary',
-				size = 'sm'
+				size = 'lg',
+				elem_classes = [ 'ff-primary-cta' ]
 			)
 			INSTANT_RUNNER_STOP_BUTTON = gradio.Button(
 				value = translator.get('uis.stop_button'),
 				variant = 'stop',
-				size = 'sm',
-				visible = False
+				size = 'lg',
+				visible = False,
+				elem_classes = [ 'ff-primary-cta' ]
 			)
 			INSTANT_RUNNER_CLEAR_BUTTON = gradio.Button(
 				value = translator.get('uis.clear_button'),
@@ -134,12 +132,17 @@ def run_batch(step_args : Args, targets : List[str], remembered_output : Optiona
 	return present_output(last_output)
 
 
+def _empty_output_media() -> Tuple[gradio.Image, gradio.Video]:
+	return gradio.Image(value = None, visible = False, height = 200, elem_classes = [ 'ff-media-thumb', 'ff-output-media' ]), gradio.Video(value = None, visible = False, height = 200, elem_classes = [ 'ff-media-thumb', 'ff-output-media' ])
+
+
 def present_output(output_path : Optional[str]) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 	if is_image(output_path):
-		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = output_path, visible = True), gradio.Video(value = None, visible = False)
+		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = output_path, visible = True, height = 200, elem_classes = [ 'ff-media-thumb', 'ff-output-media' ]), gradio.Video(value = None, visible = False, height = 200, elem_classes = [ 'ff-media-thumb', 'ff-output-media' ])
 	if is_video(output_path):
-		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None, visible = False), gradio.Video(value = output_path, visible = True)
-	return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None), gradio.Video(value = None)
+		return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None, visible = False, height = 200, elem_classes = [ 'ff-media-thumb', 'ff-output-media' ]), gradio.Video(value = output_path, visible = True, height = 200, elem_classes = [ 'ff-media-thumb', 'ff-output-media' ])
+	empty_image, empty_video = _empty_output_media()
+	return gradio.Button(visible = True), gradio.Button(visible = False), empty_image, empty_video
 
 
 def create_and_run_job(step_args : Args) -> bool:
@@ -153,7 +156,8 @@ def create_and_run_job(step_args : Args) -> bool:
 
 def stop() -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 	process_manager.stop()
-	return gradio.Button(visible = True), gradio.Button(visible = False), gradio.Image(value = None), gradio.Video(value = None)
+	empty_image, empty_video = _empty_output_media()
+	return gradio.Button(visible = True), gradio.Button(visible = False), empty_image, empty_video
 
 
 def clear() -> Tuple[gradio.Image, gradio.Video]:
@@ -168,4 +172,4 @@ def clear() -> Tuple[gradio.Image, gradio.Video]:
 
 	if state_manager.get_item('target_path') and state_manager.get_item('target_path') not in cleared:
 		clear_temp_directory(state_manager.get_item('target_path'))
-	return gradio.Image(value = None), gradio.Video(value = None)
+	return _empty_output_media()

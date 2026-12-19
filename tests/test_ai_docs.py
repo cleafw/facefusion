@@ -181,4 +181,3 @@ def test_about_page_has_view_copy_and_download() -> None:
 	assert translator.get('about.docs_view') == 'View API docs'
 	assert translator.get('about.docs_copy') == 'Copy docs URL'
 	assert translator.get('about.docs_download') == 'Download API docs'
-	translator.set_language('zh')

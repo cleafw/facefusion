@@ -1,5 +1,6 @@
 from typing import Optional, Tuple
 
+import gradio
 from gradio_rangeslider import RangeSlider
 
 from facefusion import state_manager, translator
@@ -9,12 +10,20 @@ from facefusion.uis.core import get_ui_components
 from facefusion.uis.types import ComponentOptions
 from facefusion.vision import count_video_frame_total
 
+TRIM_FRAME_EMPTY_HINT : Optional[gradio.Markdown] = None
 TRIM_FRAME_RANGE_SLIDER : Optional[RangeSlider] = None
 
 
 def render() -> None:
+	global TRIM_FRAME_EMPTY_HINT
 	global TRIM_FRAME_RANGE_SLIDER
 
+	has_video = is_video(state_manager.get_item('target_path'))
+	TRIM_FRAME_EMPTY_HINT = gradio.Markdown(
+		value = translator.get('uis.trim_frame_empty_hint'),
+		visible = not has_video,
+		elem_classes = [ 'shell-hint' ]
+	)
 	trim_frame_range_slider_options : ComponentOptions =\
 	{
 		'label': translator.get('uis.trim_frame_slider'),
@@ -22,7 +31,7 @@ def render() -> None:
 		'step': 1,
 		'visible': False
 	}
-	if is_video(state_manager.get_item('target_path')):
+	if has_video:
 		video_frame_total = count_video_frame_total(state_manager.get_item('target_path'))
 		trim_frame_start = state_manager.get_item('trim_frame_start') or 0
 		trim_frame_end = state_manager.get_item('trim_frame_end') or video_frame_total
@@ -40,16 +49,16 @@ def listen() -> None:
 		'target_video'
 	]):
 		for method in [ 'change', 'clear' ]:
-			getattr(ui_component, method)(remote_update, outputs = [ TRIM_FRAME_RANGE_SLIDER ])
+			getattr(ui_component, method)(remote_update, outputs = [ TRIM_FRAME_EMPTY_HINT, TRIM_FRAME_RANGE_SLIDER ])
 
 
-def remote_update() -> RangeSlider:
+def remote_update() -> Tuple[gradio.Markdown, RangeSlider]:
 	if is_video(state_manager.get_item('target_path')):
 		video_frame_total = count_video_frame_total(state_manager.get_item('target_path'))
 		state_manager.clear_item('trim_frame_start')
 		state_manager.clear_item('trim_frame_end')
-		return RangeSlider(value = (0, video_frame_total), maximum = video_frame_total, visible = True)
-	return RangeSlider(visible = False)
+		return gradio.Markdown(visible = False), RangeSlider(value = (0, video_frame_total), maximum = video_frame_total, visible = True)
+	return gradio.Markdown(visible = True), RangeSlider(visible = False)
 
 
 def update_trim_frame(trim_frame : Tuple[float, float]) -> None:

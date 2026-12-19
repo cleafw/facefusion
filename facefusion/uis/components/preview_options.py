@@ -32,14 +32,14 @@ def render() -> None:
 		preview_frame_slider_options['value'] = state_manager.get_item('reference_frame_number')
 		preview_frame_slider_options['maximum'] = video_frame_total - 1
 		preview_frame_slider_options['visible'] = True
-	PREVIEW_FRAME_SLIDER = gradio.Slider(**preview_frame_slider_options)
-	with gradio.Row():
-		PREVIEW_MODE_DROPDOWN = fixed_dropdown(
+	with gradio.Column(elem_classes = [ 'ff-preview-tools' ]):
+		PREVIEW_MODE_DROPDOWN = gradio.Radio(
 			label = translator.get('uis.preview_mode_dropdown'),
 			info = translator.get('uis.preview_mode_info'),
 			value = uis_choices.preview_modes[0],
 			choices = labeled_choices(uis_choices.preview_modes, 'uis.preview_mode_labels'),
-			visible = True
+			visible = True,
+			elem_classes = [ 'ff-preview-modes' ]
 		)
 		PREVIEW_RESOLUTION_DROPDOWN = fixed_dropdown(
 			label = translator.get('uis.preview_resolution_dropdown'),
@@ -48,6 +48,7 @@ def render() -> None:
 			choices = uis_choices.preview_resolutions,
 			visible = True
 		)
+		PREVIEW_FRAME_SLIDER = gradio.Slider(**preview_frame_slider_options)
 	register_ui_component('preview_mode_dropdown', PREVIEW_MODE_DROPDOWN)
 	register_ui_component('preview_resolution_dropdown', PREVIEW_RESOLUTION_DROPDOWN)
 	register_ui_component('preview_frame_slider', PREVIEW_FRAME_SLIDER)
@@ -62,5 +63,5 @@ def listen() -> None:
 def update_preview_frame_slider() -> gradio.Slider:
 	if is_video(state_manager.get_item('target_path')):
 		video_frame_total = count_video_frame_total(state_manager.get_item('target_path'))
-		return gradio.Slider(maximum = video_frame_total - 1, visible = True)
+		return gradio.Slider(value = 0, maximum = max(video_frame_total - 1, 1), step = 1, visible = video_frame_total > 1)
 	return gradio.Slider(value = 0, visible = False)

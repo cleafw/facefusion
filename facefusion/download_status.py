@@ -1,9 +1,14 @@
+import threading
 import time
 from html import escape
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from facefusion import translator
 
+_REVISION_LOCK = threading.Lock()
+_STATUS_LOCK = threading.RLock()
+_MODELS_REVISION = 0
+_MIN_DOWNLOAD_GENERATION = 0
 _FILE_NAMES : Dict[int, str] = {}
 _RATE : Dict[str, Any] =\
 {
@@ -37,57 +42,70 @@ def clear_file_name(progress : Any) -> None:
 	_FILE_NAMES.pop(id(progress), None)
 
 
-def set_queue(index : int, total : int, step_label : str = '') -> None:
-	_STATUS['queue_index'] = int(index)
-	_STATUS['queue_total'] = int(total)
-	_STATUS['step_label'] = step_label or ''
-	_STATUS['active'] = True
-	_STATUS['kind'] = 'download'
-	_STATUS['label'] = step_label or ''
-	_STATUS['file_name'] = ''
-	_STATUS['current'] = 0
-	_STATUS['total'] = 0
-	_STATUS['unit'] = ''
-	_STATUS['rate'] = 0.0
-	_STATUS['updated_at'] = time.time()
+def set_queue(index : int, total : int, step_label : str = '', generation : Optional[int] = None) -> None:
+	with _STATUS_LOCK:
+		if generation is not None and generation < _MIN_DOWNLOAD_GENERATION:
+			return
+		_STATUS['queue_index'] = int(index)
+		_STATUS['queue_total'] = int(total)
+		_STATUS['step_label'] = step_label or ''
+		_STATUS['active'] = True
+		_STATUS['kind'] = 'download'
+		_STATUS['label'] = step_label or ''
+		_STATUS['file_name'] = ''
+		_STATUS['current'] = 0
+		_STATUS['total'] = 0
+		_STATUS['unit'] = ''
+		_STATUS['rate'] = 0.0
+		_STATUS['updated_at'] = time.time()
 
 
-def start_file(file_name : str) -> None:
-	_reset_rate(file_name)
-	_STATUS['active'] = True
-	_STATUS['kind'] = 'download'
-	_STATUS['label'] = ''
-	_STATUS['file_name'] = file_name
-	_STATUS['current'] = 0
-	_STATUS['total'] = 0
-	_STATUS['unit'] = 'B'
-	_STATUS['rate'] = 0.0
-	_STATUS['updated_at'] = time.time()
+def start_file(file_name : str, generation : Optional[int] = None) -> None:
+	with _STATUS_LOCK:
+		if generation is not None and generation < _MIN_DOWNLOAD_GENERATION:
+			return
+		_reset_rate(file_name)
+		_STATUS['active'] = True
+		_STATUS['kind'] = 'download'
+		_STATUS['label'] = ''
+		_STATUS['file_name'] = file_name
+		_STATUS['current'] = 0
+		_STATUS['total'] = 0
+		_STATUS['unit'] = 'B'
+		_STATUS['rate'] = 0.0
+		_STATUS['updated_at'] = time.time()
 
 
 def cancel_pending(file_name : str) -> None:
-	if _STATUS.get('file_name') == file_name and not int(_STATUS.get('total') or 0):
-		kept_index = int(_STATUS.get('queue_index') or 0)
-		kept_total = int(_STATUS.get('queue_total') or 0)
-		kept_label = _STATUS.get('step_label') or ''
-		reset()
-		if kept_total:
-			set_queue(kept_index, kept_total, kept_label)
+	with _STATUS_LOCK:
+		if _STATUS.get('file_name') == file_name and not int(_STATUS.get('total') or 0):
+			kept_index = int(_STATUS.get('queue_index') or 0)
+			kept_total = int(_STATUS.get('queue_total') or 0)
+			kept_label = _STATUS.get('step_label') or ''
+			reset()
+			if kept_total:
+				set_queue(kept_index, kept_total, kept_label)
 
 
-def observe_tqdm(progress : Any) -> None:
-	total = getattr(progress, 'total', None)
-	current = int(getattr(progress, 'n', 0) or 0)
-	file_name = _FILE_NAMES.get(id(progress), '')
-	_STATUS['active'] = True
-	_STATUS['kind'] = 'download' if file_name else 'task'
-	_STATUS['label'] = getattr(progress, 'desc', '') or ''
-	_STATUS['file_name'] = file_name
-	_STATUS['current'] = current
-	_STATUS['total'] = int(total) if total else 0
-	_STATUS['unit'] = getattr(progress, 'unit', '') or ''
-	_STATUS['rate'] = _update_rate(file_name, current)
-	_STATUS['updated_at'] = time.time()
+def observe_tqdm(progress : Any, generation : Optional[int] = None) -> None:
+	with _STATUS_LOCK:
+		if generation is not None and generation < _MIN_DOWNLOAD_GENERATION:
+			return
+		total = getattr(progress, 'total', None)
+		current = int(getattr(progress, 'n', 0) or 0)
+		file_name = _FILE_NAMES.get(id(progress), '')
+		desc = getattr(progress, 'desc', '') or ''
+		if not file_name and not total and desc == translator.get('downloading'):
+			return
+		_STATUS['active'] = True
+		_STATUS['kind'] = 'download' if file_name else 'task'
+		_STATUS['label'] = desc
+		_STATUS['file_name'] = file_name
+		_STATUS['current'] = current
+		_STATUS['total'] = int(total) if total else 0
+		_STATUS['unit'] = getattr(progress, 'unit', '') or ''
+		_STATUS['rate'] = _update_rate(file_name, current)
+		_STATUS['updated_at'] = time.time()
 
 
 def set_label(label : str) -> None:
@@ -118,6 +136,30 @@ def finish(label : str) -> None:
 	_STATUS['queue_total'] = 0
 	_STATUS['step_label'] = ''
 	_STATUS['updated_at'] = time.time()
+
+
+def bump_models_revision() -> int:
+	global _MODELS_REVISION
+
+	with _REVISION_LOCK:
+		_MODELS_REVISION += 1
+		return _MODELS_REVISION
+
+
+def get_models_revision() -> int:
+	with _REVISION_LOCK:
+		return _MODELS_REVISION
+
+
+def cancel(label : Optional[str] = None, min_generation : Optional[int] = None) -> None:
+	global _MIN_DOWNLOAD_GENERATION
+
+	with _STATUS_LOCK:
+		if min_generation is not None and int(min_generation) > _MIN_DOWNLOAD_GENERATION:
+			_MIN_DOWNLOAD_GENERATION = int(min_generation)
+		reset()
+		if label:
+			set_label(label)
 
 
 def reset() -> None:
@@ -213,7 +255,8 @@ def render_progress_markup() -> str:
 		text = title
 		bar = '<div class="ff-task-track"><div class="ff-task-bar ff-task-bar-busy"></div></div>'
 
-	return '<div class="ff-task ff-task-live"><div class="ff-task-label">' + escape(text) + '</div>' + bar + '</div>'
+	live_classes = 'ff-task ff-task-live ff-task-download-live' if kind == 'download' else 'ff-task ff-task-live'
+	return '<div class="' + live_classes + '"><div class="ff-task-label">' + escape(text) + '</div>' + bar + '</div>'
 
 
 def format_speed(rate : float, unit : str) -> str:

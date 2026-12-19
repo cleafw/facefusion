@@ -22,6 +22,7 @@ TARGET_REMOVE_BUTTON : Optional[gradio.Button] = None
 TARGET_CLEAR_BUTTON : Optional[gradio.Button] = None
 TARGET_IMAGE : Optional[gradio.Image] = None
 TARGET_VIDEO : Optional[gradio.Video] = None
+TARGET_REMOVE_CURRENT_BUTTON : Optional[gradio.Button] = None
 
 
 def render() -> None:
@@ -36,71 +37,44 @@ def render() -> None:
 	global TARGET_CLEAR_BUTTON
 	global TARGET_IMAGE
 	global TARGET_VIDEO
+	global TARGET_REMOVE_CURRENT_BUTTON
 
 	paths = ensure_session_targets()
 	preview = preview_target(paths, state_manager.get_item('target_path'))
 	remember_targets(paths, preview)
 	choices = target_choices(paths)
 
-	gradio.Markdown(
-		value = translator.get('uis.target_file_info'),
-		elem_classes = 'upload-help'
-	)
 	TARGET_FILE = gradio.File(
 		label = translator.get('uis.target_add_files'),
-		file_count = 'multiple'
-	)
-	with gradio.Row(elem_classes = [ 'target-actions' ]):
-		TARGET_FOLDER = gradio.Textbox(
-			label = translator.get('uis.target_folder_path'),
-			max_lines = 1,
-			scale = 4
-		)
-		TARGET_FOLDER_BUTTON = gradio.Button(
-			value = translator.get('uis.target_add_folder'),
-			size = 'sm',
-			scale = 1,
-			min_width = 120
-		)
-	TARGET_RECURSIVE = gradio.Checkbox(
-		label = translator.get('uis.target_recursive'),
-		value = False
+		file_count = 'multiple',
+		height = 76,
+		elem_classes = [ 'ff-compact-file' ]
 	)
 	TARGET_COUNT = gradio.Markdown(
 		value = describe_targets(paths),
 		elem_classes = 'upload-help'
 	)
-	TARGET_LIST = gradio.CheckboxGroup(
-		label = translator.get('uis.target_list'),
-		choices = choices,
-		value = [],
-		elem_classes = [ 'target-list' ]
-	)
-	with gradio.Row(elem_classes = [ 'target-actions' ]):
-		TARGET_REMOVE_BUTTON = gradio.Button(
-			value = translator.get('uis.target_remove'),
-			size = 'sm'
-		)
-		TARGET_CLEAR_BUTTON = gradio.Button(
-			value = translator.get('uis.target_clear'),
-			size = 'sm'
-		)
 	TARGET_PREVIEW = gradio.Dropdown(
 		label = translator.get('uis.target_preview'),
 		choices = choices,
 		value = preview,
 		visible = len(paths) > 1,
-		filterable = True
+		filterable = True,
+		allow_custom_value = False
 	)
 	target_image_options : ComponentOptions =\
 	{
 		'show_label': False,
-		'visible': False
+		'visible': False,
+		'height': 156,
+		'elem_classes': [ 'ff-media-thumb', 'ff-target-image' ]
 	}
 	target_video_options : ComponentOptions =\
 	{
 		'show_label': False,
-		'visible': False
+		'visible': False,
+		'height': 156,
+		'elem_classes': [ 'ff-media-thumb', 'ff-target-video' ]
 	}
 	if preview and is_image(preview):
 		target_image_options['value'] = preview
@@ -108,32 +82,67 @@ def render() -> None:
 	if preview and is_video(preview):
 		target_video_options['value'] = preview
 		target_video_options['visible'] = True
-	TARGET_IMAGE = gradio.Image(**target_image_options)
-	TARGET_VIDEO = gradio.Video(**target_video_options)
+	with gradio.Column(elem_classes = [ 'ff-media-slot' ]):
+		TARGET_IMAGE = gradio.Image(**target_image_options)
+		TARGET_VIDEO = gradio.Video(**target_video_options)
+		TARGET_REMOVE_CURRENT_BUTTON = media_remove_button(bool(preview))
+	with gradio.Accordion(label = translator.get('uis.target_batch_accordion'), open = False, elem_classes = [ 'ff-sub-accordion' ]):
+		with gradio.Row(elem_classes = [ 'target-actions' ]):
+			TARGET_FOLDER = gradio.Textbox(
+				label = translator.get('uis.target_folder_path'),
+				max_lines = 1,
+				scale = 4
+			)
+			TARGET_FOLDER_BUTTON = gradio.Button(
+				value = translator.get('uis.target_add_folder'),
+				size = 'sm',
+				scale = 1,
+				min_width = 108
+			)
+		TARGET_RECURSIVE = gradio.Checkbox(
+			label = translator.get('uis.target_recursive'),
+			value = False
+		)
+		TARGET_LIST = gradio.CheckboxGroup(
+			label = translator.get('uis.target_list'),
+			choices = choices,
+			value = [],
+			elem_classes = [ 'target-list' ]
+		)
+		with gradio.Row(elem_classes = [ 'target-actions' ]):
+			TARGET_REMOVE_BUTTON = gradio.Button(
+				value = translator.get('uis.target_remove'),
+				size = 'sm'
+			)
+			TARGET_CLEAR_BUTTON = gradio.Button(
+				value = translator.get('uis.target_clear'),
+				size = 'sm'
+			)
 	register_ui_component('target_image', TARGET_IMAGE)
 	register_ui_component('target_video', TARGET_VIDEO)
 
 
 def listen() -> None:
-	list_outputs = [ TARGET_COUNT, TARGET_LIST, TARGET_PREVIEW, TARGET_IMAGE, TARGET_VIDEO ]
+	list_outputs = [ TARGET_COUNT, TARGET_LIST, TARGET_PREVIEW, TARGET_IMAGE, TARGET_VIDEO, TARGET_REMOVE_CURRENT_BUTTON ]
 
 	TARGET_FILE.change(add_files, inputs = TARGET_FILE, outputs = list_outputs + [ TARGET_FILE ], show_progress = 'hidden')
 	TARGET_FOLDER_BUTTON.click(add_folder, inputs = [ TARGET_FOLDER, TARGET_RECURSIVE ], outputs = list_outputs, show_progress = 'hidden')
 	TARGET_REMOVE_BUTTON.click(remove_selected, inputs = TARGET_LIST, outputs = list_outputs, show_progress = 'hidden')
+	TARGET_REMOVE_CURRENT_BUTTON.click(remove_current, outputs = list_outputs, show_progress = 'hidden')
 	TARGET_CLEAR_BUTTON.click(clear_targets, outputs = list_outputs, show_progress = 'hidden')
-	TARGET_PREVIEW.change(select_preview, inputs = TARGET_PREVIEW, outputs = [ TARGET_IMAGE, TARGET_VIDEO ], show_progress = 'hidden')
+	TARGET_PREVIEW.change(select_preview, inputs = TARGET_PREVIEW, outputs = [ TARGET_IMAGE, TARGET_VIDEO, TARGET_REMOVE_CURRENT_BUTTON ], show_progress = 'hidden')
 
 
-def add_files(files : object) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.File]:
+def add_files(files : object) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button, gradio.File]:
 	incoming = upload_paths(files)
 
 	if not incoming:
 		return list_view(session_targets(), state_manager.get_item('target_path')) + (gradio.skip(),)
 
-	return store_paths(append_targets(session_targets(), incoming), added_note(session_targets(), incoming)) + (gradio.File(value = None, file_count = 'multiple', label = translator.get('uis.target_add_files')),)
+	return store_paths(append_targets(session_targets(), incoming), added_note(session_targets(), incoming)) + (gradio.File(value = None, file_count = 'multiple', label = translator.get('uis.target_add_files'), height = 76, elem_classes = [ 'ff-compact-file' ]),)
 
 
-def add_folder(folder_path : str, recursive : bool) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+def add_folder(folder_path : str, recursive : bool) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button]:
 	current = session_targets()
 	normalized = normalize_path(folder_path)
 
@@ -160,7 +169,7 @@ def add_folder(folder_path : str, recursive : bool) -> Tuple[gradio.Markdown, gr
 	return store_paths(merged, note)
 
 
-def remove_selected(selected : Optional[Sequence[str]]) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+def remove_selected(selected : Optional[Sequence[str]]) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button]:
 	current = session_targets()
 
 	if not selected:
@@ -169,12 +178,22 @@ def remove_selected(selected : Optional[Sequence[str]]) -> Tuple[gradio.Markdown
 	return store_paths(remove_targets(current, selected))
 
 
-def clear_targets() -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+def remove_current() -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button]:
+	current = session_targets()
+	preview = preview_target(current, state_manager.get_item('target_path'))
+
+	if not preview:
+		return list_view(current, preview)
+
+	return store_paths(remove_targets(current, [ preview ]))
+
+
+def clear_targets() -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button]:
 	clear_faces()
 	return store_paths([])
 
 
-def select_preview(preview_path : Optional[str]) -> Tuple[gradio.Image, gradio.Video]:
+def select_preview(preview_path : Optional[str]) -> Tuple[gradio.Image, gradio.Video, gradio.Button]:
 	paths = session_targets() or active_targets()
 	chosen = preview_target(paths, preview_path)
 	sync_preview(chosen)
@@ -186,10 +205,10 @@ def select_preview(preview_path : Optional[str]) -> Tuple[gradio.Image, gradio.V
 	else:
 		state_manager.clear_item('target_path')
 
-	return media_view(chosen)
+	return media_view(chosen) + (media_remove_button(bool(chosen)),)
 
 
-def store_paths(paths : List[str], note : Optional[str] = None) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+def store_paths(paths : List[str], note : Optional[str] = None) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button]:
 	preview = preview_target(paths, state_manager.get_item('target_path'))
 	sync_preview(preview)
 	remember_targets(paths, preview)
@@ -203,26 +222,36 @@ def sync_preview(preview : Optional[str]) -> None:
 		clear_faces()
 
 
-def list_view(paths : Sequence[str], preview : Optional[str], note : Optional[str] = None) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video]:
+def list_view(paths : Sequence[str], preview : Optional[str], note : Optional[str] = None) -> Tuple[gradio.Markdown, gradio.CheckboxGroup, gradio.Dropdown, gradio.Image, gradio.Video, gradio.Button]:
 	choices = target_choices(paths)
 	chosen = preview_target(paths, preview)
 
 	return (
 		gradio.Markdown(value = describe_targets(paths, note), elem_classes = 'upload-help'),
 		gradio.CheckboxGroup(choices = choices, value = [], label = translator.get('uis.target_list'), elem_classes = [ 'target-list' ]),
-		gradio.Dropdown(choices = choices, value = chosen, visible = len(paths) > 1, label = translator.get('uis.target_preview'), filterable = True),
-		*media_view(chosen)
+		gradio.Dropdown(choices = choices, value = chosen, visible = len(paths) > 1, label = translator.get('uis.target_preview'), filterable = True, allow_custom_value = False),
+		*media_view(chosen),
+		media_remove_button(bool(chosen))
+	)
+
+
+def media_remove_button(visible : bool) -> gradio.Button:
+	return gradio.Button(
+		value = '×',
+		visible = visible,
+		size = 'sm',
+		elem_classes = [ 'ff-media-remove' ]
 	)
 
 
 def media_view(preview : Optional[str]) -> Tuple[gradio.Image, gradio.Video]:
 	if preview and is_image(preview):
-		return gradio.Image(value = preview, visible = True, show_label = False), gradio.Video(value = None, visible = False)
+		return gradio.Image(value = preview, visible = True, show_label = False, height = 156, elem_classes = [ 'ff-media-thumb', 'ff-target-image' ]), gradio.Video(value = None, visible = False, height = 156, elem_classes = [ 'ff-media-thumb', 'ff-target-video' ])
 
 	if preview and is_video(preview):
-		return gradio.Image(value = None, visible = False, show_label = False), gradio.Video(value = preview, visible = True)
+		return gradio.Image(value = None, visible = False, show_label = False, height = 156, elem_classes = [ 'ff-media-thumb', 'ff-target-image' ]), gradio.Video(value = preview, visible = True, height = 156, elem_classes = [ 'ff-media-thumb', 'ff-target-video' ])
 
-	return gradio.Image(value = None, visible = False, show_label = False), gradio.Video(value = None, visible = False)
+	return gradio.Image(value = None, visible = False, show_label = False, height = 156, elem_classes = [ 'ff-media-thumb', 'ff-target-image' ]), gradio.Video(value = None, visible = False, height = 156, elem_classes = [ 'ff-media-thumb', 'ff-target-video' ])
 
 
 def target_choices(paths : Sequence[str]) -> List[Tuple[str, str]]:

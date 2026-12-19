@@ -26,16 +26,20 @@ def render() -> None:
 	state_manager.set_item('output_path', output_path)
 	OUTPUT_PATH_TEXTBOX = gradio.Textbox(
 		label = translator.get('uis.output_path_textbox'),
-		info = translator.get('uis.output_path_info'),
 		value = output_path,
 		max_lines = 1
 	)
 	OUTPUT_IMAGE = gradio.Image(
 		label = translator.get('uis.output_image_or_video'),
-		visible = False
+		visible = False,
+		height = 200,
+		elem_classes = [ 'ff-media-thumb', 'ff-output-media' ]
 	)
 	OUTPUT_VIDEO = gradio.Video(
-		label = translator.get('uis.output_image_or_video')
+		label = translator.get('uis.output_image_or_video'),
+		visible = False,
+		height = 200,
+		elem_classes = [ 'ff-media-thumb', 'ff-output-media' ]
 	)
 
 

@@ -8,6 +8,7 @@ import gradio
 from facefusion import state_manager, translator
 
 UI_VIEWS = [ 'workspace', 'process', 'models', 'advanced', 'about' ]
+LAUNCH_VIEW = 'workspace'
 NAV_BUTTONS : List[gradio.Button] = []
 VIEW_COLUMNS : List[gradio.Column] = []
 
@@ -24,7 +25,14 @@ def read_ui_view() -> str:
 		if value in UI_VIEWS:
 			return value
 
-	return 'workspace'
+	return LAUNCH_VIEW
+
+
+def prepare_launch_view() -> str:
+	# A new process always opens on the workspace. Session tab switches may
+	# still write ui_view, but that value is not the next launch default.
+	write_ui_view(LAUNCH_VIEW)
+	return LAUNCH_VIEW
 
 
 def write_ui_view(ui_view : str) -> None:
@@ -50,7 +58,7 @@ def render(current_view : Optional[str] = None) -> None:
 	global NAV_BUTTONS
 
 	if current_view not in UI_VIEWS:
-		current_view = read_ui_view()
+		current_view = LAUNCH_VIEW
 
 	NAV_BUTTONS = []
 

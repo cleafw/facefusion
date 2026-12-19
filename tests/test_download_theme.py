@@ -7,7 +7,7 @@ from facefusion import state_manager, translator
 from facefusion.download_status import bind_file_name, render_progress_markup, reset
 from facefusion.model_store import get_models_directory
 from facefusion.uis.components import shell_nav, theme
-from facefusion.uis.core import get_theme
+from facefusion.uis.core import get_css, get_theme
 from facefusion.uis.ui_helper import labeled_choices
 
 
@@ -104,6 +104,19 @@ def _test_theme_round_trip(tmp_path : Path) -> None:
 	get_theme()
 
 
+def test_overrides_css_reads_utf8_on_windows() -> None:
+	css = get_css()
+
+	assert 'FaceFusion Studio Theme' in css
+	assert 'Clean Flat Cards' in css
+	assert '—' in css
+	assert 'opacity: 0.9' not in css
+	assert 'z-index: 2147483647 !important;' in css
+	assert 'caret-color: transparent !important;' in css
+	assert 'white-space: nowrap !important;' in css
+	assert '.ff-slot:has(.shell-job-mode.is-inactive)' in css
+
+
 def test_about_renders_contact_without_membership_cta() -> None:
 	translator.set_language('zh')
 	state_manager.init_item('language', 'zh')
@@ -153,6 +166,20 @@ def test_shell_view_persists_without_dropping_theme() -> None:
 		assert shell_nav.read_ui_view() == 'models'
 
 
+def test_launch_always_opens_workspace() -> None:
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		config_path = Path(temporary_directory) / 'facefusion.ini'
+		config_path.write_text('[uis]\nui_theme = dark\nui_view = process\n', encoding = 'utf-8')
+		state_manager.init_item('config_path', str(config_path))
+
+		assert shell_nav.read_ui_view() == 'process'
+		assert shell_nav.prepare_launch_view() == 'workspace'
+		assert shell_nav.read_ui_view() == 'workspace'
+		saved = config_path.read_text(encoding = 'utf-8')
+		assert 'ui_view = workspace' in saved
+		assert 'ui_theme = dark' in saved
+
+
 def test_download_panel_and_workflow_render() -> None:
 	translator.set_language('zh')
 	state_manager.init_item('download_providers', [ 'huggingface' ])
@@ -183,6 +210,7 @@ def test_download_panel_and_workflow_render() -> None:
 	assert '界面工作流' in labels
 	assert '工作流策略' in labels
 	assert any(getattr(block, 'value', None) == '下载当前所用' for block in demo.blocks.values())
+	translator.set_language('en')
 
 
 if __name__ == '__main__':
@@ -193,5 +221,6 @@ if __name__ == '__main__':
 	test_theme_round_trip()
 	test_about_renders_contact_without_membership_cta()
 	test_shell_view_persists_without_dropping_theme()
+	test_launch_always_opens_workspace()
 	test_download_panel_and_workflow_render()
 	print('download-theme checks passed')

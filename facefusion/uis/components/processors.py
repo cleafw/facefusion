@@ -3,6 +3,7 @@ from typing import List, Optional, Tuple
 import gradio
 
 from facefusion import state_manager, translator
+from facefusion.download import cancel_active_downloads
 from facefusion.download_status import finish
 from facefusion.filesystem import get_file_name, resolve_file_paths
 from facefusion.processor_download import schedule_processor_downloads
@@ -57,6 +58,9 @@ def update_processors(processors : List[str]):
 
 	if selected != previous:
 		removed = [ processor for processor in previous if processor not in selected ]
+
+		if removed:
+			cancel_active_downloads()
 
 		for processor_module in get_processors_modules(removed):
 			if hasattr(processor_module, 'clear_inference_pool'):

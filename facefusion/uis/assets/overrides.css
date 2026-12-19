@@ -1,19 +1,230 @@
+/* ==========================================================================
+   FaceFusion Studio Theme & Layout Overrides
+   Light: Airy Slate Studio | Dark: Deep Charcoal Studio | Accent: Teal
+   ========================================================================== */
+
+:root:root:root:root
+{
+	--ff-bg: #f3f5f9;
+	--ff-pane: #ffffff;
+	--ff-surface: #f8fafc;
+	--ff-surface-raised: #ffffff;
+	--ff-header: #f1f5f9;
+	--ff-header-hover: #e8eef5;
+	--ff-section: #ffffff;
+	--ff-inner: #f8fafc;
+	--ff-stage-bg: #eef2f6;
+	--ff-chrome-bg: #ffffff;
+	--ff-chrome-border: #e2e8f0;
+	--ff-chrome-text: #0f172a;
+	--ff-chrome-btn-bg: #f8fafc;
+	--ff-chrome-btn-hover: #f1f5f9;
+	--ff-chrome-btn-border: #cbd5e1;
+	--ff-chrome-btn-text: #334155;
+	--ff-badge-bg: #f0fdfa;
+	--ff-badge-border: #99f6e4;
+	--ff-badge-text: #0f766e;
+	--ff-quit-bg: #fef2f2;
+	--ff-quit-border: #fecaca;
+	--ff-quit-text: #dc2626;
+	--ff-quit-hover-bg: #dc2626;
+	--ff-quit-hover-text: #ffffff;
+	--ff-text: #0f172a;
+	--ff-muted: #64748b;
+	--ff-border: #e2e8f0;
+	--ff-border-strong: #cbd5e1;
+	--ff-accent: #0d9488;
+	--ff-accent-strong: #0f766e;
+	--ff-accent-soft: rgba(13, 148, 136, 0.10);
+	--ff-accent-ink: #ffffff;
+	--ff-track: #cbd5e1;
+	--ff-local-accent: #059669;
+	--ff-local-bg: rgba(5, 150, 105, 0.08);
+	--ff-local-bg-hover: rgba(5, 150, 105, 0.16);
+	--ff-local-text: #0f172a;
+	--ff-remote-accent: #d97706;
+	--ff-remote-bg: transparent;
+	--ff-remote-text: #475569;
+	--ff-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+	--ff-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+	--ff-shadow-menu: 0 12px 28px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+	--ff-radius: 10px;
+	--ff-radius-lg: 14px;
+
+	--body-background-fill: #f3f5f9;
+	--background-fill-primary: #f3f5f9;
+	--background-fill-secondary: #f8fafc;
+	--block-background-fill: #ffffff;
+	--block-label-background-fill: #f1f5f9;
+	--block-title-background-fill: #f1f5f9;
+	--input-background-fill: #ffffff;
+	--input-border-color: #cbd5e1;
+	--button-secondary-background-fill: #ffffff;
+	--button-secondary-background-fill-hover: #f1f5f9;
+	--button-secondary-text-color: #1e293b;
+	--button-secondary-border-color: #cbd5e1;
+	--checkbox-label-background-fill: #ffffff;
+	--checkbox-label-background-fill-hover: #f8fafc;
+	--checkbox-background-color: #ffffff;
+	--body-text-color: #0f172a;
+	--body-text-color-subdued: #64748b;
+	--border-color-primary: #e2e8f0;
+	--primary-500: #0d9488;
+	--slider-color: #0d9488;
+	--color-accent: #0d9488;
+}
+
+:root:root:root:root.dark,
+:root:root:root:root .dark
+{
+	--ff-bg: #0d1117;
+	--ff-pane: #161b22;
+	--ff-surface: #1c222b;
+	--ff-surface-raised: #12171f;
+	--ff-header: #202733;
+	--ff-header-hover: #283140;
+	--ff-section: #1a2029;
+	--ff-inner: #141922;
+	--ff-stage-bg: #0a0d12;
+	--ff-chrome-bg: #161b22;
+	--ff-chrome-border: #2a3240;
+	--ff-chrome-text: #f1f5f9;
+	--ff-chrome-btn-bg: #202733;
+	--ff-chrome-btn-hover: #2a3342;
+	--ff-chrome-btn-border: #333e4f;
+	--ff-chrome-btn-text: #e2e8f0;
+	--ff-badge-bg: rgba(45, 212, 191, 0.12);
+	--ff-badge-border: rgba(45, 212, 191, 0.30);
+	--ff-badge-text: #2dd4bf;
+	--ff-quit-bg: rgba(239, 68, 68, 0.14);
+	--ff-quit-border: rgba(239, 68, 68, 0.36);
+	--ff-quit-text: #fca5a5;
+	--ff-quit-hover-bg: #dc2626;
+	--ff-quit-hover-text: #ffffff;
+	--ff-text: #f1f5f9;
+	--ff-muted: #94a3b8;
+	--ff-border: #2a3240;
+	--ff-border-strong: #394456;
+	--ff-accent: #2dd4bf;
+	--ff-accent-strong: #5eead4;
+	--ff-accent-soft: rgba(45, 212, 191, 0.14);
+	--ff-accent-ink: #042f2e;
+	--ff-track: #2e3746;
+	--ff-local-accent: #34d399;
+	--ff-local-bg: rgba(16, 185, 129, 0.11);
+	--ff-local-bg-hover: rgba(16, 185, 129, 0.20);
+	--ff-local-text: #f1f5f9;
+	--ff-remote-accent: #f59e0b;
+	--ff-remote-bg: transparent;
+	--ff-remote-text: #94a3b8;
+	--ff-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+	--ff-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+	--ff-shadow-menu: 0 16px 36px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+
+	--bg: #0d1117;
+	--body-background-fill: #0d1117;
+	--background-fill-primary: #0d1117;
+	--background-fill-secondary: #161b22;
+	--block-background-fill: #161b22;
+	--block-label-background-fill: #202733;
+	--block-title-background-fill: #202733;
+	--input-background-fill: #12171f;
+	--input-border-color: #303948;
+	--button-secondary-background-fill: #202733;
+	--button-secondary-background-fill-hover: #2a3342;
+	--button-secondary-text-color: #e2e8f0;
+	--button-secondary-border-color: #333e4f;
+	--checkbox-label-background-fill: #1c222b;
+	--checkbox-label-background-fill-hover: #252d3a;
+	--checkbox-background-color: #12171f;
+	--body-text-color: #f1f5f9;
+	--body-text-color-subdued: #94a3b8;
+	--border-color-primary: #2a3240;
+	--neutral-50: #202733;
+	--neutral-100: #1c222b;
+	--neutral-200: #2a3240;
+	--neutral-300: #394456;
+	--neutral-400: #64748b;
+	--secondary-50: #202733;
+	--secondary-100: #1c222b;
+	--secondary-200: #2a3240;
+	--primary-500: #2dd4bf;
+	--slider-color: #2dd4bf;
+	--color-accent: #2dd4bf;
+}
+
+/* ==========================================================================
+   Base Canvas & Reset
+   ========================================================================== */
+
+:root:root:root:root body,
+:root:root:root:root .gradio-container,
+:root:root:root:root body.dark,
+:root:root:root:root.dark body,
+:root:root:root:root .dark .gradio-container,
+:root:root:root:root .gradio-container.dark
+{
+	background: var(--ff-bg) !important;
+	color: var(--ff-text);
+}
+
 :root:root:root:root .gradio-container
 {
 	overflow: unset;
+	padding: 0.5rem 0.9rem 1rem !important;
 }
 
 :root:root:root:root main
 {
-	max-width: 110em;
+	max-width: 120em;
+}
+
+:root:root:root:root .default-layout
+{
+	font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+	align-items: flex-start;
+}
+
+:root:root:root:root .slider_input_container .min_value,
+:root:root:root:root .slider_input_container .max_value,
+:root:root:root:root .icon-wrap .feather-upload,
+:root:root:root:root footer
+{
+	display: none;
+}
+
+:root:root:root:root .slider_input_container
+{
+	height: auto !important;
+	min-height: 1.45rem !important;
+	padding: 0.36rem 0 !important;
+	overflow: visible !important;
+}
+
+:root:root:root:root .default-layout .block:has(input[type="range"])
+{
+	overflow: visible !important;
+}
+
+:root:root:root:root .tab-like-container
+{
+	height: auto !important;
+	min-height: 1.7rem !important;
+	overflow: visible !important;
+	align-items: center !important;
+	gap: 0.25rem;
 }
 
 :root:root:root:root .tab-like-container input[type="number"]
 {
-	border-radius: unset;
+	border-radius: 6px !important;
 	text-align: center;
 	order: 1;
-	padding: unset
+	height: 1.65rem !important;
+	min-width: 3.4rem !important;
+	padding: 0.1rem 0.35rem !important;
+	font-size: 0.8rem !important;
+	line-height: 1.2 !important;
 }
 
 :root:root:root:root input[type="number"]
@@ -31,37 +242,402 @@
 	outline: unset;
 }
 
-:root:root:root:root .reset-button
+:root:root:root:root .reset-button,
+:root:root:root:root .default-layout button.reset-button
 {
-	background: var(--background-fill-secondary);
-	border: unset;
-	font-size: unset;
-	padding: unset;
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 6px !important;
+	color: var(--ff-muted) !important;
+	font-size: 0.78rem !important;
+	height: 1.65rem !important;
+	min-height: 1.65rem !important;
+	width: 1.65rem !important;
+	padding: 0 !important;
 }
+
+:root:root:root:root .reset-button:hover,
+:root:root:root:root .default-layout button.reset-button:hover
+{
+	color: var(--ff-text) !important;
+	border-color: var(--ff-border-strong) !important;
+}
+
+/* ==========================================================================
+   Checkboxes, Radios & Sliders
+   ========================================================================== */
 
 :root:root:root:root [type="checkbox"],
 :root:root:root:root [type="radio"]
 {
+	accent-color: var(--ff-accent);
+	border: 1.5px solid var(--ff-border-strong) !important;
 	border-radius: 50%;
-	height: 1.125rem;
-	width: 1.125rem;
+	height: 1.05rem;
+	width: 1.05rem;
+}
+
+:root:root:root:root [type="checkbox"]:checked,
+:root:root:root:root [type="radio"]:checked
+{
+	border-color: var(--ff-accent) !important;
 }
 
 :root:root:root:root input[type="range"]
 {
-	background: transparent;
+	background: transparent !important;
 }
 
-:root:root:root:root input[type="range"]::-moz-range-thumb,
-:root:root:root:root input[type="range"]::-webkit-slider-thumb
+:root:root:root:root input[type="range"]::-moz-range-track,
+:root:root:root:root input[type="range"]::-webkit-slider-runnable-track
 {
-	background: var(--neutral-300);
-	box-shadow: unset;
-	border-radius: 50%;
-	height: 1.125rem;
-	width: 1.125rem;
+	background: linear-gradient(to right, var(--ff-accent) var(--range_progress, 0%), var(--ff-track) var(--range_progress, 0%)) !important;
+	border-radius: 999px;
+	height: 0.42rem;
 }
 
+:root:root:root:root:root input[type="range"]::-moz-range-thumb,
+:root:root:root:root:root input[type="range"]::-webkit-slider-thumb,
+:root:root:root:root:root .range-slider input[type="range"]::-moz-range-thumb,
+:root:root:root:root:root .range-slider input[type="range"]::-webkit-slider-thumb,
+:root:root:root:root:root .dark input[type="range"]::-webkit-slider-thumb,
+:root:root:root:root:root.dark input[type="range"]::-webkit-slider-thumb,
+:root:root:root:root:root .dark input[type="range"]::-moz-range-thumb,
+:root:root:root:root:root.dark input[type="range"]::-moz-range-thumb
+{
+	appearance: none;
+	background: var(--ff-accent) !important;
+	background-color: var(--ff-accent) !important;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+	border: 2px solid var(--ff-surface-raised);
+	border-radius: 50%;
+	height: 1.08rem;
+	width: 1.08rem;
+}
+
+:root:root:root:root .range-bg,
+:root:root:root:root .dark .range-bg,
+:root:root:root:root.dark .range-bg
+{
+	background: var(--ff-track) !important;
+}
+
+:root:root:root:root .range-line
+{
+	background: var(--ff-accent) !important;
+}
+
+/* ==========================================================================
+   Media Viewport Discipline (Prevents Infinite Vertical Growth!)
+   ========================================================================== */
+
+:root:root:root:root .image-frame
+{
+	background: var(--ff-stage-bg) !important;
+	background-image:
+		radial-gradient(circle at 1px 1px, rgba(100, 116, 139, 0.14) 1px, transparent 0) !important;
+	background-size: 16px 16px !important;
+	border-radius: 8px;
+	overflow: hidden;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+:root:root:root:root .image-frame > img
+{
+	object-fit: contain !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: 100% !important;
+	max-height: 100% !important;
+	display: block;
+}
+
+/* Preview Stage: Stable, Fixed Viewport Rhythm (Non-Sticky, Contains Children) */
+:root:root:root:root .ff-preview-stage,
+:root:root:root:root .image-preview
+{
+	position: relative !important;
+	top: auto !important;
+	z-index: auto !important;
+	background: var(--ff-stage-bg) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 12px !important;
+	overflow: hidden !important;
+}
+
+:root:root:root:root .ff-preview-stage .image-container,
+:root:root:root:root .ff-preview-stage .fixed-height
+{
+	height: clamp(320px, 48vh, 480px) !important;
+	max-height: 480px !important;
+	min-height: 300px !important;
+	background: var(--ff-stage-bg) !important;
+}
+
+:root:root:root:root .ff-preview-stage .image-frame
+{
+	height: 100% !important;
+	max-height: 100% !important;
+}
+
+:root:root:root:root .ff-preview-stage .image-frame > img
+{
+	max-height: 100% !important;
+	object-fit: contain !important;
+}
+
+/* Gradio fullscreen uses position:fixed. The preview lock above must not win. */
+:root:root:root:root .block.fullscreen,
+:root:root:root:root .ff-preview-stage.fullscreen,
+:root:root:root:root .image-preview.fullscreen,
+:root:root:root:root .ff-media-thumb.fullscreen,
+:root:root:root:root .ff-source-image.fullscreen
+{
+	position: fixed !important;
+	inset: 0 !important;
+	top: 0 !important;
+	left: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	width: 100vw !important;
+	height: 100vh !important;
+	max-width: none !important;
+	max-height: none !important;
+	margin: 0 !important;
+	z-index: 4000 !important;
+	overflow: hidden !important;
+	border-radius: 0 !important;
+	background: #05070a !important;
+}
+
+:root:root:root:root .block.fullscreen .image-container,
+:root:root:root:root .block.fullscreen .fixed-height,
+:root:root:root:root .block.fullscreen .image-frame,
+:root:root:root:root .ff-preview-stage.fullscreen .image-container,
+:root:root:root:root .ff-preview-stage.fullscreen .fixed-height,
+:root:root:root:root .ff-media-thumb.fullscreen .image-container,
+:root:root:root:root .ff-media-thumb.fullscreen .image-frame,
+:root:root:root:root .ff-media-thumb.fullscreen .fixed-height,
+:root:root:root:root .ff-source-image.fullscreen .image-container,
+:root:root:root:root .ff-source-image.fullscreen .image-frame,
+:root:root:root:root .ff-source-image.fullscreen .fixed-height
+{
+	width: 100% !important;
+	height: 100% !important;
+	max-height: none !important;
+	min-height: 0 !important;
+}
+
+:root:root:root:root .block.fullscreen .image-frame > img,
+:root:root:root:root .ff-preview-stage.fullscreen .image-frame > img
+{
+	width: 100% !important;
+	height: 100% !important;
+	max-width: 100% !important;
+	max-height: 100% !important;
+	object-fit: contain !important;
+}
+
+:root:root:root:root .ff-preview-tools
+{
+	gap: 0.35rem !important;
+	margin: 0.45rem 0 0.2rem;
+}
+
+:root:root:root:root .ff-preview-modes .wrap
+{
+	display: flex !important;
+	flex-wrap: wrap !important;
+	gap: 0.35rem !important;
+}
+
+:root:root:root:root .ff-preview-modes .wrap > label
+{
+	flex: 1 1 8.5rem;
+	justify-content: center;
+	min-height: 2.15rem;
+	border-radius: 8px;
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border) !important;
+	color: var(--ff-text) !important;
+	font-weight: 500;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+:root:root:root:root .ff-preview-modes .wrap > label:hover
+{
+	background: var(--ff-header) !important;
+	border-color: var(--ff-border-strong) !important;
+}
+
+:root:root:root:root .ff-preview-modes .wrap > label input[type="radio"]
+{
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+:root:root:root:root .ff-preview-modes .wrap > label.selected
+{
+	background: var(--ff-accent) !important;
+	border-color: var(--ff-accent) !important;
+	color: var(--ff-accent-ink) !important;
+	font-weight: 600;
+}
+
+/* Source / Target / Output Media Thumbnails: Inner Containment (No Clipped Video Controls) */
+:root:root:root:root .ff-media-thumb
+{
+	background: var(--ff-stage-bg) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 10px !important;
+}
+
+:root:root:root:root .ff-media-thumb .image-container,
+:root:root:root:root .ff-media-thumb .image-frame,
+:root:root:root:root .ff-media-thumb .fixed-height
+{
+	height: 156px !important;
+	max-height: 156px !important;
+	background: var(--ff-stage-bg) !important;
+}
+
+:root:root:root:root .ff-source-image .image-container,
+:root:root:root:root .ff-source-image .image-frame,
+:root:root:root:root .ff-source-image .fixed-height
+{
+	height: 148px !important;
+	max-height: 148px !important;
+}
+
+:root:root:root:root .ff-output-media .image-container,
+:root:root:root:root .ff-output-media .image-frame,
+:root:root:root:root .ff-output-media .fixed-height
+{
+	height: 200px !important;
+	max-height: 200px !important;
+}
+
+:root:root:root:root .ff-media-thumb .video-container
+{
+	background: var(--ff-stage-bg) !important;
+}
+
+:root:root:root:root .ff-media-thumb img
+{
+	object-fit: contain !important;
+	max-height: 100% !important;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+:root:root:root:root .ff-media-thumb video
+{
+	object-fit: contain !important;
+	max-height: 156px !important;
+	width: 100% !important;
+}
+
+:root:root:root:root .ff-output-media video
+{
+	max-height: 200px !important;
+}
+
+/* Compact File Dropzones */
+:root:root:root:root .ff-compact-file
+{
+	border: 1px dashed var(--ff-border-strong) !important;
+	border-radius: 10px !important;
+	background: var(--ff-surface) !important;
+	transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+:root:root:root:root .ff-compact-file:hover
+{
+	border-color: var(--ff-accent) !important;
+}
+
+:root:root:root:root .ff-compact-file .file-preview,
+:root:root:root:root .ff-compact-file .file-preview-holder,
+:root:root:root:root .ff-compact-file [data-testid="file"]
+{
+	min-height: 62px !important;
+	max-height: 92px !important;
+	overflow-y: auto !important;
+}
+
+:root:root:root:root .ff-compact-file .wrap
+{
+	min-height: 62px !important;
+	padding: 0.35rem 0.55rem !important;
+	background: transparent !important;
+	color: var(--ff-muted) !important;
+}
+
+:root:root:root:root .ff-compact-file button.upload-button,
+:root:root:root:root .ff-compact-file .upload-container
+{
+	background: transparent !important;
+}
+
+:root:root:root:root .ff-media-slot
+{
+	position: relative !important;
+	gap: 0 !important;
+}
+
+:root:root:root:root .ff-media-slot .block:has(.ff-media-remove),
+:root:root:root:root .ff-media-slot .form:has(.ff-media-remove),
+:root:root:root:root .ff-media-remove
+{
+	position: absolute !important;
+	top: 8px !important;
+	left: 8px !important;
+	right: auto !important;
+	z-index: 8 !important;
+}
+
+:root:root:root:root .ff-media-remove
+{
+	width: 28px !important;
+	min-width: 28px !important;
+	max-width: 28px !important;
+	height: 28px !important;
+	padding: 0 !important;
+	border-radius: 999px !important;
+	border: 1px solid #fecaca !important;
+	background: #dc2626 !important;
+	color: #ffffff !important;
+	font-size: 18px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35) !important;
+}
+
+:root:root:root:root .ff-media-slot:hover .ff-media-remove,
+:root:root:root:root .ff-media-remove:hover,
+:root:root:root:root .ff-media-remove:focus-visible
+{
+	background: #b91c1c !important;
+	border-color: #ffffff !important;
+	color: #ffffff !important;
+	transform: scale(1.06);
+}
+
+:root:root:root:root [role="option"],
+:root:root:root:root ul.options li
+{
+	white-space: normal !important;
+	line-height: 1.35 !important;
+}
+
+/* Face Selector Gallery */
 :root:root:root:root .gallery-container .thumbnail-item
 {
 	border: unset;
@@ -80,12 +656,16 @@
 :root:root:root:root .box-face-selector .empty,
 :root:root:root:root .box-face-selector .gallery-container
 {
-	min-height: 7.375rem;
+	min-height: 6.5rem;
 }
+
+/* ==========================================================================
+   Tabs & Toasts
+   ========================================================================== */
 
 :root:root:root:root .tab-wrapper
 {
-	padding: 0 0.625rem;
+	padding: 0 0.5rem;
 }
 
 :root:root:root:root .tab-container
@@ -96,26 +676,22 @@
 :root:root:root:root .tab-container button
 {
 	background: unset;
-	border-bottom: 0.125rem solid;
+	border-bottom: 2px solid transparent;
 }
 
 :root:root:root:root .tab-container button.selected
 {
-	color: var(--primary-500)
+	color: var(--ff-accent);
+	border-bottom-color: var(--ff-accent);
 }
 
 :root:root:root:root .toast-body
 {
-	background: white;
-	color: var(--primary-500);
-	border: unset;
-	border-radius: unset;
-}
-
-:root:root:root:root .dark .toast-body
-{
-	background: var(--neutral-900);
-	color: var(--primary-600);
+	background: var(--ff-pane);
+	color: var(--ff-text);
+	border: 1px solid var(--ff-border);
+	border-radius: var(--ff-radius);
+	box-shadow: var(--ff-shadow-card);
 }
 
 :root:root:root:root .toast-icon,
@@ -128,145 +704,427 @@
 
 :root:root:root:root .toast-body .timer
 {
-	background: currentColor;
-}
-
-:root:root:root:root .slider_input_container .min_value,
-:root:root:root:root .slider_input_container .max_value,
-:root:root:root:root .icon-wrap .feather-upload,
-:root:root:root:root footer
-{
-	display: none;
-}
-
-:root:root:root:root .image-frame
-{
-	background-image: conic-gradient(#fff 90deg, #999 90deg 180deg, #fff 180deg 270deg, #999 270deg);
-	background-size: 1.25rem 1.25rem;
-	background-repeat: repeat;
-	width: 100%;
-}
-
-:root:root:root:root .image-frame > img
-{
-	object-fit: cover;
-}
-
-:root:root:root:root .image-preview.is-landscape
-{
-	position: sticky;
-	top: 0;
-	z-index: 100;
+	background: var(--ff-accent);
 }
 
 :root:root:root:root .block .error
 {
-	border: 0.125rem solid;
-	padding: 0.375rem 0.75rem;
-	font-size: 0.75rem;
-	text-transform: uppercase;
+	border: 1px solid;
+	border-radius: 8px;
+	padding: 0.35rem 0.7rem;
+	font-size: 0.78rem;
 }
 
-:root:root:root:root .default-layout
+/* ==========================================================================
+   Sticky Top Bar (Compact, Harmonized Light & Dark)
+   ========================================================================== */
+
+:root:root:root:root .shell
 {
-	font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-	align-items: flex-start;
+	gap: 0;
 }
 
-:root:root:root:root .default-layout .processor-choices label
+:root:root:root:root .shell-sticky
 {
-	align-items: flex-start;
-	line-height: 1.4;
-	min-height: 2.6rem;
-	white-space: normal;
-}
-
-:root:root:root:root .default-layout .processor-choices .wrap
-{
-	display: grid;
+	position: sticky;
+	top: 0;
+	z-index: 200;
 	gap: 0.35rem;
-	grid-template-columns: 1fr;
+	margin-bottom: 0.55rem;
+	padding-bottom: 0.25rem;
+	background: var(--ff-bg);
+	border: none;
+	box-shadow: none;
 }
 
-:root:root:root:root .default-layout .tutorial-copy,
-:root:root:root:root .default-layout .model-help
+:root:root:root:root .shell-chrome
 {
-	font-size: 0.925rem;
-	line-height: 1.55;
+	align-items: center;
+	flex-wrap: nowrap !important;
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0.36rem 0.7rem;
+	border: 1px solid var(--ff-chrome-border);
+	border-radius: 12px;
+	background: var(--ff-chrome-bg);
+	box-shadow: var(--ff-shadow-sm);
 }
 
-:root:root:root:root
+:root:root:root:root .shell-brand-row,
+:root:root:root:root .shell-chrome-actions
 {
-	--ff-bg: #dce7e7;
-	--ff-surface: #f8fbfa;
-	--ff-surface-raised: #ffffff;
-	--ff-text: #173841;
-	--ff-muted: #4d6b70;
-	--ff-border: #bddcda;
-	--ff-accent: #007d80;
-	--ff-accent-strong: #006b6e;
-	--ff-track: #d3e4e2;
-	--ff-radius: 12px;
+	align-items: center;
+	flex-wrap: nowrap !important;
+	gap: 0.45rem;
+	width: auto !important;
+	border: none;
+	background: transparent;
+	box-shadow: none;
 }
 
-:root:root:root:root body,
-:root:root:root:root .gradio-container
+:root:root:root:root .shell-brand-row
 {
-	background: var(--ff-bg) !important;
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
-:root:root:root:root body.dark,
-:root:root:root:root .dark .gradio-container,
-:root:root:root:root .gradio-container.dark
+:root:root:root:root .shell-brand-row > .block
 {
-	background: var(--ff-bg) !important;
+	flex: 0 0 auto !important;
+	width: auto !important;
+	max-width: max-content !important;
 }
 
-:root:root:root:root .dark
+:root:root:root:root .shell-brand-row::before
 {
-	--ff-bg: #101b21;
-	--ff-surface: #17272c;
-	--ff-surface-raised: #1a3336;
-	--ff-text: #e7f5f2;
-	--ff-muted: #c1dcda;
-	--ff-border: #295d5a;
-	--ff-accent: #67ddd3;
-	--ff-accent-strong: #8be9dc;
-	--ff-track: #1a3336;
+	content: "FF";
+	display: grid;
+	place-items: center;
+	flex: 0 0 30px;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	color: #ffffff;
+	background: linear-gradient(135deg, #0d9488, #0284c7);
+	font-size: 0.78rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
 }
 
-:root:root:root:root .default-layout .model-help
+:root:root:root:root .shell-chrome .shell-brand,
+:root:root:root:root .shell-chrome .shell-version
 {
-	background: var(--ff-surface-raised);
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+	min-width: 0;
+}
+
+:root:root:root:root .shell-chrome .shell-brand p
+{
+	margin: 0;
+	color: var(--ff-chrome-text);
+	font-size: 0.98rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+:root:root:root:root .shell-chrome .shell-version
+{
+	flex: 0 0 auto;
+	padding: 0.08rem 0.48rem;
+	border: 1px solid var(--ff-badge-border);
+	border-radius: 999px;
+	background: var(--ff-badge-bg);
+}
+
+:root:root:root:root .shell-chrome .shell-version p
+{
+	margin: 0;
+	color: var(--ff-badge-text);
+	font-size: 0.72rem;
+	font-weight: 700;
+}
+
+:root:root:root:root .shell-chrome-actions
+{
+	flex: 0 0 auto;
+	margin-left: auto;
+	justify-content: flex-end;
+}
+
+:root:root:root:root .shell-chrome-actions .form
+{
+	display: flex !important;
+	flex: 0 0 auto !important;
+	flex-direction: row !important;
+	align-items: center;
+	gap: 0.4rem;
+	width: auto !important;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+}
+
+:root:root:root:root .shell-chrome .block
+{
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+}
+
+:root:root:root:root .shell-chrome .shell-control,
+:root:root:root:root .shell-chrome .chrome-select
+{
+	flex: 0 0 auto !important;
+	width: max-content !important;
+	min-width: 0 !important;
+	max-width: 8.2rem !important;
+}
+
+:root:root:root:root .shell-chrome .chrome-select .wrap
+{
+	width: max-content;
+	min-height: 2rem;
+	max-width: 8.2rem;
+	border-radius: 8px;
+}
+
+:root:root:root:root .shell-chrome .chrome-select .wrap-inner
+{
+	min-height: 2rem;
+	padding: 0.25rem 1.3rem 0.25rem 0.65rem !important;
+	background: var(--ff-chrome-btn-bg) !important;
+	border: 1px solid var(--ff-chrome-btn-border) !important;
+	border-radius: 8px !important;
+	color: var(--ff-chrome-btn-text) !important;
+}
+
+:root:root:root:root .shell-chrome .chrome-select .secondary-wrap
+{
+	flex: 0 0 auto;
+	width: auto;
+	min-width: 0;
+}
+
+:root:root:root:root .shell-chrome .chrome-select input
+{
+	field-sizing: content;
+	width: auto !important;
+	min-width: 2.5rem;
+	max-width: 6rem;
+	cursor: pointer;
+	caret-color: transparent;
+	color: var(--ff-chrome-btn-text) !important;
+	background: transparent !important;
+	font-size: 0.82rem;
+}
+
+:root:root:root:root .shell-chrome .chrome-select svg
+{
+	color: var(--ff-chrome-btn-text) !important;
+	fill: currentColor;
+}
+
+:root:root:root:root .shell-chrome .shell-control label,
+:root:root:root:root .shell-chrome .shell-control p,
+:root:root:root:root .shell-chrome .shell-control [data-testid="block-info"]
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-chrome a
+{
+	align-self: center;
+	min-height: 2rem;
+	padding: 0.25rem 0.7rem !important;
+	border: 1px solid var(--ff-chrome-btn-border);
+	border-radius: 8px;
+	color: var(--ff-chrome-btn-text);
+	background: var(--ff-chrome-btn-bg);
+	font-size: 0.82rem;
+	font-weight: 600;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+:root:root:root:root .shell-chrome a:hover
+{
+	background: var(--ff-chrome-btn-hover);
+	border-color: var(--ff-border-strong);
+}
+
+:root:root:root:root .shell-chrome .shell-quit
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: 4rem !important;
+	max-width: 6rem !important;
+	align-self: center;
+}
+
+:root:root:root:root .shell-chrome button.shell-quit,
+:root:root:root:root .shell-chrome .shell-quit button
+{
+	min-height: 2rem;
+	padding: 0.25rem 0.75rem !important;
+	border: 1px solid var(--ff-quit-border);
+	border-radius: 8px;
+	color: var(--ff-quit-text);
+	background: var(--ff-quit-bg);
+	font-size: 0.82rem;
+	font-weight: 600;
+	box-shadow: none;
+	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+:root:root:root:root .shell-chrome button.shell-quit:hover,
+:root:root:root:root .shell-chrome .shell-quit button:hover
+{
+	color: var(--ff-quit-hover-text);
+	background: var(--ff-quit-hover-bg);
+	border-color: var(--ff-quit-hover-bg);
+}
+
+/* Navigation Bar (Segmented Pill Style) */
+:root:root:root:root .shell-view.is-inactive
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-nav
+{
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0.22rem;
 	border: 1px solid var(--ff-border);
-	border-radius: var(--ff-radius);
-	color: var(--ff-text);
-	padding: 0.5rem 0.75rem;
+	border-radius: 10px;
+	background: var(--ff-pane);
+	box-shadow: var(--ff-shadow-sm);
+	flex-wrap: wrap;
 }
 
-:root:root:root:root .default-layout .info,
-:root:root:root:root .default-layout .upload-help
+:root:root:root:root .shell-nav button
 {
+	align-items: center;
+	justify-content: center;
+	min-height: 2.05rem;
+	padding: 0.32rem 0.85rem !important;
+	border-radius: 7px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	box-shadow: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+:root:root:root:root .shell-nav button.secondary
+{
+	border-color: transparent;
 	color: var(--ff-muted);
-	font-size: 0.8rem;
-	line-height: 1.45;
+	background: transparent;
+}
+
+:root:root:root:root .shell-nav button.secondary:hover
+{
+	color: var(--ff-text);
+	background: var(--ff-header);
+}
+
+:root:root:root:root .shell-nav button.primary,
+:root:root:root:root .shell-nav button.is-selected
+{
+	border-color: transparent;
+	color: var(--ff-accent-ink);
+	background: var(--ff-accent);
+}
+
+/* Status Bar */
+:root:root:root:root .shell-status
+{
+	min-height: 0 !important;
+	height: auto !important;
+	gap: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .shell-sticky .shell-status:has(.ff-task-idle)
+{
+	display: none !important;
+}
+
+:root:root:root:root .shell-sticky .ff-task-live,
+:root:root:root:root .shell-sticky .ff-task-done
+{
+	margin: 0.1rem 0 0.2rem;
+	border-color: var(--ff-accent);
+}
+
+:root:root:root:root .ff-status-row
+{
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+	gap: 0.5rem !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+:root:root:root:root .ff-status-row > .block
+{
+	margin: 0 !important;
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .ff-status-row .download-status
+{
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+}
+
+:root:root:root:root .ff-status-row:not(:has(.ff-task-download-live)) .ff-download-cancel,
+:root:root:root:root .ff-status-row:not(:has(.ff-task-download-live)) .block:has(.ff-download-cancel)
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-status-row .block:has(.ff-download-cancel)
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: 0 !important;
+}
+
+:root:root:root:root .default-layout button.ff-download-cancel,
+:root:root:root:root .ff-status-row button.ff-download-cancel
+{
+	flex: 0 0 auto !important;
+	width: auto !important;
+	min-width: 5.2rem !important;
+	min-height: 2.15rem !important;
+	height: 2.15rem !important;
+	padding: 0.25rem 0.78rem !important;
+	border: 1px solid var(--ff-quit-border) !important;
+	border-radius: 8px !important;
+	background: var(--ff-quit-bg) !important;
+	color: var(--ff-quit-text) !important;
+	font-size: 0.8rem !important;
+	font-weight: 600 !important;
+	white-space: nowrap !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .default-layout button.ff-download-cancel:hover,
+:root:root:root:root .ff-status-row button.ff-download-cancel:hover
+{
+	background: var(--ff-quit-hover-bg) !important;
+	border-color: var(--ff-quit-hover-bg) !important;
+	color: var(--ff-quit-hover-text) !important;
 }
 
 :root:root:root:root .ff-task
 {
-	background: var(--ff-surface);
+	background: var(--ff-pane);
 	border: 1px solid var(--ff-border);
 	border-radius: var(--ff-radius);
 	color: var(--ff-text);
-	margin-bottom: 0.5rem;
-	padding: 0.65rem 0.75rem;
+	margin-bottom: 0.4rem;
+	padding: 0.5rem 0.75rem;
 }
 
 :root:root:root:root .ff-task-label
 {
-	font-size: 0.85rem;
-	line-height: 1.45;
-	margin-bottom: 0.4rem;
+	font-size: 0.82rem;
+	line-height: 1.4;
+	margin-bottom: 0.35rem;
 }
 
 :root:root:root:root .ff-task-idle .ff-task-label
@@ -279,7 +1137,7 @@
 {
 	background: var(--ff-track);
 	border-radius: 999px;
-	height: 8px;
+	height: 6px;
 	overflow: hidden;
 }
 
@@ -309,280 +1167,17 @@
 	}
 }
 
-:root:root:root:root .shell
-{
-	gap: 0;
-}
-
-:root:root:root:root .shell-sticky
-{
-	position: sticky;
-	top: 0;
-	z-index: 200;
-	gap: 0.45rem;
-	margin-bottom: 0.75rem;
-	padding-bottom: 0.35rem;
-	background: var(--ff-bg);
-	border: none;
-	box-shadow: none;
-}
-
-:root:root:root:root .shell-chrome
-{
-	align-items: center;
-	flex-wrap: nowrap !important;
-	gap: 0.75rem;
-	margin: 0;
-	padding: 0.45rem 0.85rem;
-	border: none;
-	border-radius: 12px;
-	background: #08324b;
-}
-
-:root:root:root:root .dark .shell-chrome
-{
-	background: #06263a;
-}
-
-:root:root:root:root .shell-brand-row,
-:root:root:root:root .shell-chrome-actions
-{
-	align-items: center;
-	flex-wrap: nowrap !important;
-	gap: 0.55rem;
-	width: auto !important;
-	border: none;
-	background: transparent;
-	box-shadow: none;
-}
-
-:root:root:root:root .shell-brand-row
-{
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-:root:root:root:root .shell-brand-row > .block
-{
-	flex: 0 0 auto !important;
-	width: auto !important;
-	max-width: max-content !important;
-}
-
-:root:root:root:root .shell-brand-row::before
-{
-	content: "FF";
-	display: grid;
-	place-items: center;
-	flex: 0 0 40px;
-	width: 40px;
-	height: 40px;
-	border-radius: 12px;
-	color: #08324b;
-	background: linear-gradient(135deg, #5cddb3, #b7df4c);
-	font-size: 0.95rem;
-	font-weight: 800;
-}
-
-:root:root:root:root .shell-chrome .shell-brand,
-:root:root:root:root .shell-chrome .shell-version
-{
-	border: none;
-	background: transparent;
-	box-shadow: none;
-	padding: 0;
-	min-width: 0;
-}
-
-:root:root:root:root .shell-chrome .shell-brand p,
-:root:root:root:root .shell-chrome .shell-version p
-{
-	margin: 0;
-	color: #f6fffe;
-}
-
-:root:root:root:root .shell-chrome .shell-brand p
-{
-	font-size: 1.05rem;
-}
-
-:root:root:root:root .shell-chrome .shell-version
-{
-	flex: 0 0 auto;
-	padding: 0.12rem 0.55rem;
-	border: 1px solid rgba(255, 255, 255, 0.28);
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.1);
-}
-
-:root:root:root:root .shell-chrome .shell-version p
-{
-	font-size: 0.78rem;
-	font-weight: 800;
-}
-
-:root:root:root:root .shell-chrome-actions
-{
-	flex: 0 0 auto;
-	margin-left: auto;
-	justify-content: flex-end;
-}
-
-:root:root:root:root .shell-chrome-actions .form
-{
-	display: flex !important;
-	flex: 0 0 auto !important;
-	flex-direction: row !important;
-	align-items: center;
-	gap: 0.45rem;
-	width: auto !important;
-	margin: 0;
-	padding: 0;
-	border: none;
-	background: transparent;
-	box-shadow: none;
-}
-
-:root:root:root:root .shell-chrome .block
-{
-	border: none;
-	background: transparent;
-	box-shadow: none;
-	padding: 0;
-}
-
-:root:root:root:root .shell-chrome .shell-control,
-:root:root:root:root .shell-chrome .chrome-select
-{
-	flex: 0 0 auto !important;
-	width: max-content !important;
-	min-width: 0 !important;
-	max-width: 8.5rem !important;
-}
-
-:root:root:root:root .shell-chrome .chrome-select .wrap
-{
-	width: max-content;
-	min-height: 2.15rem;
-	max-width: 8.5rem;
-}
-
-:root:root:root:root .shell-chrome .chrome-select .wrap-inner
-{
-	padding-right: 1.35rem;
-}
-
-:root:root:root:root .shell-chrome .chrome-select .secondary-wrap
-{
-	flex: 0 0 auto;
-	width: auto;
-	min-width: 0;
-}
-
-:root:root:root:root .shell-chrome .chrome-select input
-{
-	field-sizing: content;
-	width: auto !important;
-	min-width: 2.6rem;
-	max-width: 6.4rem;
-	cursor: pointer;
-	caret-color: transparent;
-}
-
-:root:root:root:root .shell-chrome .shell-control label,
-:root:root:root:root .shell-chrome .shell-control p,
-:root:root:root:root .shell-chrome .shell-control [data-testid="block-info"]
-{
-	display: none !important;
-}
-
-:root:root:root:root .shell-chrome a
-{
-	align-self: center;
-	border: 1px solid rgba(255, 255, 255, 0.28);
-	border-radius: 8px;
-	color: #f6fffe;
-	background: rgba(255, 255, 255, 0.1);
-}
-
-:root:root:root:root .shell-chrome .shell-quit
-{
-	flex: 0 0 auto !important;
-	width: auto !important;
-	min-width: 4.5rem !important;
-	max-width: 6.5rem !important;
-	align-self: center;
-}
-
-:root:root:root:root .shell-chrome .shell-quit button
-{
-	min-height: 2.15rem;
-	border: 1px solid rgba(255, 196, 184, 0.75);
-	border-radius: 8px;
-	color: #fff8f6;
-	background: #9d3a3a;
-	font-weight: 700;
-	box-shadow: none;
-}
-
-:root:root:root:root .shell-chrome .shell-quit button:hover
-{
-	color: #fff8f6;
-	background: #b42334;
-}
-
-:root:root:root:root .shell-view.is-inactive
-{
-	display: none !important;
-}
-
-:root:root:root:root .shell-nav
-{
-	gap: 0.3rem;
-	margin: 0;
-	padding: 0.3rem;
-	border: 1px solid var(--ff-border);
-	border-radius: 12px;
-	background: var(--ff-surface);
-	flex-wrap: wrap;
-}
-
-:root:root:root:root .shell-nav button
-{
-	min-height: 2.4rem;
-	border-radius: 8px;
-	font-weight: 700;
-	box-shadow: none;
-}
-
-:root:root:root:root .shell-nav button.secondary
-{
-	border-color: transparent;
-	color: var(--ff-text);
-	background: transparent;
-}
-
-:root:root:root:root .shell-nav button.primary,
-:root:root:root:root .shell-nav button.is-selected
-{
-	border-color: transparent;
-	color: #f6fffe;
-	background: var(--ff-accent);
-}
-
-:root:root:root:root .dark .shell-nav button.primary,
-:root:root:root:root .dark .shell-nav button.is-selected
-{
-	color: #071f2e;
-}
+/* ==========================================================================
+   Workspace & Panes (Clean Flat Cards — No Box-in-Box Clutter)
+   ========================================================================== */
 
 :root:root:root:root .shell-hint,
 :root:root:root:root .shell-pane-title
 {
-	border: none;
-	background: transparent;
-	box-shadow: none;
-	padding: 0 0 0.35rem;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	padding: 0 0.15rem 0.2rem !important;
 }
 
 :root:root:root:root .shell-hint p,
@@ -594,28 +1189,39 @@
 :root:root:root:root .shell-hint p
 {
 	color: var(--ff-muted);
-	font-size: 0.9rem;
+	font-size: 0.8rem;
+	line-height: 1.4;
+}
+
+:root:root:root:root .shell-pane-title
+{
+	padding: 0 0 0.45rem !important;
+	margin-bottom: 0.25rem;
+	border-bottom: 1px solid var(--ff-border) !important;
 }
 
 :root:root:root:root .shell-pane-title p
 {
-	color: var(--ff-accent);
-	font-size: 0.95rem;
+	color: var(--ff-text);
+	font-size: 0.9rem;
+	font-weight: 700;
+	letter-spacing: 0.01em;
 }
 
 :root:root:root:root .shell-workspace-grid,
 :root:root:root:root .shell-split
 {
 	align-items: flex-start;
-	gap: 0.75rem;
+	gap: 0.7rem;
 }
 
 :root:root:root:root .shell-pane
 {
 	border: 1px solid var(--ff-border);
-	border-radius: 12px;
-	background: var(--ff-surface);
-	padding: 0.85rem 0.9rem 0.35rem;
+	border-radius: var(--ff-radius-lg);
+	background: var(--ff-pane);
+	padding: 0.75rem 0.8rem 0.5rem;
+	box-shadow: var(--ff-shadow-card);
 }
 
 :root:root:root:root .shell-pane-narrow
@@ -623,13 +1229,14 @@
 	max-width: 920px;
 }
 
+/* Right Job / Run Panel */
 :root:root:root:root .shell-job-panel
 {
 	align-self: flex-start !important;
-	flex: 0 0 320px !important;
-	width: 320px !important;
-	max-width: 340px !important;
-	min-width: 280px !important;
+	flex: 0 0 296px !important;
+	width: 296px !important;
+	max-width: 316px !important;
+	min-width: 268px !important;
 	height: auto !important;
 }
 
@@ -646,7 +1253,8 @@
 
 :root:root:root:root .shell-job-mode.is-inactive,
 :root:root:root:root .shell-job-list.is-inactive,
-:root:root:root:root .shell-step-list.is-inactive
+:root:root:root:root .shell-step-list.is-inactive,
+:root:root:root:root .ff-slot:has(.shell-job-mode.is-inactive)
 {
 	display: none !important;
 }
@@ -655,9 +1263,21 @@
 {
 	flex: 0 0 auto !important;
 	width: 100%;
-	height: 2.4rem !important;
-	min-height: 2.4rem !important;
-	max-height: 2.4rem !important;
+	height: 2.3rem !important;
+	min-height: 2.3rem !important;
+	max-height: 2.3rem !important;
+	padding: 0.4rem 0.75rem !important;
+}
+
+:root:root:root:root .shell-job-panel button.ff-primary-cta,
+:root:root:root:root .shell-job-panel .ff-primary-cta button
+{
+	height: 2.75rem !important;
+	min-height: 2.75rem !important;
+	max-height: 2.75rem !important;
+	font-size: 0.96rem !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.03em;
 }
 
 :root:root:root:root .shell-job-actions button
@@ -670,10 +1290,10 @@
 :root:root:root:root .shell-job-empty,
 :root:root:root:root .shell-job-status
 {
-	border: none;
-	background: transparent;
-	box-shadow: none;
-	padding: 0;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	padding: 0 !important;
 }
 
 :root:root:root:root .shell-job-hint p,
@@ -681,7 +1301,7 @@
 {
 	margin: 0 0 0.35rem;
 	color: var(--ff-muted);
-	font-size: 0.85rem;
+	font-size: 0.8rem;
 	line-height: 1.45;
 }
 
@@ -689,41 +1309,31 @@
 :root:root:root:root .shell-job-panel .shell-job-list .wrap
 {
 	display: flex !important;
-	gap: 0.35rem !important;
-}
-
-:root:root:root:root .shell-job-panel .shell-workflow-radio .wrap
-{
 	flex-direction: column !important;
+	gap: 0.3rem !important;
 }
 
 :root:root:root:root .shell-job-panel .shell-job-list .wrap
 {
-	flex-direction: column !important;
-	max-height: 18rem;
+	max-height: 16rem;
 	overflow: auto;
 }
 
 :root:root:root:root .shell-job-panel .shell-workflow-radio .wrap > label,
 :root:root:root:root .shell-job-panel .shell-job-list .wrap > label
 {
-	width: auto;
+	width: 100%;
 	white-space: normal !important;
 	word-break: break-word;
+	border-radius: 8px;
 }
 
 :root:root:root:root .shell-job-panel .shell-workflow-radio .wrap > label
 {
 	flex: 0 0 auto;
-	width: 100%;
 	justify-content: flex-start;
-	min-height: 2.2rem;
+	min-height: 2.05rem;
 	white-space: nowrap !important;
-}
-
-:root:root:root:root .shell-job-panel .shell-job-list .wrap > label
-{
-	width: 100%;
 }
 
 :root:root:root:root .shell-job-panel .shell-workflow-radio .wrap input,
@@ -739,13 +1349,34 @@
 :root:root:root:root .shell-job-panel .ff-task-label
 {
 	white-space: normal;
-	font-size: 0.82rem;
-	line-height: 1.45;
+	font-size: 0.8rem;
+	line-height: 1.4;
+}
+
+@media (min-width: 1200px)
+{
+	.default-layout .shell-workspace-grid > .shell-pane-media,
+	.default-layout .shell-workspace-grid > .shell-job-panel
+	{
+		position: sticky !important;
+		top: 6.4rem !important;
+		max-height: calc(100vh - 7rem);
+		overflow-y: auto;
+		overflow-x: hidden;
+		scrollbar-width: thin;
+	}
+
+	.default-layout .shell-workspace-grid > .shell-pane-media > *,
+	.default-layout .shell-workspace-grid > .shell-job-panel > *
+	{
+		min-width: 0;
+		max-width: 100%;
+	}
 }
 
 @media (max-width: 1100px)
 {
-	:root:root:root:root .shell-job-panel
+	.default-layout .shell-job-panel
 	{
 		width: 100% !important;
 		max-width: none !important;
@@ -753,52 +1384,9 @@
 	}
 }
 
-:root:root:root:root .shell-about p
-{
-	line-height: 1.6;
-}
-
-:root:root:root:root .ai-docs-actions
-{
-	flex-wrap: wrap;
-	gap: 0.5rem;
-}
-
-:root:root:root:root .ai-docs-body
-{
-	max-height: 70vh;
-	overflow: auto;
-}
-
-:root:root:root:root .shell-status
-{
-	min-height: 0 !important;
-	height: auto !important;
-	gap: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
-}
-
-:root:root:root:root .shell-sticky .shell-status:has(.ff-task-idle)
-{
-	display: none !important;
-}
-
-:root:root:root:root .shell-sticky .ff-task-live,
-:root:root:root:root .shell-sticky .ff-task-done
-{
-	margin: 0.15rem 0 0.35rem;
-	border-color: var(--ff-accent);
-}
-
-:root:root:root:root .default-layout .progress-text,
-:root:root:root:root .default-layout .wrap.hidden
-{
-	display: none !important;
-}
+/* ==========================================================================
+   Accordions, Panels & De-nested Inner Chrome
+   ========================================================================== */
 
 :root:root:root:root .ff-slot,
 :root:root:root:root .ff-preview-dock
@@ -806,19 +1394,20 @@
 	min-height: 0 !important;
 	height: auto !important;
 	flex-grow: 0 !important;
-	gap: 0.15rem !important;
+	gap: 0.25rem !important;
 	padding: 0 !important;
 	border: none !important;
 	background: transparent !important;
 	box-shadow: none !important;
 }
 
-:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable))
-{
-	display: none !important;
-}
-
-:root:root:root:root .ff-preview-dock:has(.ff-dockable) .ff-dock-empty
+:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable)),
+:root:root:root:root .ff-preview-dock:has(.ff-dockable) .ff-dock-empty,
+:root:root:root:root .ff-slot:not(.is-docked):has(.ff-panel.hidden),
+:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable:not(.hidden))),
+:root:root:root:root .ff-dock-state,
+:root:root:root:root .default-layout .progress-text,
+:root:root:root:root .default-layout .wrap.hidden
 {
 	display: none !important;
 }
@@ -833,9 +1422,9 @@
 
 :root:root:root:root .ff-dock-empty p
 {
-	margin: 0 0 0.35rem;
+	margin: 0 0 0.25rem;
 	color: var(--ff-muted);
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 }
 
 :root:root:root:root .ff-dock-placeholder
@@ -854,50 +1443,603 @@
 	display: block !important;
 }
 
+:root:root:root:root #shell-view-workspace .ff-dock-placeholder
+{
+	display: none !important;
+}
+
+:root:root:root:root .ff-dockable
+{
+	position: relative;
+}
+
+:root:root:root:root .default-layout .ff-dock-grip,
+:root:root:root:root .default-layout .ff-dock-action
+{
+	position: absolute !important;
+	top: 0.36rem !important;
+	z-index: 3;
+	min-height: 1.45rem !important;
+	height: 1.45rem !important;
+	border: 1px solid var(--ff-border-strong) !important;
+	background: var(--ff-surface-raised) !important;
+	color: var(--ff-text) !important;
+	border-radius: 6px !important;
+	cursor: pointer;
+	font-weight: 600 !important;
+	box-shadow: none !important;
+	white-space: nowrap !important;
+	line-height: 1 !important;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+:root:root:root:root .default-layout .ff-dock-grip:hover,
+:root:root:root:root .default-layout .ff-dock-action:hover
+{
+	background: var(--ff-header-hover) !important;
+	border-color: var(--ff-accent) !important;
+}
+
+:root:root:root:root .ff-dock-grip[hidden],
+:root:root:root:root .ff-dock-action[hidden]
+{
+	display: none !important;
+}
+
+:root:root:root:root .default-layout .ff-dock-grip
+{
+	left: 0.36rem;
+	width: 1.45rem !important;
+	padding: 0 !important;
+	cursor: grab;
+	font-size: 0.68rem !important;
+}
+
+:root:root:root:root .default-layout .ff-dock-action
+{
+	right: 2.35rem;
+	width: auto !important;
+	max-width: none !important;
+	padding: 0 0.5rem !important;
+	font-size: 0.73rem !important;
+}
+
+:root:root:root:root .ff-dockable.is-dragging
+{
+	opacity: 0.55;
+}
+
+:root:root:root:root .ff-dockable.is-drop-target
+{
+	outline: 1px solid var(--ff-accent);
+}
+
 :root:root:root:root .ff-dock-note
 {
 	color: var(--ff-muted);
-	font-size: 0.82rem;
+	font-size: 0.78rem;
 	line-height: 1.4;
-	padding: 0.15rem 0.1rem 0.45rem;
-}
-
-:root:root:root:root .ff-dock-state
-{
-	display: none !important;
+	padding: 0.1rem 0.1rem 0.35rem;
 }
 
 :root:root:root:root .ff-panel
 {
-	margin: 0.12rem 0 0.28rem;
+	margin: 0.1rem 0 0.25rem;
 }
 
-:root:root:root:root .ff-slot:not(.is-docked):has(.ff-panel.hidden)
-{
-	display: none !important;
-}
-
-:root:root:root:root .ff-preview-dock:not(:has(.ff-dockable:not(.hidden)))
-{
-	display: none !important;
-}
-
+/* Never apply opacity < 1 here: opacity creates a z-index:0 stacking context
+   that traps Gradio's position:fixed ul.options dropdown behind sibling labels. */
 :root:root:root:root .ff-dock-settings
 {
-	margin-top: 0.15rem;
+	margin-top: 0.35rem;
+	opacity: 1 !important;
 }
+
+/* Clean Section Cards */
+:root:root:root:root .default-layout .ff-panel,
+:root:root:root:root .default-layout .ff-sub-accordion,
+:root:root:root:root .default-layout .tutorial-accordion,
+:root:root:root:root .default-layout .glossary-accordion
+{
+	background: var(--ff-surface) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: var(--ff-radius) !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+	overflow: visible;
+}
+
+:root:root:root:root .default-layout .ff-panel > .label-wrap,
+:root:root:root:root .default-layout .ff-sub-accordion > .label-wrap,
+:root:root:root:root .default-layout .tutorial-accordion > .label-wrap,
+:root:root:root:root .default-layout .glossary-accordion > .label-wrap,
+:root:root:root:root .default-layout .ff-dock-settings > .label-wrap
+{
+	background: var(--ff-header) !important;
+	border: none !important;
+	border-radius: 9px !important;
+	color: var(--ff-text) !important;
+	margin: 0 !important;
+	padding: 0.45rem 0.75rem !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	min-height: 2.15rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+	transition: background 0.15s ease;
+}
+
+:root:root:root:root .default-layout .ff-panel.ff-dockable > .label-wrap
+{
+	padding-right: 0.75rem !important;
+}
+
+:root:root:root:root .default-layout .ff-panel.ff-dockable > .label-wrap > span:first-child
+{
+	padding-right: 7.4rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:root:root:root:root .default-layout .ff-panel.ff-dockable.is-dock-ready > .label-wrap
+{
+	padding-left: 2.15rem !important;
+	padding-right: 0.75rem !important;
+}
+
+:root:root:root:root .default-layout .ff-dock-settings
+{
+	background: var(--ff-surface) !important;
+	border: 1px dashed var(--ff-border-strong) !important;
+	border-radius: var(--ff-radius) !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+	overflow: visible !important;
+}
+
+:root:root:root:root .default-layout .ff-dock-settings > .label-wrap
+{
+	background: transparent !important;
+	color: var(--ff-muted) !important;
+	min-height: 1.85rem;
+	padding: 0.3rem 0.65rem !important;
+	font-size: 0.8rem;
+}
+
+:root:root:root:root .default-layout .ff-panel > .label-wrap:hover,
+:root:root:root:root .default-layout .ff-sub-accordion > .label-wrap:hover,
+:root:root:root:root .default-layout .tutorial-accordion > .label-wrap:hover,
+:root:root:root:root .default-layout .glossary-accordion > .label-wrap:hover,
+:root:root:root:root .default-layout .ff-dock-settings > .label-wrap:hover
+{
+	background: var(--ff-header-hover) !important;
+}
+
+:root:root:root:root .default-layout .ff-panel > .label-wrap.open,
+:root:root:root:root .default-layout .ff-sub-accordion > .label-wrap.open,
+:root:root:root:root .default-layout .tutorial-accordion > .label-wrap.open,
+:root:root:root:root .default-layout .glossary-accordion > .label-wrap.open,
+:root:root:root:root .default-layout .ff-dock-settings > .label-wrap.open
+{
+	border-bottom: 1px solid var(--ff-border) !important;
+	border-radius: 9px 9px 0 0 !important;
+}
+
+:root:root:root:root .default-layout .ff-panel > .wrapper,
+:root:root:root:root .default-layout .ff-sub-accordion > .wrapper,
+:root:root:root:root .default-layout .tutorial-accordion > .wrapper,
+:root:root:root:root .default-layout .glossary-accordion > .wrapper,
+:root:root:root:root .default-layout .ff-dock-settings > .wrapper
+{
+	padding: 0.55rem 0.65rem 0.6rem !important;
+}
+
+/* Strip Redundant Nested Form & Block Borders */
+:root:root:root:root .default-layout .ff-panel .form,
+:root:root:root:root .default-layout .shell-pane .form,
+:root:root:root:root .default-layout .ff-preview-dock .form
+{
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+	gap: 0.45rem !important;
+}
+
+:root:root:root:root .default-layout .ff-panel .block:not(.ff-compact-file):not(.ff-media-thumb):not(.ff-preview-stage):not(.ff-sub-accordion):not(.target-list):not(.model-help),
+:root:root:root:root .default-layout .ff-preview-dock .ff-panel .block:not(.ff-compact-file):not(.ff-media-thumb):not(.ff-preview-stage):not(.ff-sub-accordion):not(.target-list):not(.model-help)
+{
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	padding: 0.12rem 0 !important;
+}
+
+:root:root:root:root .default-layout .ff-panel .block.hide-container,
+:root:root:root:root .default-layout .ff-panel .upload-help,
+:root:root:root:root .default-layout .ff-panel .shell-hint
+{
+	background: transparent !important;
+	border-color: transparent !important;
+}
+
+:root:root:root:root .default-layout .model-help
+{
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: var(--ff-radius) !important;
+	color: var(--ff-text);
+	padding: 0.45rem 0.7rem !important;
+	font-size: 0.85rem;
+	line-height: 1.5;
+}
+
+:root:root:root:root .default-layout .tutorial-copy
+{
+	font-size: 0.84rem;
+	line-height: 1.55;
+}
+
+:root:root:root:root .default-layout .info,
+:root:root:root:root .default-layout .upload-help
+{
+	color: var(--ff-muted);
+	font-size: 0.77rem;
+	line-height: 1.4;
+}
+
+:root:root:root:root .default-layout .upload-help p
+{
+	margin: 0 0 0.25rem;
+}
+
+/* ==========================================================================
+   Target Batch List & Processor Choices
+   ========================================================================== */
 
 :root:root:root:root .target-list
 {
-	max-height: 16rem;
+	max-height: 12rem;
 	overflow: auto;
-	border: 1px solid var(--ff-border);
-	border-radius: var(--ff-radius);
-	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 8px !important;
+	background: var(--ff-surface-raised) !important;
+	padding: 0.35rem 0.5rem !important;
 }
 
 :root:root:root:root .target-actions
 {
 	align-items: end;
 	gap: 0.4rem;
+}
+
+:root:root:root:root .default-layout .processor-choices .wrap
+{
+	display: grid;
+	gap: 0.32rem;
+	grid-template-columns: 1fr;
+}
+
+:root:root:root:root .default-layout .processor-choices label
+{
+	align-items: center !important;
+	line-height: 1.38;
+	min-height: 2.3rem;
+	white-space: normal;
+}
+
+:root:root:root:root .default-layout .processor-choices .wrap > label
+{
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border) !important;
+	border-radius: 8px !important;
+	padding: 0.48rem 0.75rem !important;
+	color: var(--ff-text) !important;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+:root:root:root:root .default-layout .processor-choices .wrap > label:hover
+{
+	border-color: var(--ff-border-strong) !important;
+}
+
+:root:root:root:root .default-layout .processor-choices .wrap > label.selected
+{
+	background: var(--ff-accent-soft) !important;
+	border-color: var(--ff-accent) !important;
+	color: var(--ff-text) !important;
+}
+
+/* ==========================================================================
+   Inputs, Dropdowns & Buttons
+   ========================================================================== */
+
+:root:root:root:root .default-layout button,
+:root:root:root:root .shell-chrome button,
+:root:root:root:root .shell-nav button
+{
+	align-items: center !important;
+	display: inline-flex !important;
+}
+
+:root:root:root:root .shell-chrome button,
+:root:root:root:root .shell-nav button,
+:root:root:root:root .default-layout button:not(.label-wrap)
+{
+	justify-content: center;
+}
+
+:root:root:root:root .default-layout button:not(.label-wrap):not(.ff-dock-grip):not(.ff-dock-action)
+{
+	min-height: 2.2rem;
+	padding: 0.42rem 0.85rem !important;
+	border-radius: 8px;
+	font-weight: 600;
+}
+
+:root:root:root:root .default-layout [data-testid="block-info"],
+:root:root:root:root .default-layout .block-label
+{
+	padding: 0.18rem 0.45rem !important;
+	font-size: 0.8rem;
+}
+
+:root:root:root:root .default-layout input[type="text"],
+:root:root:root:root .default-layout input[type="number"],
+:root:root:root:root .default-layout textarea
+{
+	padding: 0.45rem 0.7rem !important;
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border-strong) !important;
+	border-radius: 8px !important;
+	color: var(--ff-text) !important;
+}
+
+:root:root:root:root .default-layout .tab-like-container input[type="number"]
+{
+	padding: 0.1rem 0.35rem !important;
+	border-radius: 6px !important;
+	height: 1.65rem !important;
+	min-width: 3.4rem !important;
+	text-align: center !important;
+	font-size: 0.8rem !important;
+}
+
+:root:root:root:root .default-layout input[type="text"]:focus,
+:root:root:root:root .default-layout input[type="number"]:focus,
+:root:root:root:root .default-layout textarea:focus
+{
+	border-color: var(--ff-accent) !important;
+	box-shadow: 0 0 0 2px var(--ff-accent-soft) !important;
+}
+
+:root:root:root:root .default-layout .shell-pane .wrap-inner,
+:root:root:root:root .default-layout .ff-panel .wrap-inner,
+:root:root:root:root .default-layout .ff-preview-dock .wrap-inner,
+:root:root:root:root .default-layout .ff-dock-settings .wrap-inner
+{
+	align-items: center !important;
+	min-height: 2.2rem;
+	padding: 0.35rem 0.75rem !important;
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border-strong) !important;
+	border-radius: 8px !important;
+	color: var(--ff-text) !important;
+}
+
+:root:root:root:root .default-layout .shell-pane .wrap-inner input,
+:root:root:root:root .default-layout .ff-panel .wrap-inner input,
+:root:root:root:root .default-layout .ff-preview-dock .wrap-inner input,
+:root:root:root:root .default-layout .ff-dock-settings .wrap-inner input
+{
+	padding: 0 0.15rem 0 0.1rem !important;
+	border: none !important;
+	box-shadow: none !important;
+	background: transparent !important;
+	color: var(--ff-text) !important;
+}
+
+/* Hide blinking text caret on all readonly (non-filterable) dropdown inputs */
+:root:root:root:root .wrap-inner input[readonly],
+:root:root:root:root .secondary-wrap input[readonly]
+{
+	caret-color: transparent !important;
+	cursor: pointer !important;
+	user-select: none !important;
+}
+
+/* Global solid opaque dropdown menus across all views, chrome, Light & Dark */
+:root:root:root:root ul.options,
+:root:root:root:root .options,
+:root:root:root:root .default-layout ul.options,
+:root:root:root:root .default-layout .options
+{
+	background: var(--ff-pane) !important;
+	background-color: var(--ff-pane) !important;
+	border: 1px solid var(--ff-border-strong) !important;
+	border-radius: 10px !important;
+	box-shadow: var(--ff-shadow-menu) !important;
+	padding: 0.3rem !important;
+	color: var(--ff-text) !important;
+	opacity: 1 !important;
+	z-index: 2147483647 !important;
+	isolation: isolate;
+}
+
+:root:root:root:root li.item,
+:root:root:root:root .item,
+:root:root:root:root .default-layout li.item,
+:root:root:root:root .default-layout .item
+{
+	align-items: center !important;
+	min-height: 2.05rem;
+	padding: 0.38rem 0.75rem !important;
+	border-radius: 6px !important;
+	color: var(--ff-text) !important;
+	background: transparent !important;
+}
+
+:root:root:root:root li.item:hover,
+:root:root:root:root .item:hover,
+:root:root:root:root li.item.active,
+:root:root:root:root .default-layout li.item:hover,
+:root:root:root:root .default-layout .item:hover,
+:root:root:root:root .default-layout li.item.active
+{
+	background: var(--ff-header-hover) !important;
+	color: var(--ff-text) !important;
+}
+
+:root:root:root:root li.item.selected,
+:root:root:root:root .default-layout li.item.selected
+{
+	background: var(--ff-accent-soft) !important;
+	color: var(--ff-accent-strong) !important;
+	font-weight: 600;
+}
+
+/* Model Dropdown Availability Distinction ([已下载]/[Local] vs [需下载]/[Download]) */
+:root:root:root:root ul.options li.item.ff-model-local,
+:root:root:root:root .default-layout ul.options li.item.ff-model-local
+{
+	border-left: 3px solid var(--ff-local-accent) !important;
+	background: var(--ff-local-bg) !important;
+	color: var(--ff-local-text) !important;
+	font-weight: 500;
+	margin: 2px 0;
+}
+
+:root:root:root:root ul.options li.item.ff-model-local::before,
+:root:root:root:root .default-layout ul.options li.item.ff-model-local::before
+{
+	content: "";
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 7px;
+	height: 7px;
+	margin-right: 0.45rem;
+	border-radius: 50%;
+	background: var(--ff-local-accent);
+}
+
+:root:root:root:root ul.options li.item.ff-model-local:hover,
+:root:root:root:root ul.options li.item.ff-model-local.active,
+:root:root:root:root .default-layout ul.options li.item.ff-model-local:hover,
+:root:root:root:root .default-layout ul.options li.item.ff-model-local.active
+{
+	background: var(--ff-local-bg-hover) !important;
+	color: var(--ff-local-text) !important;
+}
+
+:root:root:root:root ul.options li.item.ff-model-local.selected,
+:root:root:root:root .default-layout ul.options li.item.ff-model-local.selected
+{
+	background: var(--ff-local-bg-hover) !important;
+	color: var(--ff-local-accent) !important;
+	font-weight: 600;
+}
+
+:root:root:root:root ul.options li.item.ff-model-remote,
+:root:root:root:root .default-layout ul.options li.item.ff-model-remote
+{
+	border-left: 3px solid var(--ff-remote-accent) !important;
+	background: var(--ff-remote-bg) !important;
+	color: var(--ff-remote-text) !important;
+	margin: 2px 0;
+}
+
+:root:root:root:root ul.options li.item.ff-model-remote::before,
+:root:root:root:root .default-layout ul.options li.item.ff-model-remote::before
+{
+	content: "";
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 7px;
+	height: 7px;
+	margin-right: 0.45rem;
+	border-radius: 50%;
+	border: 1.5px solid var(--ff-remote-accent);
+	background: transparent;
+}
+
+:root:root:root:root ul.options li.item.ff-model-remote:hover,
+:root:root:root:root ul.options li.item.ff-model-remote.active,
+:root:root:root:root .default-layout ul.options li.item.ff-model-remote:hover,
+:root:root:root:root .default-layout ul.options li.item.ff-model-remote.active
+{
+	background: var(--ff-header-hover) !important;
+	color: var(--ff-text) !important;
+}
+
+:root:root:root:root .default-layout .wrap-inner.ff-model-local
+{
+	border-left: 3px solid var(--ff-local-accent) !important;
+}
+
+:root:root:root:root .default-layout .wrap-inner.ff-model-remote
+{
+	border-left: 3px solid var(--ff-remote-accent) !important;
+}
+
+:root:root:root:root .default-layout .wrap > label,
+:root:root:root:root .default-layout label:has(input[type="checkbox"]),
+:root:root:root:root .default-layout label:has(input[type="radio"])
+{
+	align-items: center !important;
+	gap: 0.45rem;
+	min-height: 2.05rem;
+	padding: 0.38rem 0.7rem !important;
+	border-radius: 8px;
+}
+
+:root:root:root:root .default-layout .shell-workflow-radio .wrap > label,
+:root:root:root:root .default-layout .shell-job-list .wrap > label
+{
+	background: var(--ff-surface-raised) !important;
+	border: 1px solid var(--ff-border) !important;
+	color: var(--ff-text) !important;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+:root:root:root:root .default-layout .shell-workflow-radio .wrap > label:hover,
+:root:root:root:root .default-layout .shell-job-list .wrap > label:hover
+{
+	border-color: var(--ff-border-strong) !important;
+}
+
+:root:root:root:root .default-layout .shell-workflow-radio .wrap > label.selected,
+:root:root:root:root .default-layout .shell-job-list .wrap > label.selected,
+:root:root:root:root .default-layout .wrap > label.selected:not(.processor-choice)
+{
+	background: var(--ff-accent) !important;
+	border-color: var(--ff-accent) !important;
+	color: var(--ff-accent-ink) !important;
+	font-weight: 600;
+}
+
+:root:root:root:root .default-layout .processor-choices .wrap > label.selected
+{
+	background: var(--ff-accent-soft) !important;
+	border-color: var(--ff-accent) !important;
+	color: var(--ff-text) !important;
+}
+
+/* About & API Docs */
+:root:root:root:root .shell-about p
+{
+	line-height: 1.6;
+}
+
+:root:root:root:root .ai-docs-actions
+{
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+:root:root:root:root .ai-docs-body
+{
+	max-height: 70vh;
+	overflow: auto;
 }

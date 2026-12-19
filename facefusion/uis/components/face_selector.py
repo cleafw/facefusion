@@ -11,6 +11,7 @@ from facefusion.face_creator import get_many_faces
 from facefusion.face_selector import sort_and_filter_faces
 from facefusion.face_store import clear_faces
 from facefusion.filesystem import filter_image_paths, is_image, is_video
+from facefusion.model_availability import are_common_models_ready
 from facefusion.types import FaceSelectorGender, FaceSelectorMode, FaceSelectorOrder, FaceSelectorRace, VisionFrame
 from facefusion.uis.core import get_ui_component, get_ui_components, register_ui_component
 from facefusion.uis.types import ComponentOptions
@@ -220,6 +221,9 @@ def update_reference_position_gallery(frame_number : int = 0) -> gradio.Gallery:
 
 
 def extract_gallery_frames(source_vision_frames : List[VisionFrame], target_vision_frame : VisionFrame) -> List[VisionFrame]:
+	if not are_common_models_ready():
+		return []
+
 	gallery_vision_frames = []
 	source_faces = get_many_faces(source_vision_frames)
 	target_faces = get_many_faces([ target_vision_frame ])

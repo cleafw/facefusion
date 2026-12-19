@@ -1,11 +1,14 @@
-from typing import List, Optional, Tuple, Union
+from typing import Any, List, Optional, Tuple, Union
 
 import gradio
+from gradio.context import Context
 
 import facefusion.choices
 from facefusion import content_analyser, face_classifier, face_detector, face_landmarker, face_masker, face_recognizer, state_manager, translator, voice_extractor
-from facefusion.download_status import render_progress_markup
+from facefusion.download import cancel_active_downloads
+from facefusion.download_status import bump_models_revision, get_models_revision, render_progress_markup
 from facefusion.filesystem import get_file_name, resolve_file_paths
+from facefusion.model_availability import get_registered_model_dropdowns
 from facefusion.model_store import describe_local_models, download_scope_models, download_selected_models, get_models_directory, open_models_directory
 from facefusion.processors.core import get_processors_modules
 from facefusion.types import DownloadProvider, DownloadScope
@@ -20,13 +23,28 @@ DOWNLOAD_SCOPE_BUTTON : Optional[gradio.Button] = None
 REFRESH_MODELS_BUTTON : Optional[gradio.Button] = None
 OPEN_MODELS_BUTTON : Optional[gradio.Button] = None
 STATUS_HTMLS : List[gradio.HTML] = []
+CANCEL_BUTTONS : List[gradio.Button] = []
+_LAST_SEEN_REVISION : int = -1
+
+
+def _in_current_blocks(component : Any) -> bool:
+	blocks = Context.root_block
+	if blocks is None:
+		return True
+	return getattr(component, '_id', None) in getattr(blocks, 'blocks', {})
 
 
 def render_status() -> None:
-	STATUS_HTMLS.append(gradio.HTML(
-		value = render_progress_markup(),
-		elem_classes = [ 'download-status' ]
-	))
+	with gradio.Row(elem_classes = [ 'ff-status-row' ]):
+		STATUS_HTMLS.append(gradio.HTML(
+			value = render_progress_markup(),
+			elem_classes = [ 'download-status' ]
+		))
+		CANCEL_BUTTONS.append(gradio.Button(
+			value = translator.get('uis.download_cancel_button') or 'Cancel',
+			size = 'sm',
+			elem_classes = [ 'ff-download-cancel' ]
+		))
 
 
 def render(include_status : bool = True) -> None:
@@ -86,15 +104,69 @@ def render(include_status : bool = True) -> None:
 
 
 def listen() -> None:
+	global _LAST_SEEN_REVISION
+
+	_LAST_SEEN_REVISION = get_models_revision()
+	active_status_htmls = [ html for html in STATUS_HTMLS if _in_current_blocks(html) ]
+	active_cancel_buttons = [ button for button in CANCEL_BUTTONS if _in_current_blocks(button) ]
+	active_model_entries = [ (component, refresher) for _name, component, refresher in get_registered_model_dropdowns() if _in_current_blocks(component) ]
+	active_model_dropdowns = [ component for component, _refresher in active_model_entries ]
+
+	def refresh_dropdowns() -> Union[Any, Tuple[Any, ...]]:
+		updates = [ refresher() for _component, refresher in active_model_entries ]
+		if len(updates) == 1:
+			return updates[0]
+		return tuple(updates)
+
+	def broadcast_tick() -> Union[Any, Tuple[Any, ...]]:
+		global _LAST_SEEN_REVISION
+
+		markup = render_progress_markup()
+		html_updates : List[Any] = [ markup for _html in active_status_htmls ]
+		current_revision = get_models_revision()
+
+		if active_model_entries:
+			if current_revision != _LAST_SEEN_REVISION:
+				_LAST_SEEN_REVISION = current_revision
+				dropdown_updates = [ refresher() for _component, refresher in active_model_entries ]
+			else:
+				dropdown_updates = [ gradio.skip() for _component, _refresher in active_model_entries ]
+			all_updates = html_updates + dropdown_updates
+		else:
+			all_updates = html_updates
+
+		if len(all_updates) == 1:
+			return all_updates[0]
+		return tuple(all_updates)
+
+	def cancel_download_action() -> Union[str, Tuple[str, ...]]:
+		cancel_active_downloads(reason = translator.get('uis.download_cancelled'))
+		markup = render_progress_markup()
+		if len(active_status_htmls) == 1:
+			return markup
+		return tuple(markup for _html in active_status_htmls)
+
+	def refresh_local_models() -> str:
+		bump_models_revision()
+		return describe_local_models()
+
 	DOWNLOAD_PROVIDERS_CHECKBOX_GROUP.change(update_download_providers, inputs = DOWNLOAD_PROVIDERS_CHECKBOX_GROUP, outputs = DOWNLOAD_PROVIDERS_CHECKBOX_GROUP)
 	DOWNLOAD_SCOPE_DROPDOWN.change(update_download_scope, inputs = DOWNLOAD_SCOPE_DROPDOWN)
-	DOWNLOAD_SELECTED_BUTTON.click(download_selected_models, outputs = LOCAL_MODELS_MARKDOWN, concurrency_id = 'model_download', show_progress = 'minimal')
-	DOWNLOAD_SCOPE_BUTTON.click(download_scope_models, inputs = DOWNLOAD_SCOPE_DROPDOWN, outputs = LOCAL_MODELS_MARKDOWN, concurrency_id = 'model_download', show_progress = 'minimal')
-	REFRESH_MODELS_BUTTON.click(describe_local_models, outputs = LOCAL_MODELS_MARKDOWN, show_progress = 'hidden')
+	selected_event = DOWNLOAD_SELECTED_BUTTON.click(download_selected_models, outputs = LOCAL_MODELS_MARKDOWN, concurrency_id = 'model_download', show_progress = 'minimal')
+	scope_event = DOWNLOAD_SCOPE_BUTTON.click(download_scope_models, inputs = DOWNLOAD_SCOPE_DROPDOWN, outputs = LOCAL_MODELS_MARKDOWN, concurrency_id = 'model_download', show_progress = 'minimal')
+	refresh_event = REFRESH_MODELS_BUTTON.click(refresh_local_models, outputs = LOCAL_MODELS_MARKDOWN, show_progress = 'hidden')
 	OPEN_MODELS_BUTTON.click(open_models_directory, outputs = MODELS_PATH_TEXTBOX, show_progress = 'hidden')
 
-	if STATUS_HTMLS:
-		gradio.Timer(0.5).tick(broadcast_status, outputs = STATUS_HTMLS, queue = False, show_progress = 'hidden', show_api = False)
+	if active_model_dropdowns:
+		selected_event.then(refresh_dropdowns, outputs = active_model_dropdowns, queue = False, show_progress = 'hidden')
+		scope_event.then(refresh_dropdowns, outputs = active_model_dropdowns, queue = False, show_progress = 'hidden')
+		refresh_event.then(refresh_dropdowns, outputs = active_model_dropdowns, queue = False, show_progress = 'hidden')
+
+	for cancel_button in active_cancel_buttons:
+		cancel_button.click(cancel_download_action, outputs = active_status_htmls, queue = False, show_progress = 'hidden')
+
+	if active_status_htmls:
+		gradio.Timer(0.5).tick(broadcast_tick, outputs = active_status_htmls + active_model_dropdowns, queue = False, show_progress = 'hidden', show_api = False)
 
 
 def broadcast_status() -> Union[str, Tuple[str, ...]]:

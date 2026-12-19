@@ -11,6 +11,28 @@ THEME_DROPDOWN : Optional[gradio.Dropdown] = None
 UI_THEMES = [ 'dark', 'light' ]
 BILIBILI_URL = 'https://space.bilibili.com/40005809'
 
+RANGE_THUMB_CSS = """
+input[type="range"]::-webkit-slider-thumb {
+	appearance: none;
+	background: var(--ff-accent) !important;
+	background-color: var(--ff-accent) !important;
+	border: 2px solid var(--ff-surface-raised) !important;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+	border-radius: 50%;
+	height: 1.08rem;
+	width: 1.08rem;
+}
+input[type="range"]::-moz-range-thumb {
+	background: var(--ff-accent) !important;
+	background-color: var(--ff-accent) !important;
+	border: 2px solid var(--ff-surface-raised) !important;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+	border-radius: 50%;
+	height: 1.08rem;
+	width: 1.08rem;
+}
+"""
+
 THEME_APPLY_JS = """
 (mode) => {
 	const apply = (value) => {
@@ -20,11 +42,18 @@ THEME_APPLY_JS = """
 		document.querySelectorAll('.gradio-container').forEach((el) => el.classList.toggle('dark', dark));
 		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 		document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+		let style = document.getElementById('ff-range-thumb');
+		if (!style) {
+			style = document.createElement('style');
+			style.id = 'ff-range-thumb';
+			document.head.appendChild(style);
+		}
+		style.textContent = `RANGE_THUMB_PLACEHOLDER`;
 	};
 	apply(mode);
 	return mode;
 }
-"""
+""".replace('RANGE_THUMB_PLACEHOLDER', RANGE_THUMB_CSS.replace('\n', ' '))
 
 
 def read_ui_theme() -> str:
@@ -53,13 +82,20 @@ def theme_boot_script() -> str:
 		document.querySelectorAll('.gradio-container').forEach((el) => el.classList.toggle('dark', dark));
 		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 		document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+		let style = document.getElementById('ff-range-thumb');
+		if (!style) {{
+			style = document.createElement('style');
+			style.id = 'ff-range-thumb';
+			document.head.appendChild(style);
+		}}
+		style.textContent = '{thumb_css}';
 	}};
 	apply();
 	setTimeout(apply, 50);
 	setTimeout(apply, 300);
 	setTimeout(apply, 1000);
 }}
-""".format(dark = 'true' if mode == 'dark' else 'false')
+""".format(dark = 'true' if mode == 'dark' else 'false', thumb_css = RANGE_THUMB_CSS.replace('\n', ' ').replace("'", "\\'"))
 
 
 def render() -> None:
@@ -80,12 +116,12 @@ def listen() -> None:
 	THEME_DROPDOWN.change(persist_ui_theme, inputs = THEME_DROPDOWN, outputs = THEME_DROPDOWN, js = THEME_APPLY_JS)
 
 
-def persist_ui_theme(ui_theme : str) -> gradio.Dropdown:
+def persist_ui_theme(ui_theme : str) -> dict:
 	if ui_theme not in UI_THEMES:
 		ui_theme = read_ui_theme()
 
 	write_ui_theme(ui_theme)
-	return fixed_dropdown(value = ui_theme)
+	return gradio.update(value = ui_theme)
 
 
 def write_ui_theme(ui_theme : str) -> None:
