@@ -2343,3 +2343,75 @@
 	max-height: 70vh;
 	overflow: auto;
 }
+
+/* Start output-filename choice modal */
+:root:root:root:root .ff-naming-modal
+{
+	display: none !important;
+	position: fixed !important;
+	inset: 0 !important;
+	z-index: 950 !important;
+	width: 100vw !important;
+	height: 100vh !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 1rem !important;
+	background: rgba(10, 14, 22, 0.56) !important;
+	backdrop-filter: blur(4px);
+	align-items: center !important;
+	justify-content: center !important;
+}
+
+:root:root:root:root .ff-naming-modal.is-open
+{
+	display: flex !important;
+}
+
+:root:root:root:root .ff-naming-modal > .ff-naming-card
+{
+	width: min(440px, calc(100vw - 2rem)) !important;
+	max-width: 440px !important;
+	flex: 0 0 auto !important;
+	padding: 1.15rem 1.25rem !important;
+	border: 1px solid var(--ff-border-strong) !important;
+	border-radius: 14px !important;
+	background: var(--ff-pane) !important;
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36) !important;
+	gap: 0.65rem !important;
+}
+
+:root:root:root:root .ff-naming-title,
+:root:root:root:root .ff-naming-hint
+{
+	background: transparent !important;
+	border: none !important;
+	padding: 0 !important;
+	box-shadow: none !important;
+}
+
+:root:root:root:root .ff-naming-title h3
+{
+	margin: 0 !important;
+	font-size: 1.02rem !important;
+	color: var(--ff-text) !important;
+}
+
+:root:root:root:root .ff-naming-hint p
+{
+	margin: 0 !important;
+	font-size: 0.84rem !important;
+	color: var(--ff-muted) !important;
+	line-height: 1.45 !important;
+}
+
+:root:root:root:root .ff-naming-actions
+{
+	gap: 0.5rem !important;
+	margin-top: 0.25rem !important;
+	align-items: center !important;
+}
+
+:root:root:root:root .ff-naming-actions button
+{
+	min-height: 2.25rem !important;
+}

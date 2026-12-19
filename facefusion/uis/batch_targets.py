@@ -13,6 +13,30 @@ from facefusion.vision import read_video_frame, restrict_frame
 
 
 TARGET_LIST_LIMIT : int = 5000
+DEFAULT_OUTPUT_TAG : str = '_facefusion'
+
+
+def sanitize_output_tag(tag : Optional[str]) -> str:
+	cleaned = (tag or '').strip()
+
+	for forbidden in '<>:"/\\|?*':
+		cleaned = cleaned.replace(forbidden, '')
+
+	return cleaned or DEFAULT_OUTPUT_TAG
+
+
+def resolve_single_output_path(output_path : Optional[str], target_path : Optional[str], naming_mode : str = 'original', output_tag : Optional[str] = None) -> Optional[str]:
+	if not output_path or not is_directory(output_path) or not is_media(target_path):
+		return output_path
+
+	name = get_file_name(target_path)
+	extension = get_file_extension(target_path)
+
+	if not name or not extension:
+		return output_path
+
+	suffix = sanitize_output_tag(output_tag) if naming_mode == 'tagged' else ''
+	return os.path.join(output_path, name + suffix + extension)
 
 
 def is_media(path : Optional[str]) -> bool:
@@ -257,7 +281,7 @@ def output_directory(output_path : Optional[str]) -> Optional[str]:
 	return None
 
 
-def plan_batch_outputs(output_path : Optional[str], target_paths : Sequence[str]) -> List[Tuple[str, str]]:
+def plan_batch_outputs(output_path : Optional[str], target_paths : Sequence[str], naming_mode : str = 'original', output_tag : Optional[str] = None) -> List[Tuple[str, str]]:
 	directory = output_directory(output_path)
 	reserved = set()
 	pairs : List[Tuple[str, str]] = []
@@ -269,7 +293,7 @@ def plan_batch_outputs(output_path : Optional[str], target_paths : Sequence[str]
 		if not is_media(target_path):
 			continue
 
-		candidate = unique_output_path(directory, target_path, reserved)
+		candidate = unique_output_path(directory, target_path, reserved, naming_mode = naming_mode, output_tag = output_tag)
 
 		if not candidate:
 			continue
@@ -280,22 +304,24 @@ def plan_batch_outputs(output_path : Optional[str], target_paths : Sequence[str]
 	return pairs
 
 
-def unique_output_path(directory : str, target_path : str, reserved : set) -> Optional[str]:
+def unique_output_path(directory : str, target_path : str, reserved : set, naming_mode : str = 'original', output_tag : Optional[str] = None) -> Optional[str]:
 	name = get_file_name(target_path)
 	extension = get_file_extension(target_path)
 
 	if not name or not extension:
 		return None
 
-	candidate = os.path.join(directory, name + extension)
+	suffix = sanitize_output_tag(output_tag) if naming_mode == 'tagged' else ''
+	base_name = name + suffix
+	candidate = os.path.join(directory, base_name + extension)
 
 	if path_taken(candidate, reserved):
 		digest = hashlib.sha1(path_key(target_path).encode('utf-8')).hexdigest()[:8]
-		candidate = os.path.join(directory, name + '-' + digest + extension)
+		candidate = os.path.join(directory, base_name + '-' + digest + extension)
 		index = 2
 
 		while path_taken(candidate, reserved):
-			candidate = os.path.join(directory, name + '-' + digest + '-' + str(index) + extension)
+			candidate = os.path.join(directory, base_name + '-' + digest + '-' + str(index) + extension)
 			index += 1
 
 	return candidate
@@ -305,10 +331,10 @@ def path_taken(candidate : str, reserved : set) -> bool:
 	return path_key(candidate) in reserved or is_file(candidate)
 
 
-def build_batch_steps(step_args : Args, target_paths : Sequence[str], output_path : Optional[str]) -> List[Args]:
+def build_batch_steps(step_args : Args, target_paths : Sequence[str], output_path : Optional[str], naming_mode : str = 'original', output_tag : Optional[str] = None) -> List[Args]:
 	steps : List[Args] = []
 
-	for target_path, planned_output in plan_batch_outputs(output_path, target_paths):
+	for target_path, planned_output in plan_batch_outputs(output_path, target_paths, naming_mode = naming_mode, output_tag = output_tag):
 		step = deepcopy(step_args)
 		step['target_path'] = target_path
 		step['output_path'] = planned_output

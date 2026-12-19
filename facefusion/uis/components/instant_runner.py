@@ -11,15 +11,23 @@ from facefusion.filesystem import is_directory, is_image, is_video
 from facefusion.jobs import job_helper, job_manager, job_runner, job_store
 from facefusion.temp_helper import clear_temp_directory
 from facefusion.types import Args, UiWorkflow
-from facefusion.uis.batch_targets import active_targets, build_batch_steps, preview_target, queue_batch_job, remember_targets
+from facefusion.uis.batch_targets import DEFAULT_OUTPUT_TAG, active_targets, build_batch_steps, preview_target, queue_batch_job, remember_targets, resolve_single_output_path
 from facefusion.uis.components.ui_workflow import mode_classes
 from facefusion.uis.core import get_ui_component
-from facefusion.uis.ui_helper import suggest_output_path
 
 INSTANT_RUNNER_WRAPPER : Optional[gradio.Row] = None
 INSTANT_RUNNER_START_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_STOP_BUTTON : Optional[gradio.Button] = None
 INSTANT_RUNNER_CLEAR_BUTTON : Optional[gradio.Button] = None
+INSTANT_RUNNER_NAMING_MODAL : Optional[gradio.Column] = None
+INSTANT_RUNNER_TAG_TEXTBOX : Optional[gradio.Textbox] = None
+INSTANT_RUNNER_KEEP_NAME_BUTTON : Optional[gradio.Button] = None
+INSTANT_RUNNER_TAG_NAME_BUTTON : Optional[gradio.Button] = None
+INSTANT_RUNNER_CANCEL_NAME_BUTTON : Optional[gradio.Button] = None
+
+
+def naming_modal_classes(opened : bool) -> List[str]:
+	return [ 'ff-naming-modal', 'is-open' ] if opened else [ 'ff-naming-modal' ]
 
 
 def render() -> None:
@@ -27,6 +35,11 @@ def render() -> None:
 	global INSTANT_RUNNER_START_BUTTON
 	global INSTANT_RUNNER_STOP_BUTTON
 	global INSTANT_RUNNER_CLEAR_BUTTON
+	global INSTANT_RUNNER_NAMING_MODAL
+	global INSTANT_RUNNER_TAG_TEXTBOX
+	global INSTANT_RUNNER_KEEP_NAME_BUTTON
+	global INSTANT_RUNNER_TAG_NAME_BUTTON
+	global INSTANT_RUNNER_CANCEL_NAME_BUTTON
 
 	if job_manager.init_jobs(state_manager.get_item('jobs_path')):
 		is_instant_runner = state_manager.get_item('ui_workflow') == 'instant_runner'
@@ -38,6 +51,7 @@ def render() -> None:
 				size = 'sm',
 				scale = 0,
 				min_width = 96,
+				elem_id = 'ff-instant-start',
 				elem_classes = [ 'ff-primary-cta' ]
 			)
 			INSTANT_RUNNER_STOP_BUTTON = gradio.Button(
@@ -56,6 +70,44 @@ def render() -> None:
 				min_width = 72
 			)
 
+		with gradio.Column(visible = True, elem_id = 'ff-start-naming-modal', elem_classes = naming_modal_classes(False)) as INSTANT_RUNNER_NAMING_MODAL:
+			with gradio.Column(elem_classes = [ 'ff-naming-card' ]):
+				gradio.Markdown(
+					value = '### ' + (translator.get('uis.output_naming_title') or '选择输出文件名'),
+					elem_classes = [ 'ff-naming-title' ]
+				)
+				gradio.Markdown(
+					value = translator.get('uis.output_naming_hint') or '',
+					elem_classes = [ 'ff-naming-hint' ]
+				)
+				INSTANT_RUNNER_TAG_TEXTBOX = gradio.Textbox(
+					label = translator.get('uis.output_naming_tag_label') or '输出标识后缀',
+					value = DEFAULT_OUTPUT_TAG,
+					max_lines = 1,
+					elem_id = 'ff-output-naming-tag',
+					elem_classes = [ 'ff-naming-tag-input' ]
+				)
+				with gradio.Row(elem_classes = [ 'ff-naming-actions' ]):
+					INSTANT_RUNNER_KEEP_NAME_BUTTON = gradio.Button(
+						value = translator.get('uis.output_naming_keep') or '维持原文件名',
+						variant = 'primary',
+						size = 'sm',
+						elem_id = 'ff-naming-keep'
+					)
+					INSTANT_RUNNER_TAG_NAME_BUTTON = gradio.Button(
+						value = translator.get('uis.output_naming_tagged') or '加上输出标识',
+						variant = 'secondary',
+						size = 'sm',
+						elem_id = 'ff-naming-tagged'
+					)
+					INSTANT_RUNNER_CANCEL_NAME_BUTTON = gradio.Button(
+						value = translator.get('uis.output_naming_cancel') or '取消',
+						size = 'sm',
+						scale = 0,
+						min_width = 72,
+						elem_id = 'ff-naming-cancel'
+					)
+
 
 def listen() -> None:
 	if INSTANT_RUNNER_START_BUTTON is None:
@@ -65,13 +117,32 @@ def listen() -> None:
 	output_video = get_ui_component('output_video')
 	ui_workflow_dropdown = get_ui_component('ui_workflow_dropdown')
 
+	if INSTANT_RUNNER_NAMING_MODAL is not None:
+		INSTANT_RUNNER_START_BUTTON.click(open_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
+		if INSTANT_RUNNER_CANCEL_NAME_BUTTON is not None:
+			INSTANT_RUNNER_CANCEL_NAME_BUTTON.click(close_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
+
 	if output_image and output_video:
-		INSTANT_RUNNER_START_BUTTON.click(start, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON ])
-		INSTANT_RUNNER_START_BUTTON.click(run, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON, output_image, output_video ])
+		if INSTANT_RUNNER_KEEP_NAME_BUTTON is not None and INSTANT_RUNNER_NAMING_MODAL is not None:
+			INSTANT_RUNNER_KEEP_NAME_BUTTON.click(close_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
+			INSTANT_RUNNER_KEEP_NAME_BUTTON.click(start, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON ])
+			INSTANT_RUNNER_KEEP_NAME_BUTTON.click(run_keep_original, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON, output_image, output_video ])
+		if INSTANT_RUNNER_TAG_NAME_BUTTON is not None and INSTANT_RUNNER_TAG_TEXTBOX is not None and INSTANT_RUNNER_NAMING_MODAL is not None:
+			INSTANT_RUNNER_TAG_NAME_BUTTON.click(close_naming_modal, outputs = INSTANT_RUNNER_NAMING_MODAL, queue = False, show_progress = 'hidden')
+			INSTANT_RUNNER_TAG_NAME_BUTTON.click(start, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON ])
+			INSTANT_RUNNER_TAG_NAME_BUTTON.click(run_with_tag, inputs = INSTANT_RUNNER_TAG_TEXTBOX, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON, output_image, output_video ])
 		INSTANT_RUNNER_STOP_BUTTON.click(stop, outputs = [ INSTANT_RUNNER_START_BUTTON, INSTANT_RUNNER_STOP_BUTTON, output_image, output_video ])
 		INSTANT_RUNNER_CLEAR_BUTTON.click(clear, outputs = [ output_image, output_video ])
 	if ui_workflow_dropdown:
 		ui_workflow_dropdown.change(remote_update, inputs = ui_workflow_dropdown, outputs = INSTANT_RUNNER_WRAPPER, queue = False, show_progress = 'hidden')
+
+
+def open_naming_modal() -> dict:
+	return gradio.update(elem_classes = naming_modal_classes(True))
+
+
+def close_naming_modal() -> dict:
+	return gradio.update(elem_classes = naming_modal_classes(False))
 
 
 def remote_update(ui_workflow : UiWorkflow) -> dict:
@@ -84,28 +155,36 @@ def start() -> Tuple[gradio.Button, gradio.Button]:
 	return gradio.Button(visible = False), gradio.Button(visible = True)
 
 
-def run() -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+def run_keep_original() -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+	return run(naming_mode = 'original')
+
+
+def run_with_tag(output_tag : Optional[str] = None) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+	return run(naming_mode = 'tagged', output_tag = output_tag)
+
+
+def run(naming_mode : str = 'original', output_tag : Optional[str] = None) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
 	step_args = collect_step_args()
 	remembered_output = step_args.get('output_path')
 	targets = active_targets()
 
 	if len(targets) > 1:
-		return run_batch(step_args, targets, remembered_output)
+		return run_batch(step_args, targets, remembered_output, naming_mode = naming_mode, output_tag = output_tag)
 
 	if len(targets) == 1:
 		state_manager.set_item('target_path', targets[0])
 		step_args['target_path'] = targets[0]
 
 	if is_directory(step_args.get('output_path')):
-		step_args['output_path'] = suggest_output_path(step_args.get('output_path'), state_manager.get_item('target_path'))
+		step_args['output_path'] = resolve_single_output_path(step_args.get('output_path'), state_manager.get_item('target_path'), naming_mode = naming_mode, output_tag = output_tag)
 	if job_manager.init_jobs(state_manager.get_item('jobs_path')):
 		create_and_run_job(step_args)
 		state_manager.set_item('output_path', remembered_output)
 	return present_output(step_args.get('output_path'))
 
 
-def run_batch(step_args : Args, targets : List[str], remembered_output : Optional[str]) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
-	steps = build_batch_steps(step_args, targets, remembered_output)
+def run_batch(step_args : Args, targets : List[str], remembered_output : Optional[str], naming_mode : str = 'original', output_tag : Optional[str] = None) -> Tuple[gradio.Button, gradio.Button, gradio.Image, gradio.Video]:
+	steps = build_batch_steps(step_args, targets, remembered_output, naming_mode = naming_mode, output_tag = output_tag)
 	last_output = steps[-1].get('output_path') if steps else None
 	preview = preview_target(targets, state_manager.get_item('target_path'))
 

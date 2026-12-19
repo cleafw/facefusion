@@ -252,8 +252,7 @@ def test_one_target_stays_a_single_step(tmp_path : Path, monkeypatch : pytest.Mo
 	assert captured['steps'][0]['args']['target_path'] == portrait
 	assert captured['steps'][0]['args']['source_paths'] == [ 'face.jpg' ]
 	output_name = os.path.basename(captured['steps'][0]['args']['output_path'])
-	assert output_name != 'portrait.jpg'
-	assert len(os.path.splitext(output_name)[0]) == 8
+	assert output_name == 'portrait.jpg'
 	assert state_manager.get_item('output_path') == str(output)
 	assert captured['process_step'].__name__ == 'process_step'
 
@@ -339,3 +338,40 @@ def test_multi_step_progress_uses_existing_status_bar(monkeypatch : pytest.Monke
 	monkeypatch.setattr(core.job_manager, 'count_step_total', lambda job_id : 4)
 	assert core.process_step('job', 0, {}) is False
 	assert snapshot()['label'] == '正在处理第 1 / 4 步'
+
+
+def test_output_naming_modes_for_single_and_batch(tmp_path : Path) -> None:
+	from facefusion.uis.batch_targets import resolve_single_output_path, sanitize_output_tag
+
+	first = _touch(tmp_path / 'in' / 'portrait.jpg')
+	second = _touch(tmp_path / 'in' / 'clip.mp4')
+	output = tmp_path / 'out'
+	output.mkdir()
+
+	assert sanitize_output_tag('  _out  ') == '_out'
+	assert sanitize_output_tag('/\\:*?"<>|') == '_facefusion'
+	assert os.path.basename(resolve_single_output_path(str(output), first, naming_mode = 'original')) == 'portrait.jpg'
+	assert os.path.basename(resolve_single_output_path(str(output), first, naming_mode = 'tagged', output_tag = '_ff')) == 'portrait_ff.jpg'
+
+	original_pairs = plan_batch_outputs(str(output), [ first, second ], naming_mode = 'original')
+	tagged_pairs = plan_batch_outputs(str(output), [ first, second ], naming_mode = 'tagged', output_tag = '_facefusion')
+	assert [ os.path.basename(item[1]) for item in original_pairs ] == [ 'portrait.jpg', 'clip.mp4' ]
+	assert [ os.path.basename(item[1]) for item in tagged_pairs ] == [ 'portrait_facefusion.jpg', 'clip_facefusion.mp4' ]
+
+
+def test_instant_runner_start_opens_naming_modal(tmp_path : Path) -> None:
+	from facefusion.uis.components import instant_runner
+
+	translator.set_language('zh')
+	state_manager.init_item('jobs_path', str(tmp_path / 'jobs'))
+	state_manager.init_item('ui_workflow', 'instant_runner')
+
+	with gradio.Blocks():
+		instant_runner.render()
+
+	assert instant_runner.INSTANT_RUNNER_NAMING_MODAL is not None
+	assert 'is-open' not in instant_runner.INSTANT_RUNNER_NAMING_MODAL.elem_classes
+	assert instant_runner.INSTANT_RUNNER_KEEP_NAME_BUTTON.value == '维持原文件名'
+	assert instant_runner.INSTANT_RUNNER_TAG_NAME_BUTTON.value == '加上输出标识'
+	assert 'is-open' in instant_runner.open_naming_modal()['elem_classes']
+	assert 'is-open' not in instant_runner.close_naming_modal()['elem_classes']
